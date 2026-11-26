@@ -1,0 +1,82 @@
+$ErrorActionPreference = 'Stop'
+
+$package = 'package/RoboRescue-Phase1-Windows-x64'
+$executable = 'build/bin/Release/roborescue.exe'
+if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
+    throw "Release executable missing: $executable"
+}
+
+New-Item -ItemType Directory -Path $package -Force | Out-Null
+Copy-Item -LiteralPath $executable -Destination $package
+Copy-Item -LiteralPath 'docs/PHASE1_WINDOWS_LAUNCH.txt' -Destination (Join-Path $package 'LAUNCH.txt')
+$sha = (& git rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or $sha -notmatch '^[0-9a-f]{40}$') {
+    throw 'Cannot identify checked-out source commit'
+}
+Set-Content -LiteralPath (Join-Path $package 'BUILD-COMMIT.txt') -Value $sha -Encoding ascii
+
+# Microsoft's app-local VC runtime comes from the redistributable directory,
+# never the compiler tools directory or arbitrary System32 copies.
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+if (-not (Test-Path -LiteralPath $vswhere)) { throw 'vswhere.exe not found' }
+$vsRoot = (& $vswhere -latest -products '*' -property installationPath).Trim()
+if (-not $vsRoot) { throw 'Visual Studio installation not found' }
+$redistRoot = Join-Path $vsRoot 'VC/Redist/MSVC'
+$crt = Get-ChildItem -LiteralPath $redistRoot -Directory |
+    Sort-Object Name -Descending |
+    ForEach-Object { Join-Path $_.FullName 'x64/Microsoft.VC143.CRT' } |
+    Where-Object { Test-Path -LiteralPath $_ -PathType Container } |
+    Select-Object -First 1
+if (-not $crt) { throw 'x64 Microsoft.VC143.CRT redistributable directory not found' }
+$runtimeFiles = @(Get-ChildItem -LiteralPath $crt -Filter '*.dll' -File)
+if ($runtimeFiles.Count -eq 0) { throw 'No redistributable VC runtime DLLs found' }
+$runtimeFiles | Copy-Item -Destination $package
+
+$toolsRoot = Join-Path $vsRoot 'VC/Tools/MSVC'
+$dumpbin = Get-ChildItem -LiteralPath $toolsRoot -Directory |
+    Sort-Object Name -Descending |
+    ForEach-Object { Join-Path $_.FullName 'bin/Hostx64/x64/dumpbin.exe' } |
+    Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+    Select-Object -First 1
+if (-not $dumpbin) { throw 'dumpbin.exe not found for dependency audit' }
+$imports = @(& $dumpbin /dependents $executable |
+    ForEach-Object { if ($_ -match '^\s*([A-Za-z0-9_.-]+\.dll)\s*$') { $Matches[1] } } |
+    Sort-Object -Unique)
+if ($LASTEXITCODE -ne 0 -or $imports.Count -eq 0) { throw 'Cannot inspect executable imports' }
+
+$systemDlls = @(
+    'KERNEL32.dll', 'USER32.dll', 'GDI32.dll', 'ADVAPI32.dll',
+    'SHELL32.dll', 'OLE32.dll', 'OLEAUT32.dll', 'IMM32.dll',
+    'WINMM.dll', 'OPENGL32.dll', 'UCRTBASE.dll', 'WS2_32.dll',
+    'COMDLG32.dll', 'SHLWAPI.dll', 'SETUPAPI.dll', 'DWMAPI.dll',
+    'RPCRT4.dll', 'VERSION.dll', 'COMCTL32.dll', 'MSVCRT.dll',
+    'NTDLL.dll', 'CRYPT32.dll', 'BCRYPT.dll', 'DXGI.dll',
+    'D3D11.dll', 'D3D9.dll', 'IPHLPAPI.dll', 'SECUR32.dll'
+)
+foreach ($dependency in $imports) {
+    if (Test-Path -LiteralPath (Join-Path $package $dependency) -PathType Leaf) { continue }
+    if ($systemDlls -contains $dependency -or $dependency -match '^api-ms-win-') { continue }
+    throw "Unpackaged, unrecognized DLL dependency: $dependency"
+}
+
+$audit = @(
+    "Source commit: $sha"
+    'Target: Windows x64 Release, SFML 2.6.0 statically linked'
+    "VC runtime source: $crt"
+    'Direct executable imports (dumpbin /dependents):'
+    $imports
+    'System DLLs and Universal CRT are supplied by a supported Windows installation.'
+    'No third-party image, font, audio or SFML DLL is required by this prototype.'
+)
+Set-Content -LiteralPath (Join-Path $package 'DEPENDENCIES.txt') -Value $audit -Encoding utf8
+
+$files = @(Get-ChildItem -LiteralPath $package -File | Sort-Object Name)
+$checksums = $files | ForEach-Object {
+    $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$hash  $($_.Name)"
+}
+Set-Content -LiteralPath (Join-Path $package 'SHA256SUMS.txt') -Value $checksums -Encoding ascii
+$files = @(Get-ChildItem -LiteralPath $package -File)
+if (-not ($files.Name -contains 'roborescue.exe')) { throw 'Package is missing executable' }
+Write-Host "Packaged source commit $sha with $($runtimeFiles.Count) app-local VC runtime DLLs"
+$files | Select-Object Name, Length | Format-Table -AutoSize

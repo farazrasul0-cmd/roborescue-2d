@@ -39,6 +39,8 @@ The event loop polls all pending events. It caps each observed frame interval to
 
 **Environment and build commit:** No graphical session; a Windows executable was built in CI at `3bc8b8a` but not run. No screenshots captured. Run these checks on the committed Windows build and record observed behavior and screenshot provenance.
 
+**Operator package preparation:** The CI workflow now stages a Release executable, app-local VC runtime DLLs, an import audit, source SHA, checksums and a short launch guide for the `RoboRescue-Phase1-Windows-x64` artifact. Download from PR #2 → Checks → successful Windows Phase 1 run → Artifacts. The workflow must complete and its artifact be inspected before claiming a downloadable package. Launching the prebuilt ZIP is separate from reproducing a clean source build. The P1 results below remain NOT RUN.
+
 | ID | Status | Expected check / actual observation |
 | --- | --- | --- |
 | P1-01 | NOT RUN | Launch: no graphical environment available. |

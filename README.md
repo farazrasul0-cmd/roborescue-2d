@@ -1,10 +1,16 @@
 # RoboRescue 2D
 
-**Status:** Phase 1 movement prototype implemented in source; Windows build and graphical behavior await verification. This is not the complete rescue game.
+**Status:** Phase 1 movement prototype builds and passes automated tests on Windows CI. Graphical behavior awaits operator verification. This is not the complete rescue game.
 
 RoboRescue is an original C++17 / SFML 2.6.0 platform game in development for *Practices in Software Development*. The current 1280 × 720 prototype draws a geometric robot and floor, supports horizontal movement, and closes on Escape or window close. The long-term design is in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md); the [Week 11 report](docs/weekly_reports/WEEK_11.md) records evidence and unverified checks.
 
-## Prerequisites — Windows x64
+## Download and run the prebuilt Windows prototype
+
+Open [Phase 1 PR #2](https://github.com/farazrasul0-cmd/roborescue-2d/pull/2) → **Checks** → the latest successful **Windows Phase 1** workflow → **Artifacts** → `RoboRescue-Phase1-Windows-x64`. Sign in to GitHub if prompted. Download the ZIP and extract all files together. Double-click `roborescue.exe` on Windows 10 or 11 x64. The ZIP contains `LAUNCH.txt`, `BUILD-COMMIT.txt`, `DEPENDENCIES.txt`, SHA-256 checksums and app-local Visual C++ runtime DLLs. The artifact is retained for 30 days from its workflow run; if it has expired, rerun CI or build from source. [Launch and acceptance checklist](docs/PHASE1_WINDOWS_LAUNCH.txt).
+
+Running this prebuilt executable requires no Visual Studio, Git, CMake or SFML installation. Windows provides system DLLs and its Universal C Runtime. Keep all bundled DLLs beside the EXE. No clean-machine launch or graphical behavior is claimed until an operator checks it.
+
+## Prerequisites — build from source on Windows x64
 
 - Visual Studio 2022 with **Desktop development with C++** and the Windows SDK.
 - CMake 3.21 or later and Git on `PATH` (Visual Studio's bundled CMake may be used in its developer shell).
@@ -44,7 +50,7 @@ Losing window focus clears held input. On returning, press a direction again to 
 
 ## Manual verification on Windows
 
-After building, launch the executable and record the current `git rev-parse HEAD`, OS/compiler and actual result for P1-01 through P1-10 in the Week 11 report. Check launch, visible robot, both keys for each direction, release, simultaneous opposing keys, both edges, focus loss, Escape and window close. Take a screenshot only from the running prototype. CI builds and tests without a graphical desktop; its success alone is not proof of the visual checks.
+After downloading or building, launch the executable and record the `BUILD-COMMIT.txt` SHA (or `git rev-parse HEAD` for a source build), Windows version and actual result for P1-01 through P1-10 in the Week 11 report. Check launch, visible robot, both keys for each direction, release, simultaneous opposing keys, both edges, focus loss, Escape and window close. Take a screenshot only from the running prototype. CI builds and tests without a graphical desktop; its success alone is not proof of the visual checks.
 
 ## Troubleshooting
 
@@ -53,6 +59,7 @@ After building, launch the executable and record the current `git rev-parse HEAD
 - **Wrong architecture or generator:** remove `build` and configure again with `-A x64`; CMake cannot change generator in an existing build tree.
 - **Executable not found:** build the requested configuration and use its `build/bin/Debug` or `build/bin/Release` path. A successful test-only build with `ROBORESCUE_BUILD_GAME=OFF` does not create the game executable.
 - **Graphics/window cannot initialize:** run in an interactive desktop session with working graphics drivers; headless CI does not run the graphical program.
+- **Prebuilt EXE reports a missing DLL:** extract the full artifact ZIP and keep bundled DLLs beside the EXE. If the error names a Windows system DLL or UCRT, use an updated supported Windows 10/11 x64 installation and report the exact message.
 
 ## Current limits and project documents
 

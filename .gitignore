@@ -1,4 +1,5 @@
 build/
+package/
 cmake-build-*/
 out/
 .vs/
