@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-26 (draft; official course week to confirm)  
 **Student / ID:** Not provided  
-**Build evidence commit:** `bea8c8e046da75dd150f4dacb4e9e3576d67a85d` on Windows CI. Local GCC tests ran on the same source workspace before publication.
+**Build evidence commit:** `91443dc39f9b7b85cff4acda4c5f716a6c74f1eb` on Windows CI. Local GCC tests ran on the same source workspace before publication.
 
 ## 1. Objectives
 
@@ -30,7 +30,7 @@ Camera x is `clamp(playerCenter - viewportWidth/2, 0, max(0, worldWidth-viewport
 
 ## 7. Automated verification
 
-Linux GCC 14.2.0 with `-std=c++17 -Wall -Wextra -Wpedantic -Werror` compiled SFML-free simulation/tests. Direct invocation passed 46/46 cases: eight Phase 1 regressions and 38 Phase 2 map, physics, collision, gameplay and camera checks. The actual laboratory map loads; simulation checks reach the first elevated platform and traverse to the far side without failure. A full SFML/CMake build cannot run in this local Linux executor because CMake/SFML are absent. [Windows CI run 45823205272](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45823205272) at `bea8c8e` configured and built Debug/Release successfully, passed 45/45 CTest cases in each configuration at that code commit; the subsequent full-route test requires a new CI run and uploaded [artifact 15119690057](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45823205272/artifacts/15119690057). The ZIP was downloaded and inspected: `roborescue.exe` (312,320 bytes), `assets/maps/laboratory.txt`, ten app-local VC runtime DLLs, launch guide, commit file, dependency audit and 15/15 matching SHA-256 checksums. It has not been launched interactively.
+Linux GCC 14.2.0 with `-std=c++17 -Wall -Wextra -Wpedantic -Werror` compiled SFML-free simulation/tests. Direct invocation passed 46/46 cases: eight Phase 1 regressions and 38 Phase 2 map, physics, collision, gameplay and camera checks. The actual laboratory map loads; simulation checks reach the first elevated platform and traverse to the far side without failure. A full SFML/CMake build cannot run in this local Linux executor because CMake/SFML are absent. [Windows CI run 45824107184](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45824107184) at `91443dc` configured and built Debug/Release successfully, passed 46/46 CTest cases in each configuration, including the full-route test and uploaded [artifact 15118783453](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45824107184/artifacts/15118783453). The ZIP was downloaded and inspected: `roborescue.exe` (312,320 bytes), `assets/maps/laboratory.txt`, ten app-local VC runtime DLLs, launch guide, commit file, dependency audit and 15/15 matching SHA-256 checksums. It has not been launched interactively.
 
 ## 8. Graphical evidence / P2 acceptance
 

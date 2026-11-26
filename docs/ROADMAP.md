@@ -24,7 +24,7 @@ Set up Windows toolchain, pinned SFML 2.6.x, CMake and build instructions. Imple
 
 Add fixed-step jump/gravity, map loading, wall/floor collisions, camera, health and energy. **Gate:** F02–F05 and F10 scenarios checked on a playable map; record failures and fixes in Week 12 report.
 
-**Phase 2 implementation:** fixed-step two-dimensional motion, AABB tile collisions, 64 × 23 laboratory test map, camera, hazard/energy values, reset and HUD are implemented. Local GCC checks and Windows Debug/Release CI passed 45/45 tests each at the cited code commit; the added full-route test awaits CI. The Windows artifact was downloaded and inspected, including the executable and map. Graphical P2-01–P2-20 acceptance is tracked in `weekly_reports/WEEK_12.md`; the gate remains open until the operator runs the map.
+**Phase 2 implementation:** fixed-step two-dimensional motion, AABB tile collisions, 64 × 23 laboratory test map, camera, hazard/energy values, reset and HUD are implemented. Local GCC checks and Windows Debug/Release CI pass 46/46 tests each, including a full-route simulation. The Windows artifact was downloaded and inspected, including the executable and map. Graphical P2-01–P2-20 acceptance is tracked in `weekly_reports/WEEK_12.md`; the gate remains open until the operator runs the map.
 
 ## Phase 3 / Week 13 — complete mission
 
