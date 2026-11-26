@@ -1,0 +1,35 @@
+# Game design — working specification
+
+## Core loop
+
+From the menu, choose Start or Instructions. In each level, guide the robot over platforms, avoid hazards and enemy contact, collect energy cells when needed, rescue every stranded robot, then touch the exit. An incomplete objective keeps the exit locked and displays remaining rescues. Zero health opens Game Over; Restart resets that level. Completing Level 3 opens Victory.
+
+## Controls and feedback
+
+Planned keyboard controls: A/D or Left/Right to move, Space to jump, Esc to pause/resume, Enter to confirm menu selection and R to restart from Game Over. Show controls in game and in the README once implemented. HUD shows health, energy, rescues remaining and current level. A collision or pickup needs visible feedback; sound is supplementary, so progress must remain readable without audio.
+
+## Provisional tuning values
+
+All values below are design defaults to validate through play, not tested final balances. Tile size 32 px; simulation 60 updates/s; horizontal speed 180 px/s; jump velocity -390 px/s; gravity 980 px/s²; player starts with 3 health and 50/100 energy. Damage has 1 second of invulnerability. An energy cell adds 25 up to 100. Jump does not consume energy in the first playable slice; energy can power a later optional mechanic only if it adds clear gameplay. Otherwise energy is a collected score resource, never an unexplained gate.
+
+## Levels
+
+| Level | Theme | Mechanics introduced | Completion |
+| --- | --- | --- | --- |
+| 1 — Laboratory | Damaged lab | Movement, jump, fixed platforms, one rescue | Rescue target then reach exit. |
+| 2 — Factory | Industrial machinery | Moving platform, hazard tile, patrolling enemy, two rescues | Rescue both then reach exit. |
+| 3 — Control center | Underground facility | Pursuing enemy and more complex platform layout, three rescues | Rescue all, avoid guardian or complete a simple encounter, reach exit. |
+
+Level 3 guardian behavior is a planned enhancement; the exit route must remain completable if a boss encounter proves too expensive. Each map must provide a traversable path and a reachable rescue target; verify reachable platforms by play rather than relying on visual appearance.
+
+## Rules and state transitions
+
+`Menu -> Playing -> Paused -> Playing`, `Playing -> GameOver -> Playing`, and `Playing -> LevelComplete -> Playing(next level) -> Victory`. Returning to Menu should not resume a half-reset mission by accident. Reloading a level resets player, pickups, rescues, enemies and camera. Death takes precedence over an exit touched on the same simulation step. Escape from pause returns to play; window close exits safely from every state.
+
+## Art and sound direction
+
+Use readable robot silhouettes, distinct hazard colors and industrial backgrounds that do not obscure platforms. Prefer simple original geometric art until gameplay works. Add sprite frames, parallax and audio only after the core loop passes acceptance checks. Log asset origin, creator, URL and license before importing external files.
+
+## Accessibility and clarity
+
+Do not use color alone to communicate health, damage or a locked exit. The HUD uses text or icons plus colors. Provide a visible pause state and an instructions screen; keep challenge readable at the intended 1280×720 design resolution and test smaller window sizes before locking the release.

@@ -1,0 +1,48 @@
+# Requirements and acceptance matrix
+
+`MUST` is the intended minimum; `SHOULD` adds polish after a full mission works; `COULD` is explicitly optional. IDs stay stable if implementation changes. All status values start **planned**.
+
+| ID | Priority | Requirement | Acceptance evidence |
+| --- | --- | --- | --- |
+| F01 | MUST | Start menu and control instructions | Launch shows menu; instructions list current bindings; Start begins Level 1. |
+| F02 | MUST | Horizontal movement, jump and gravity | Robot moves both directions, jumps from ground, falls and lands reliably at variable frame rates. |
+| F03 | MUST | Solid tile/platform collision | Cannot pass through walls/floors; edge landing and head bumps resolve without sticking. |
+| F04 | MUST | Health and damage | Enemy/hazard contact reduces health once per invulnerability interval; zero health opens Game Over. |
+| F05 | MUST | Energy pickup and display | Pickup increases energy up to cap, disappears once and HUD updates. |
+| F06 | MUST | Rescue objective and exit | Each target increments rescued count once; exit stays locked until all targets are rescued. |
+| F07 | MUST | Three distinct sequential levels | Levels load in order with different maps/mechanics; Level 3 completion shows Victory. |
+| F08 | MUST | Enemy patrol | Enemy patrols a defined safe range, changes direction at boundaries and damages on contact. |
+| F09 | MUST | Pause, game over and restart | Simulation freezes during pause; restart resets mission entities and HUD; window closes safely. |
+| F10 | MUST | Camera and HUD | Camera keeps player in view without showing outside map; level/health/energy/objectives stay readable. |
+| F11 | SHOULD | Enemy detection and pursuit | Enemy enters pursuit inside detection radius and returns to patrol when player escapes. |
+| F12 | SHOULD | Character animation, parallax, audio | Visuals/audio convey state without hiding hazards; missing audio is handled gracefully. |
+| F13 | SHOULD | Moving platforms and level hazards | Platform carries player predictably; contact hazards damage according to F04. |
+| F14 | COULD | Guardian encounter, A*, map editor, high scores | Only specify and test if independently implemented after all MUST features. |
+
+## Quality requirements
+
+| ID | Target | Verification |
+| --- | --- | --- |
+| Q01 | Reproducible C++17 build with pinned SFML 2.6.x | Document exact build commands; perform clean Windows build. |
+| Q02 | Consistent simulation near intended 60 FPS on development PC | Use fixed update step; record real machine and measured FPS before making performance claims. |
+| Q03 | Portable deliverable | Launch packaged build on a clean Windows environment; validate relative assets and DLLs. |
+| Q04 | Originality and attribution | Provide asset/code source and license list; distinguish own work from borrowed resources. |
+| Q05 | Explainable design | Report ties modules and algorithms to code, tests and course topics. |
+
+## Manual acceptance scenarios
+
+| Test | Requirements | Action and expected result |
+| --- | --- | --- |
+| T01 | F01 | Launch, read instructions, start Level 1. |
+| T02–T04 | F02,F03 | Move, jump, land, hit wall/head and platform edge; no tunneling/sticking. |
+| T05 | F04 | Contact enemy twice rapidly; health decreases once during invulnerability. |
+| T06 | F05 | Collect energy at cap and below cap; value clamps and pickup vanishes. |
+| T07–T08 | F06 | Touch locked exit; rescue all, revisit exit; advance once. |
+| T09 | F07 | Finish all three levels in order; victory shown. |
+| T10 | F08 | Observe patrol reversal and enemy contact damage. |
+| T11–T12 | F09 | Pause movement/enemies, resume; lose health, restart and inspect reset. |
+| T13 | F10 | Move to map edges; camera and HUD stay legible. |
+| T14 | Q01,Q03 | Clean build and launch on another Windows setup with assets. |
+| T15 | F11–F13 | If implemented: verify chase disengagement, moving platform and audiovisual behavior. |
+
+Record date, build SHA, environment, observed result and screenshot/log for each executed test. A planned test is not a pass.

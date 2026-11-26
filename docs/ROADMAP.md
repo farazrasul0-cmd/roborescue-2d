@@ -1,0 +1,54 @@
+# Roadmap and evidence ledger
+
+Dates are relative because the official deadline was not supplied. The course roadmap described Weeks 11–15 progress reports and a Week 16 final report; confirm the actual schedule with the instructor.
+
+## Pre–Phase 1 — planning foundation
+
+- [x] Record project concept, scope, success criteria and uncertainty in proposal.
+- [x] Specify gameplay loop, controls, tentative rules and three-level plan.
+- [x] Define stable requirement IDs, acceptance scenarios and architecture.
+- [x] Establish contribution guidance and milestone gates.
+- [ ] Confirm official deadline, format, student details and delivery channel with instructor.
+
+The checked items mean documents exist and have been reviewed for consistency; no game code or executable is implied.
+
+## Phase 1 / Week 11 — environment and minimal window
+
+Set up Windows toolchain, pinned SFML 2.6.x, CMake and build instructions. Implement a window, input loop and basic movement. Capture a real launch screenshot and Week 11 report. **Gate:** clean local build; player moves; window closes safely. Record exact commands, machine, dependency provenance and commit SHA.
+
+## Phase 2 / Week 12 — platform physics
+
+Add fixed-step jump/gravity, map loading, wall/floor collisions, camera, health and energy. **Gate:** F02–F05 and F10 scenarios checked on a playable map; record failures and fixes in Week 12 report.
+
+## Phase 3 / Week 13 — complete mission
+
+Add enemy patrol, rescue items, locked exit, menu/game-over/restart. Pursuit is conditional on remaining time. **Gate:** complete one mission from menu through exit; no reset or duplicate pickup bug; Week 13 report.
+
+## Phase 4 / Week 14 — level expansion
+
+Build three traversable maps and transition sequence; add factory hazards and moving platform if stable. Add animation/parallax after map validation. **Gate:** a player can finish all levels and reach Victory; Week 14 report.
+
+## Phase 5 / Week 15 — polish and release candidate
+
+Improve HUD, optional audio, balance, regressions, clean Windows package and asset credits. Freeze feature additions. **Gate:** full test matrix recorded, three levels completable, no known blocker; Week 15 report.
+
+## Phase 6 / Week 16 — final submission
+
+Write final report with actual code excerpts, algorithm explanation, screenshots, test results, limitations and references. Prepare slides/demo if required. Verify packaging on a separate environment, then submit through instructor's confirmed channel. **Gate:** compare package contents and format against official instructions; record delivery evidence. Do not create a release or claim submission before verification.
+
+## Evidence to record per milestone
+
+| Item | Minimum evidence |
+| --- | --- |
+| Implementation | Commit SHA, changed requirement IDs, working feature description. |
+| Build | Exact command, OS/compiler/CMake/SFML versions and result. |
+| Play test | Test IDs, steps, observed result, date and screenshot/video when relevant. |
+| Assets | Filename, creator, source URL, license and changes made. |
+| Weekly report | Goals, completed work, technical notes, test evidence, problems and next work. |
+
+## Open decisions
+
+1. Confirm formal course requirements, deadline, report template and submission method.
+2. Select an SFML 2.6.x patch version and supported Windows dependency workflow in Phase 1.
+3. Confirm the student's details and the exact report language/format.
+4. Decide whether optional guardian, pursuit, moving platforms and audio fit after the first complete mission.
