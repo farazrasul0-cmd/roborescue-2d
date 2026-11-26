@@ -3,7 +3,7 @@
 **Project:** RoboRescue 2D  
 **Reporting date:** 2026-11-26 (draft; official course week/date to confirm)  
 **Student / ID:** Not supplied  
-**Evidence commit:** Pending publication; local direct GCC test ran before the branch commit. Re-run on committed SHA in Windows CI.
+**Evidence commit:** `3bc8b8aff7bad9cd50d5bb542627ff0cc0436a08` for Windows CI. The direct GCC test ran before that commit from the same source workspace.
 
 ## 1. Weekly objectives
 
@@ -32,12 +32,12 @@ The event loop polls all pending events. It caps each observed frame interval to
 | Simulation compilation | Linux, GCC 14.2.0; `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/entities/Player.cpp src/core/InputState.cpp tests/PlayerTests.cpp -o /tmp/roborescue_player_tests` | PASS; exit 0, no compiler warnings observed. Local uncommitted working tree. |
 | Simulation checks | `/tmp/roborescue_player_tests` separately for `left right idle opposing left_boundary right_boundary equivalent_steps focus_loss` | PASS 8/8, FAIL 0. Local uncommitted working tree. |
 | Full CMake/SFML compilation | `cmake -S . -B build -D...` | NOT RUN: CMake and SFML unavailable in this Linux environment. |
-| Windows CI | `.github/workflows/windows.yml` on `windows-2022` | NOT RUN at time of writing; check PR runs after publication. |
+| Windows CI | [run 45751073334](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45751073334), `windows-2022`, MSVC 19.44.35230.0, pinned SFML 2.6.0, code commit `3bc8b8a` | PASS: configure, Debug game build + 8/8 CTest, Release game build + 8/8 CTest. Graphical executable compiled but not launched. |
 | Graphical launch | Interactive Windows desktop | NOT RUN. |
 
 ## 7. Manual acceptance (P1)
 
-**Environment and build commit:** No graphical session or executable verified; commit SHA pending. No screenshots captured. Run these checks on the committed Windows build and record observed behavior and screenshot provenance.
+**Environment and build commit:** No graphical session; a Windows executable was built in CI at `3bc8b8a` but not run. No screenshots captured. Run these checks on the committed Windows build and record observed behavior and screenshot provenance.
 
 | ID | Status | Expected check / actual observation |
 | --- | --- | --- |
@@ -54,11 +54,11 @@ The event loop polls all pending events. It caps each observed frame interval to
 
 ## 8. Problems and solutions
 
-This Linux executor has GCC but no CMake, SFML development files or Windows desktop, so the simulation module was compiled and tested directly with GCC. The repository workflow is configured to exercise the full SFML build and CTest on `windows-2022` after the branch is published. The library version is pinned to the exact upstream 2.6.0 commit, avoiding an accidental SFML 3 build.
+This Linux executor has GCC but no CMake, SFML development files or Windows desktop, so the simulation module was compiled and tested directly with GCC. The repository workflow then completed the full SFML build and CTest on `windows-2022`. The library version is pinned to the exact upstream 2.6.0 commit, avoiding an accidental SFML 3 build.
 
 ## 9. Remaining limitations
 
-Full SFML compilation, Windows CI, visual acceptance and screenshot are not verified here. The visual ground is not collision geometry. Jump/gravity, level maps, enemies, HUD, menu, health and rescue loop remain unimplemented. F02 is partial and Q01 remains partial until a clean Windows build succeeds.
+The clean Windows CI build and tests passed. Local graphical launch, visual acceptance and screenshot are not verified. The visual ground is not collision geometry. Jump/gravity, level maps, enemies, HUD, menu, health and rescue loop remain unimplemented. F02 is partial; Q01 has clean Windows CI evidence but local reproducibility awaits an operator build.
 
 ## 10. Next week
 

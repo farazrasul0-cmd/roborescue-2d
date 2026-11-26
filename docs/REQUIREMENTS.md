@@ -53,7 +53,7 @@ Record date, build SHA, environment, observed result and screenshot/log for each
 | --- | --- | --- |
 | F02 | Partially implemented | Horizontal movement code and 8 SFML-free simulation checks; jump and gravity are not implemented. Graphical behavior not yet observed. |
 | F01,F03–F14 | Planned | No final-game feature claimed. Escape closes this prototype, not the future pause state in F09. |
-| Q01 | Partially verified | Version-pinned CMake source exists, GCC built the simulation directly; full CMake/SFML and clean Windows build not run. |
+| Q01 | Partially verified | Clean Windows 2022 CI configured and compiled Debug/Release with pinned SFML 2.6.0 and passed 8/8 tests per configuration at code commit `3bc8b8a`; local operator reproduction still pending. |
 | Q02 | Partially implemented | Fixed 1/60 s loop coded; real FPS and graphical behavior not measured. |
 | Q03 | Pending | No packaged executable or clean-machine launch. |
 | Q04 | Partially implemented | Geometric art is original C++ drawing; full asset credit ledger deferred until assets exist. |
