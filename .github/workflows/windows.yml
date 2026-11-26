@@ -1,0 +1,34 @@
+name: Windows Phase 1
+on:
+  push:
+    branches: [main, docs/pre-phase-1-planning, feat/phase-1-playable-foundation]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: windows-2022
+    steps:
+      # For PRs, build the actual feature head rather than GitHub's temporary merge commit.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON
+      - name: Build Debug
+        run: cmake --build build --config Debug --parallel
+      - name: Test Debug
+        run: ctest --test-dir build -C Debug --output-on-failure
+      - name: Build Release
+        run: cmake --build build --config Release --parallel
+      - name: Test Release
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Package Release and audit dependencies
+        shell: pwsh
+        run: ./scripts/Package-Windows.ps1
+      - name: Upload Windows x64 prototype
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoboRescue-Phase1-Windows-x64
+          path: package/RoboRescue-Phase1-Windows-x64/*
+          if-no-files-found: error
+          retention-days: 30

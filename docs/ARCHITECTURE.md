@@ -1,10 +1,14 @@
-# Architecture — planned, unimplemented
+# Architecture — Phase 1 foundation and future design
+
+## Implemented in Phase 1
+
+`Game` owns the SFML window, `InputState` and `Player`. It polls window events before each update, maps key press/release to `InputState`, clears input on focus loss, advances `Player` in 1/60 s steps and renders a geometric robot/floor. The elapsed frame time is capped at 0.25 s and unfocused time is discarded. `Player` and `InputState` depend only on the C++ standard library, so their movement rules can be tested without SFML. The game has no level manager, map, physics engine or menu yet. The remainder of this document describes future components and behavior.
 
 ## Components
 
 | Component | Responsibility | Depends on |
 | --- | --- | --- |
-| `Game` | Own window, active state, level manager and main loop. | SFML, input, world, renderer |
+| `Game` | Phase 1: own window, input, player and main loop; future: states/levels. | SFML, input, player |
 | `Input` | Map events/keyboard to player and menu commands. | SFML window events |
 | `World` | Own entities, tile map, objective count and update order. | Physics, entities, level data |
 | `Physics` | Integrate velocity, gravity and resolve tile collisions. | Map geometry |
@@ -15,7 +19,7 @@
 
 ## Main loop
 
-Poll events, turn input into commands, then advance the simulation with a fixed 1/60 s timestep using an accumulator. Cap elapsed time after stalls to prevent unbounded catch-up. Each simulation step: apply commands; update enemies and moving platforms; integrate player motion; resolve collisions; apply damage/pickups/rescues; evaluate exit and state transitions. Render after updates. Freeze simulation in Pause. Keep render frame timing separate from simulation timing.
+Phase 1 polls events, accumulates elapsed time capped at 0.25 seconds and updates horizontal position in fixed 1/60 s steps; it renders afterward. Focus loss clears input and accumulator. Later phases will update enemies and moving platforms; integrate player motion; resolve collisions; apply damage/pickups/rescues; evaluate exit and state transitions. Pause is future behavior. Keep render frame timing separate from simulation timing.
 
 ## Collision and enemy logic
 
