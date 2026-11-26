@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-26 (draft; official course week to confirm)  
 **Student / ID:** Not provided  
-**Build commit:** Pending publication; local GCC tests ran on this workspace before GitHub commit.
+**Build evidence commit:** `bea8c8e046da75dd150f4dacb4e9e3576d67a85d` on Windows CI. Local GCC tests ran on the same source workspace before publication.
 
 ## 1. Objectives
 
@@ -30,7 +30,7 @@ Camera x is `clamp(playerCenter - viewportWidth/2, 0, max(0, worldWidth-viewport
 
 ## 7. Automated verification
 
-Linux GCC 14.2.0 with `-std=c++17 -Wall -Wextra -Wpedantic -Werror` compiled SFML-free simulation/tests. Direct invocation passed 45/45 cases: eight Phase 1 regressions and 37 Phase 2 map, physics, collision, gameplay and camera checks. The actual laboratory map loads and its first elevated platform is reached in a simulation check. A full SFML/CMake build cannot run in this local Linux executor because CMake/SFML are absent. Windows CI Debug/Release build, CTest totals and artifact outcome must be recorded after the workflow runs.
+Linux GCC 14.2.0 with `-std=c++17 -Wall -Wextra -Wpedantic -Werror` compiled SFML-free simulation/tests. Direct invocation passed 45/45 cases: eight Phase 1 regressions and 37 Phase 2 map, physics, collision, gameplay and camera checks. The actual laboratory map loads and its first elevated platform is reached in a simulation check. A full SFML/CMake build cannot run in this local Linux executor because CMake/SFML are absent. [Windows CI run 45823205272](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45823205272) at `bea8c8e` configured and built Debug/Release successfully, passed 45/45 CTest cases in each configuration and uploaded [artifact 15119690057](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45823205272/artifacts/15119690057). The ZIP was downloaded and inspected: `roborescue.exe` (312,320 bytes), `assets/maps/laboratory.txt`, ten app-local VC runtime DLLs, launch guide, commit file, dependency audit and 15/15 matching SHA-256 checksums. It has not been launched interactively.
 
 ## 8. Graphical evidence / P2 acceptance
 

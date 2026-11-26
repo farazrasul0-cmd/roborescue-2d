@@ -1,4 +1,4 @@
-# Architecture — Phase 1 foundation and future design
+# Architecture — Phase 2 mechanics and future design
 
 ## Phase 2 implementation
 

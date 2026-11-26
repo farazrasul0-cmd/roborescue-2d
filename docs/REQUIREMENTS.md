@@ -69,5 +69,5 @@ Record date, build SHA, environment, observed result and screenshot/log for each
 | F05 | Implemented in test-level scope; graphical check pending | Pickups add 25, clamp to 100, disappear and reset; energy is not a gameplay gate. |
 | F09 | Partially implemented | R resets test world; no pause, menu or complete game state system. |
 | F10 | Partially implemented | Horizontal camera and fixed HP/ENERGY HUD exist; no final level/objective HUD. |
-| Q01 | CI verification pending on Phase 2 branch | SFML pin and CMake retained; record exact new Windows CI result in Week 12. Independent operator source build not verified. |
-| Q03 | Pending Phase 2 graphical launch | CI ZIP should include executable, map, runtime DLLs, guide and checksums; clean Windows launch is pending. |
+| Q01 | Partially verified | [Phase 2 CI run 45823205272](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45823205272) built Debug/Release with pinned SFML and passed 45/45 CTest cases per configuration. Independent operator source build not verified. |
+| Q03 | Partially verified | CI ZIP was downloaded and inspected: executable, map at expected relative path, ten runtime DLLs, guide and 15 matching checksums. A Phase 2 graphical launch on Windows remains pending. |

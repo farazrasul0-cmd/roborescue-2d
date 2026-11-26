@@ -6,7 +6,7 @@ The Phase 2 test map has gravity, jumping, solid platforms, gaps, hazards, energ
 
 ## Download and run the Windows x64 prototype
 
-Open [Phase 2 PR](https://github.com/farazrasul0-cmd/roborescue-2d/pulls) → **Checks** → the latest successful **Windows Phase 2** run → **Artifacts** → `RoboRescue-Phase2-Windows-x64`. Download and extract the ZIP, keeping `assets/maps/laboratory.txt` and all DLLs beside the EXE in their extracted layout. Double-click `roborescue.exe` on Windows 10/11 x64. `LAUNCH.txt` includes the 20 manual checks, and `BUILD-COMMIT.txt` identifies the source revision. No compiler or SFML installation is required to run this package. The artifact expires 30 days after its CI run.
+Open [Phase 2 PR #3](https://github.com/farazrasul0-cmd/roborescue-2d/pull/3) → **Checks** → the latest successful **Windows Phase 2** run → **Artifacts** → `RoboRescue-Phase2-Windows-x64`. Download and extract the ZIP, keeping `assets/maps/laboratory.txt` and all DLLs beside the EXE in their extracted layout. Double-click `roborescue.exe` on Windows 10/11 x64. `LAUNCH.txt` includes the 20 manual checks, and `BUILD-COMMIT.txt` identifies the source revision. No compiler or SFML installation is required to run this package. The artifact expires 30 days after its CI run.
 
 This prebuilt executable has a separate verification status from a clean local source build. Windows supplies system DLLs and Universal CRT; the ZIP bundles app-local Visual C++ runtime DLLs. If the game fails to start, report the exact error and confirm that `assets/maps/laboratory.txt` exists beside the executable at that relative path.
 
