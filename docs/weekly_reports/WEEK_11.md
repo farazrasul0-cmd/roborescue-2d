@@ -32,14 +32,14 @@ The event loop polls all pending events. It caps each observed frame interval to
 | Simulation compilation | Linux, GCC 14.2.0; `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/entities/Player.cpp src/core/InputState.cpp tests/PlayerTests.cpp -o /tmp/roborescue_player_tests` | PASS; exit 0, no compiler warnings observed. Local uncommitted working tree. |
 | Simulation checks | `/tmp/roborescue_player_tests` separately for `left right idle opposing left_boundary right_boundary equivalent_steps focus_loss` | PASS 8/8, FAIL 0. Local uncommitted working tree. |
 | Full CMake/SFML compilation | `cmake -S . -B build -D...` | NOT RUN: CMake and SFML unavailable in this Linux environment. |
-| Windows CI | [run 45751073334](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45751073334), `windows-2022`, MSVC 19.44.35230.0, pinned SFML 2.6.0, code commit `3bc8b8a` | PASS: configure, Debug game build + 8/8 CTest, Release game build + 8/8 CTest. Graphical executable compiled but not launched. |
+| Windows CI | [packaging run 45752375864](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45752375864), `windows-2022`, pinned SFML 2.6.0, source commit `f4c343a1cbf61a1b44869f9aa17bb217e51e91a0` | PASS: configure, Debug game build + 8/8 CTest, Release game build + 8/8 CTest, dependency audit and artifact upload. Graphical executable compiled but not launched. |
 | Graphical launch | Interactive Windows desktop | NOT RUN. |
 
 ## 7. Manual acceptance (P1)
 
 **Environment and build commit:** No graphical session; a Windows executable was built in CI at `3bc8b8a` but not run. No screenshots captured. Run these checks on the committed Windows build and record observed behavior and screenshot provenance.
 
-**Operator package preparation:** The CI workflow now stages a Release executable, app-local VC runtime DLLs, an import audit, source SHA, checksums and a short launch guide for the `RoboRescue-Phase1-Windows-x64` artifact. Download from PR #2 → Checks → successful Windows Phase 1 run → Artifacts. The workflow must complete and its artifact be inspected before claiming a downloadable package. Launching the prebuilt ZIP is separate from reproducing a clean source build. The P1 results below remain NOT RUN.
+**Operator package:** [artifact 15085464520 from run 45752375864](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45752375864/artifacts/15085464520) was uploaded successfully and retrieved through the GitHub artifact download API. The job log lists the Release `roborescue.exe`, ten x64 app-local Visual C++ runtime DLLs, `LAUNCH.txt`, `BUILD-COMMIT.txt`, `DEPENDENCIES.txt` and `SHA256SUMS.txt`. Its import audit succeeded; Windows 10/11 x64 supplies OS DLLs and the Universal CRT. For a newer PR run, download `RoboRescue-Phase1-Windows-x64` under its Artifacts section. Extract the ZIP and follow `LAUNCH.txt`. Launching the prebuilt ZIP is separate from reproducing a clean source build. The P1 results below remain NOT RUN.
 
 | ID | Status | Expected check / actual observation |
 | --- | --- | --- |
