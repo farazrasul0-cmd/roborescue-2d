@@ -42,7 +42,7 @@ Walk to the right across the 2048-pixel laboratory test map. The ground has gaps
 
 Phase 1 operator-reported checks are recorded in [Week 11](docs/weekly_reports/WEEK_11.md). Phase 2 P2-01–P2-20 are **NOT RUN** until a person launches and checks the new graphical build. Report results with the `BUILD-COMMIT.txt` SHA and Windows version. Capture only genuine screenshots from the running game. See [Week 12](docs/weekly_reports/WEEK_12.md) and the bundled `LAUNCH.txt`.
 
-A clean-machine launch of the Phase 2 package, exact graphical behavior, screenshot and frame-rate measurement remain pending. Enemy AI, rescue objectives, exit/level progression, full menus, audio and animations are future work. The map does not guarantee every possible route is reachable; the first platform and design dimensions are covered by simulation checks. Official course submission details remain to be confirmed.
+A clean-machine launch of the Phase 2 package, exact graphical behavior, screenshot and frame-rate measurement remain pending. Enemy AI, rescue objectives, exit/level progression, full menus, audio and animations are future work. A scripted fixed-step simulation traverses the map end to end; human play and alternate routes remain unverified. Official course submission details remain to be confirmed.
 
 ## Project records
 

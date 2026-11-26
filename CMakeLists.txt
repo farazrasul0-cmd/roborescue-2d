@@ -39,7 +39,7 @@ if(BUILD_TESTING)
             camera_follow camera_left camera_right camera_small restart_pickup)
         add_test(NAME p2_${case} COMMAND roborescue_phase2_tests ${case})
     endforeach()
-    foreach(case IN ITEMS map_real reachable_platform)
+    foreach(case IN ITEMS map_real reachable_platform map_route)
         add_test(NAME p2_${case} COMMAND roborescue_phase2_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/laboratory.txt")
     endforeach()

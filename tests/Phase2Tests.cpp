@@ -38,11 +38,26 @@ bool rejected(const std::string& text) {
 
 bool test(const std::string& name, const std::string& mapPath) {
     InputState input;
-    if (name == "map_real" || name == "reachable_platform") {
+    if (name == "map_real" || name == "reachable_platform" || name == "map_route") {
         auto actual = World(TileMap::fromFile(mapPath));
         if (name == "map_real")
             return actual.map().width() == 64 && actual.map().height() == 23 &&
                    !actual.map().intersectsSolid(actual.player().bounds());
+        if (name == "map_route") {
+            const std::vector<float> jumpPoints{180,355,520,580,965,1175,1390,1630,1800};
+            std::size_t next = 0;
+            input.set(MoveKey::D, true);
+            for (int frame = 0; frame < 1600; ++frame) {
+                const bool jump = next < jumpPoints.size() && actual.player().grounded() &&
+                                  actual.player().x() >= jumpPoints[next];
+                input.setJump(jump);
+                if (jump) ++next;
+                actual.step(input, cfg::fixedStepSeconds);
+                if (actual.failed()) return false;
+                if (actual.player().x() > 1950.0f) return actual.health() > 0;
+            }
+            return false;
+        }
         advance(actual,input,1);
         input.set(MoveKey::D,true);
         advance(actual,input,28);
