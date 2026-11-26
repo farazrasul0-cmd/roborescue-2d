@@ -51,10 +51,10 @@ Record date, build SHA, environment, observed result and screenshot/log for each
 
 | Requirement | Status | Evidence and gap |
 | --- | --- | --- |
-| F02 | Partially implemented | Horizontal movement code and 8 SFML-free simulation checks; jump and gravity are not implemented. Graphical behavior not yet observed. |
+| F02 | Partially implemented | Phase 1 movement passed 8 simulation checks and operator-reported P1 movement checks; jump and gravity remain Phase 2. |
 | F01,F03–F14 | Planned | No final-game feature claimed. Escape closes this prototype, not the future pause state in F09. |
 | Q01 | Partially verified | Clean Windows 2022 CI configured and compiled Debug/Release with pinned SFML 2.6.0 and passed 8/8 tests per configuration at code commit `3bc8b8a`; local operator reproduction still pending. |
 | Q02 | Partially implemented | Fixed 1/60 s loop coded; real FPS and graphical behavior not measured. |
-| Q03 | Pending | No packaged executable or clean-machine launch. |
+| Q03 | Partially verified | The packaged Phase 1 executable launched in the operator's Windows test; clean-machine portability and the Phase 2 map package remain unverified. |
 | Q04 | Partially implemented | Geometric art is original C++ drawing; full asset credit ledger deferred until assets exist. |
 | Q05 | Partially implemented | Code and Week 11 notes document algorithms; final report pending. |

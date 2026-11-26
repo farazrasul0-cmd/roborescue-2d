@@ -20,7 +20,7 @@ bool movementKey(sf::Keyboard::Key key, MoveKey& mapped) {
 
 Game::Game()
     : window_(sf::VideoMode(config::windowWidth, config::windowHeight),
-              "RoboRescue \xE2\x80\x94 Phase 1 Prototype", sf::Style::Titlebar | sf::Style::Close) {
+              "RoboRescue - Phase 1 Prototype", sf::Style::Titlebar | sf::Style::Close) {
     window_.setVerticalSyncEnabled(true);
 }
 

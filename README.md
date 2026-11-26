@@ -1,6 +1,6 @@
 # RoboRescue 2D
 
-**Status:** Phase 1 movement prototype builds and passes automated tests on Windows CI. Graphical behavior awaits operator verification. This is not the complete rescue game.
+**Status:** Phase 1 movement prototype accepted on operator-reported Windows checks P1-01–P1-10; Phase 2 development follows. No screenshot, exact Windows version or independent local source build was supplied. This is not the complete rescue game.
 
 RoboRescue is an original C++17 / SFML 2.6.0 platform game in development for *Practices in Software Development*. The current 1280 × 720 prototype draws a geometric robot and floor, supports horizontal movement, and closes on Escape or window close. The long-term design is in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md); the [Week 11 report](docs/weekly_reports/WEEK_11.md) records evidence and unverified checks.
 
@@ -8,7 +8,7 @@ RoboRescue is an original C++17 / SFML 2.6.0 platform game in development for *P
 
 Open [Phase 1 PR #2](https://github.com/farazrasul0-cmd/roborescue-2d/pull/2) → **Checks** → the latest successful **Windows Phase 1** workflow → **Artifacts** → `RoboRescue-Phase1-Windows-x64`. Sign in to GitHub if prompted. Download the ZIP and extract all files together. Double-click `roborescue.exe` on Windows 10 or 11 x64. The ZIP contains `LAUNCH.txt`, `BUILD-COMMIT.txt`, `DEPENDENCIES.txt`, SHA-256 checksums and app-local Visual C++ runtime DLLs. The artifact is retained for 30 days from its workflow run; if it has expired, rerun CI or build from source. [Launch and acceptance checklist](docs/PHASE1_WINDOWS_LAUNCH.txt).
 
-Running this prebuilt executable requires no Visual Studio, Git, CMake or SFML installation. Windows provides system DLLs and its Universal C Runtime. Keep all bundled DLLs beside the EXE. No clean-machine launch or graphical behavior is claimed until an operator checks it.
+Running this prebuilt executable requires no Visual Studio, Git, CMake or SFML installation. Windows provides system DLLs and its Universal C Runtime. Keep all bundled DLLs beside the EXE. The operator reported a successful graphical acceptance run on Windows; a separate clean-machine launch has not been documented.
 
 ## Prerequisites — build from source on Windows x64
 
