@@ -1,5 +1,11 @@
 # Architecture — Phase 1 foundation and future design
 
+## Phase 2 implementation
+
+`TileMap` parses and validates rectangular 32 px text maps (`.`, `#`, `P`, `!`, `E`; `X`/`R` reserved). `Player` stores world x/y and vertical velocity, applies gravity and resolves horizontal and vertical AABB overlaps against solid tiles separately. `World` owns the map/player plus health, invulnerability, energy and pickup state. It resets these values together. `Game` handles SFML events, fixed-step updates and geometric rendering. `cameraX` computes a clamped view offset from player center; simulation coordinates never change with the camera. The HUD uses original bitmap lettering and rectangles in the default screen view. The executable resolves `assets/maps/laboratory.txt` relative to its own directory. The build copies that map to Debug and Release output directories; CI includes it in the ZIP.
+
+Collision checks the tile rectangle intersected after each axis move, resolves the player's edge against the relevant tile boundary, and zeros vertical velocity after ceiling/landing contact. Downward contact alone sets grounded. At fixed 1/60-second steps and capped 900 px/s fall speed, vertical motion is at most 15 px per update, less than one 32 px tile; this simple discrete method does not handle arbitrary large time steps or moving platforms. Gravity applies every step so stepping off a ledge clears grounded state. Falling below the map triggers failure. Reserved `X`/`R` map markers have no Phase 2 gameplay behavior.
+
 ## Implemented in Phase 1
 
 `Game` owns the SFML window, `InputState` and `Player`. It polls window events before each update, maps key press/release to `InputState`, clears input on focus loss, advances `Player` in 1/60 s steps and renders a geometric robot/floor. The elapsed frame time is capped at 0.25 s and unfocused time is discarded. `Player` and `InputState` depend only on the C++ standard library, so their movement rules can be tested without SFML. The game has no level manager, map, physics engine or menu yet. The remainder of this document describes future components and behavior.

@@ -24,6 +24,8 @@ Set up Windows toolchain, pinned SFML 2.6.x, CMake and build instructions. Imple
 
 Add fixed-step jump/gravity, map loading, wall/floor collisions, camera, health and energy. **Gate:** F02–F05 and F10 scenarios checked on a playable map; record failures and fixes in Week 12 report.
 
+**Phase 2 implementation:** fixed-step two-dimensional motion, AABB tile collisions, 64 × 23 laboratory test map, camera, hazard/energy values, reset and HUD are implemented. Local GCC simulation checks pass. Windows CI build, downloadable package and graphical P2-01–P2-20 acceptance are tracked in `weekly_reports/WEEK_12.md`; do not treat the gate as closed until the operator has actually run the map.
+
 ## Phase 3 / Week 13 — complete mission
 
 Add enemy patrol, rescue items, locked exit, menu/game-over/restart. Pursuit is conditional on remaining time. **Gate:** complete one mission from menu through exit; no reset or duplicate pickup bug; Week 13 report.

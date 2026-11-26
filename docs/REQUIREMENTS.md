@@ -58,3 +58,16 @@ Record date, build SHA, environment, observed result and screenshot/log for each
 | Q03 | Partially verified | The packaged Phase 1 executable launched in the operator's Windows test; clean-machine portability and the Phase 2 map package remain unverified. |
 | Q04 | Partially implemented | Geometric art is original C++ drawing; full asset credit ledger deferred until assets exist. |
 | Q05 | Partially implemented | Code and Week 11 notes document algorithms; final report pending. |
+
+## Phase 2 traceability (implementation status, graphical checks pending)
+
+| Requirement | Status | Evidence and limit |
+| --- | --- | --- |
+| F02 | Implemented in mechanics code; graphical check pending | Horizontal movement, gravity and edge-triggered grounded jump covered by automated simulation tests. Full player feel requires P2-02–P2-10. |
+| F03 | Implemented in static tile scope; graphical check pending | AABB floor, wall, ceiling, platform and adjacent tile tests pass locally. Moving platforms are deferred. |
+| F04 | Partially implemented | Hazard damage, one-second invulnerability and zero-health freeze exist; enemy damage and full game-over state are Phase 3. |
+| F05 | Implemented in test-level scope; graphical check pending | Pickups add 25, clamp to 100, disappear and reset; energy is not a gameplay gate. |
+| F09 | Partially implemented | R resets test world; no pause, menu or complete game state system. |
+| F10 | Partially implemented | Horizontal camera and fixed HP/ENERGY HUD exist; no final level/objective HUD. |
+| Q01 | CI verification pending on Phase 2 branch | SFML pin and CMake retained; record exact new Windows CI result in Week 12. Independent operator source build not verified. |
+| Q03 | Pending Phase 2 graphical launch | CI ZIP should include executable, map, runtime DLLs, guide and checksums; clean Windows launch is pending. |
