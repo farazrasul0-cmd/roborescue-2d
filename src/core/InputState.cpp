@@ -14,9 +14,26 @@ void InputState::set(MoveKey key, bool pressed) noexcept {
 void InputState::loseFocus() noexcept {
     focused_ = false;
     a_ = left_ = d_ = right_ = false;
+    jumpHeld_ = jumpPending_ = false;
 }
 
 void InputState::gainFocus() noexcept { focused_ = true; }
+
+void InputState::setJump(bool pressed) noexcept {
+    if (!focused_) return;
+    if (pressed && !jumpHeld_) jumpPending_ = true;
+    jumpHeld_ = pressed;
+}
+
+bool InputState::consumeJump() noexcept {
+    const bool pending = focused_ && jumpPending_;
+    jumpPending_ = false;
+    return pending;
+}
+
+void InputState::reset() noexcept {
+    a_ = left_ = d_ = right_ = jumpHeld_ = jumpPending_ = false;
+}
 
 int InputState::horizontalAxis() const noexcept {
     const int moveRight = d_ || right_;

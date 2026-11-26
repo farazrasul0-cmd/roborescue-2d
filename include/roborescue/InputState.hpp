@@ -8,6 +8,9 @@ public:
     void set(MoveKey key, bool pressed) noexcept;
     void loseFocus() noexcept;
     void gainFocus() noexcept;
+    void setJump(bool pressed) noexcept;
+    [[nodiscard]] bool consumeJump() noexcept;
+    void reset() noexcept;
     [[nodiscard]] int horizontalAxis() const noexcept;
 
 private:
@@ -16,5 +19,7 @@ private:
     bool left_ = false;
     bool d_ = false;
     bool right_ = false;
+    bool jumpHeld_ = false;
+    bool jumpPending_ = false;
 };
 } // namespace roborescue

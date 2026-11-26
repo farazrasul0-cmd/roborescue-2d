@@ -1,0 +1,39 @@
+RoboRescue Phase 2 - Windows x64 graphical acceptance
+
+1. Download RoboRescue-Phase2-Windows-x64 from the successful Windows Phase 2
+   workflow on the Phase 2 pull request. Extract the entire ZIP into a folder.
+2. Verify that roborescue.exe and the DLLs share the extracted folder and that
+   assets/maps/laboratory.txt is present. Read BUILD-COMMIT.txt for the SHA.
+3. On Windows 10 or 11 x64, double-click roborescue.exe. Do not launch inside a
+   ZIP viewer. This is a physics test map; it has no menu or rescue objective.
+4. Record PASS, FAIL or NOT RUN for each check below with your Windows version.
+   Include exact errors and a real screenshot if available.
+
+P2-01 Application opens and laboratory test map appears.
+P2-02 A/Left and D/Right still move horizontally; release stops movement.
+P2-03 Space makes the grounded robot jump.
+P2-04 Gravity brings the robot back to solid ground.
+P2-05 Jump onto at least one elevated platform and land on it.
+P2-06 Walking off a platform starts a fall.
+P2-07 Walk against a wall: robot cannot pass through it.
+P2-08 Jump under a low ceiling: robot cannot pass through it.
+P2-09 Hold Space through landing: no automatic second jump.
+P2-10 Release and press Space in air: no mid-air jump.
+P2-11 Move far right: camera follows the robot.
+P2-12 Check left/right map edges: camera does not show outside the map.
+P2-13 Touch a red hazard: health decreases.
+P2-14 Stay on a hazard briefly: health does not drop every frame.
+P2-15 Touch a yellow cell: energy increases once and the cell disappears.
+P2-16 HP/ENERGY display remains fixed while camera moves.
+P2-17 Remain on a hazard or fall through a gap: failure indicator appears.
+P2-18 Press R: map, player position, health, energy and pickups reset.
+P2-19 Switch windows while moving; on return the robot is not still moving.
+P2-20 Escape and window close both exit safely (relaunch for each).
+
+Controls: A/Left and D/Right move; Space jumps once per press when grounded;
+R resets; Escape or window close exits. Jumping does not spend energy.
+
+Windows supplies system DLLs and the Universal CRT; app-local Visual C++ DLLs
+are bundled. DEPENDENCIES.txt records the executable import audit. Running this
+prebuilt ZIP does not demonstrate a clean local source build. Report any error
+with the SHA in BUILD-COMMIT.txt to the project maintainer.
