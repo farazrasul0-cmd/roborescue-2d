@@ -1,0 +1,65 @@
+# Week 11 — Phase 1 progress report
+
+**Project:** RoboRescue 2D  
+**Reporting date:** 2026-11-26 (draft; official course week/date to confirm)  
+**Student / ID:** Not supplied  
+**Evidence commit:** Pending publication; local direct GCC test ran before the branch commit. Re-run on committed SHA in Windows CI.
+
+## 1. Weekly objectives
+
+Set up the C++17/SFML 2.6.0/CMake project, implement an SFML window and original robot geometry, add event-driven horizontal movement, a fixed update loop, automated movement tests and a Windows CI build.
+
+## 2. Completed work
+
+Created the build definition, simulation/input module, SFML game loop, geometric drawing, eight simulation tests, CI workflow and documentation. The code is a Phase 1 movement-only prototype. It has not been graphically launched in this Linux environment.
+
+## 3. Technical implementation
+
+`InputState` records A/Left/D/Right presses, maps opposite directions to zero and clears all held input when focus is lost. `Player` stores horizontal position, moves at 180 px/s and clamps its left edge to `[32, 1192]` (1280 minus 32 margin and 56 robot width). `Game` owns the SFML window, input and player; rendering uses basic rectangle/circle geometry with no asset files.
+
+## 4. Fixed-timestep loop
+
+The event loop polls all pending events. It caps each observed frame interval to 0.25 s, accumulates elapsed time and advances `Player` in steps of `1/60` s. Rendering runs after simulation, so movement distance is based on simulated seconds, independent of draw count. An unfocused window clears input/accumulator and discards elapsed time. Escape and the window close event terminate the loop. No frame-rate measurement has been made.
+
+## 5. Player movement algorithm
+
+`axis = int(D || Right) - int(A || Left)`. For each step: `x = clamp(x + axis * 180 * dt, 32, 1192)`. Opposing inputs cancel, and releasing all keys makes `axis = 0`. All these calculations are in SFML-independent classes so they can be tested in a console process.
+
+## 6. Build and test results
+
+| Verification | Environment / command | Observed result |
+| --- | --- | --- |
+| Simulation compilation | Linux, GCC 14.2.0; `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/entities/Player.cpp src/core/InputState.cpp tests/PlayerTests.cpp -o /tmp/roborescue_player_tests` | PASS; exit 0, no compiler warnings observed. Local uncommitted working tree. |
+| Simulation checks | `/tmp/roborescue_player_tests` separately for `left right idle opposing left_boundary right_boundary equivalent_steps focus_loss` | PASS 8/8, FAIL 0. Local uncommitted working tree. |
+| Full CMake/SFML compilation | `cmake -S . -B build -D...` | NOT RUN: CMake and SFML unavailable in this Linux environment. |
+| Windows CI | `.github/workflows/windows.yml` on `windows-2022` | NOT RUN at time of writing; check PR runs after publication. |
+| Graphical launch | Interactive Windows desktop | NOT RUN. |
+
+## 7. Manual acceptance (P1)
+
+**Environment and build commit:** No graphical session or executable verified; commit SHA pending. No screenshots captured. Run these checks on the committed Windows build and record observed behavior and screenshot provenance.
+
+| ID | Status | Expected check / actual observation |
+| --- | --- | --- |
+| P1-01 | NOT RUN | Launch: no graphical environment available. |
+| P1-02 | NOT RUN | Visible geometric robot: no launch. |
+| P1-03 | NOT RUN | A and Left Arrow move left: no graphical test. |
+| P1-04 | NOT RUN | D and Right Arrow move right: no graphical test. |
+| P1-05 | NOT RUN | Release stops: no graphical test. |
+| P1-06 | NOT RUN | Opposing keys cancel: no graphical test. |
+| P1-07 | NOT RUN | Both horizontal edges: no graphical test. |
+| P1-08 | NOT RUN | Focus loss stops movement: no graphical test. |
+| P1-09 | NOT RUN | Escape closes: no graphical test. |
+| P1-10 | NOT RUN | Window close button: no graphical test. |
+
+## 8. Problems and solutions
+
+This Linux executor has GCC but no CMake, SFML development files or Windows desktop, so the simulation module was compiled and tested directly with GCC. The repository workflow is configured to exercise the full SFML build and CTest on `windows-2022` after the branch is published. The library version is pinned to the exact upstream 2.6.0 commit, avoiding an accidental SFML 3 build.
+
+## 9. Remaining limitations
+
+Full SFML compilation, Windows CI, visual acceptance and screenshot are not verified here. The visual ground is not collision geometry. Jump/gravity, level maps, enemies, HUD, menu, health and rescue loop remain unimplemented. F02 is partial and Q01 remains partial until a clean Windows build succeeds.
+
+## 10. Next week
+
+First resolve any Windows CI or graphical issues and record the ten manual checks. Then, in Phase 2, implement jump/gravity, solid platforms and verified collision behavior; keep requirement F02 pending until those pieces pass.

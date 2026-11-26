@@ -1,6 +1,6 @@
 # Requirements and acceptance matrix
 
-`MUST` is the intended minimum; `SHOULD` adds polish after a full mission works; `COULD` is explicitly optional. IDs stay stable if implementation changes. All status values start **planned**.
+`MUST` is the intended minimum; `SHOULD` adds polish after a full mission works; `COULD` is explicitly optional. IDs stay stable if implementation changes. The table describes final targets; Phase 1 status is recorded separately below.
 
 | ID | Priority | Requirement | Acceptance evidence |
 | --- | --- | --- | --- |
@@ -46,3 +46,15 @@
 | T15 | F11–F13 | If implemented: verify chase disengagement, moving platform and audiovisual behavior. |
 
 Record date, build SHA, environment, observed result and screenshot/log for each executed test. A planned test is not a pass.
+
+## Phase 1 traceability (2026-11-26)
+
+| Requirement | Status | Evidence and gap |
+| --- | --- | --- |
+| F02 | Partially implemented | Horizontal movement code and 8 SFML-free simulation checks; jump and gravity are not implemented. Graphical behavior not yet observed. |
+| F01,F03–F14 | Planned | No final-game feature claimed. Escape closes this prototype, not the future pause state in F09. |
+| Q01 | Partially verified | Version-pinned CMake source exists, GCC built the simulation directly; full CMake/SFML and clean Windows build not run. |
+| Q02 | Partially implemented | Fixed 1/60 s loop coded; real FPS and graphical behavior not measured. |
+| Q03 | Pending | No packaged executable or clean-machine launch. |
+| Q04 | Partially implemented | Geometric art is original C++ drawing; full asset credit ledger deferred until assets exist. |
+| Q05 | Partially implemented | Code and Week 11 notes document algorithms; final report pending. |

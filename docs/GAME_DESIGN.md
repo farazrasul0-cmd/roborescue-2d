@@ -8,6 +8,8 @@ From the menu, choose Start or Instructions. In each level, guide the robot over
 
 Planned keyboard controls: A/D or Left/Right to move, Space to jump, Esc to pause/resume, Enter to confirm menu selection and R to restart from Game Over. Show controls in game and in the README once implemented. HUD shows health, energy, rescues remaining and current level. A collision or pickup needs visible feedback; sound is supplementary, so progress must remain readable without audio.
 
+**Phase 1 exception:** only A/D and Left/Right movement is implemented; Escape closes the prototype. Jump, pause and other controls remain future design, not current behavior.
+
 ## Provisional tuning values
 
 All values below are design defaults to validate through play, not tested final balances. Tile size 32 px; simulation 60 updates/s; horizontal speed 180 px/s; jump velocity -390 px/s; gravity 980 px/s²; player starts with 3 health and 50/100 energy. Damage has 1 second of invulnerability. An energy cell adds 25 up to 100. Jump does not consume energy in the first playable slice; energy can power a later optional mechanic only if it adds clear gameplay. Otherwise energy is a collected score resource, never an unexplained gate.

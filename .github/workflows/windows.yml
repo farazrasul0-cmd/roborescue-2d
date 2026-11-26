@@ -1,0 +1,21 @@
+name: Windows Phase 1
+on:
+  push:
+    branches: [main, docs/pre-phase-1-planning, feat/phase-1-playable-foundation]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON
+      - name: Build Debug
+        run: cmake --build build --config Debug --parallel
+      - name: Test Debug
+        run: ctest --test-dir build -C Debug --output-on-failure
+      - name: Build Release
+        run: cmake --build build --config Release --parallel
+      - name: Test Release
+        run: ctest --test-dir build -C Release --output-on-failure

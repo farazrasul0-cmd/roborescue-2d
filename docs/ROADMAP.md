@@ -16,6 +16,8 @@ The checked items mean documents exist and have been reviewed for consistency; n
 
 Set up Windows toolchain, pinned SFML 2.6.x, CMake and build instructions. Implement a window, input loop and basic movement. Capture a real launch screenshot and Week 11 report. **Gate:** clean local build; player moves; window closes safely. Record exact commands, machine, dependency provenance and commit SHA.
 
+**2026-11-26 progress:** source, pinned dependency setup, input, fixed-step movement, geometric drawing, eight simulation tests, CI workflow and Week 11 report prepared. GCC compiled and passed eight simulation cases in the available Linux environment. The full CMake/SFML build, Windows CI outcome, launch/screenshot and manual gate checks are pending; see `weekly_reports/WEEK_11.md`. Phase 1 is not fully verified until those checks pass.
+
 ## Phase 2 / Week 12 — platform physics
 
 Add fixed-step jump/gravity, map loading, wall/floor collisions, camera, health and energy. **Gate:** F02–F05 and F10 scenarios checked on a playable map; record failures and fixes in Week 12 report.

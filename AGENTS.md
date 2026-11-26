@@ -1,10 +1,10 @@
 # Contributor instructions
 
-Read `README.md`, `docs/REQUIREMENTS.md`, `docs/GAME_DESIGN.md`, `docs/ARCHITECTURE.md` and `docs/ROADMAP.md` before changing code. This repository is currently at pre–Phase 1 planning; do not label unimplemented features complete.
+Read `README.md`, `docs/REQUIREMENTS.md`, `docs/GAME_DESIGN.md`, `docs/ARCHITECTURE.md` and `docs/ROADMAP.md` before changing code. Phase 1 has a movement-only prototype; do not label unimplemented features complete.
 
 ## Scope and priorities
 
-Implement the smallest playable vertical slice first: window, input, movement, jump, collision, one complete mission. Extend to three levels only after the core loop works. Essential requirements are tagged `MUST` in `docs/REQUIREMENTS.md`; optional ideas are explicitly deferred. Preserve original work, explain the algorithms and keep licensed asset credits.
+Build from the movement prototype toward the smallest complete mission: jump, collision and one rescue loop. Extend to three levels only after the core loop works. Essential requirements are tagged `MUST` in `docs/REQUIREMENTS.md`; optional ideas are explicitly deferred. Preserve original work, explain the algorithms and keep licensed asset credits.
 
 ## Engineering rules
 
