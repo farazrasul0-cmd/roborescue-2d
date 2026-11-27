@@ -36,33 +36,106 @@ bool rejected(const std::string& text) {
     catch (const std::runtime_error&) { return true; }
 }
 
+// Each trigger is approached on foot; a jump is only pressed while grounded.
+bool traverseLaboratory(World& actual, InputState& input, bool& penetrated) {
+    const std::vector<float> jumpPoints{120, 200, 355, 520, 745, 965, 1175, 1390, 1630, 1800};
+    std::size_t next = 0;
+    input.set(MoveKey::D, true);
+    for (int frame = 0; frame < 1600; ++frame) {
+        const bool jump = next < jumpPoints.size() && actual.player().grounded() &&
+                          actual.player().x() >= jumpPoints[next];
+        input.setJump(jump);
+        if (jump) ++next;
+        actual.step(input, cfg::fixedStepSeconds);
+        penetrated = penetrated || actual.map().intersectsSolid(actual.player().bounds());
+        if (actual.failed() || penetrated) return false;
+        if (near(actual.player().x(), actual.map().pixelWidth() - cfg::playerWidth)) return true;
+    }
+    return false;
+}
+
+bool allCollected(const World& actual) {
+    for (std::size_t i = 0; i < actual.map().energy().size(); ++i)
+        if (actual.pickupActive(i)) return false;
+    return true;
+}
+
 bool test(const std::string& name, const std::string& mapPath) {
     InputState input;
-    if (name == "map_real" || name == "reachable_platform" || name == "map_route") {
+    if (name == "map_real" || name == "reachable_platform" || name == "map_route" ||
+        name == "intro_platform" || name == "intro_walk_off" ||
+        name == "map_pickup_coordinates" || name == "map_clearance" ||
+        name == "map_pickups_all" || name == "map_no_penetration" ||
+        name == "map_energy_clamp" || name == "map_pickups_disappear" ||
+        name == "map_restart_pickups" || name.rfind("map_pickup_", 0) == 0) {
         auto actual = World(TileMap::fromFile(mapPath));
         if (name == "map_real")
             return actual.map().width() == 64 && actual.map().height() == 23 &&
                    !actual.map().intersectsSolid(actual.player().bounds());
-        if (name == "map_route") {
-            const std::vector<float> jumpPoints{180,355,520,580,965,1175,1390,1630,1800};
-            std::size_t next = 0;
-            input.set(MoveKey::D, true);
-            for (int frame = 0; frame < 1600; ++frame) {
-                const bool jump = next < jumpPoints.size() && actual.player().grounded() &&
-                                  actual.player().x() >= jumpPoints[next];
-                input.setJump(jump);
-                if (jump) ++next;
-                actual.step(input, cfg::fixedStepSeconds);
-                if (actual.failed()) return false;
-                if (actual.player().x() > 1950.0f) return actual.health() > 0;
+        if (name == "map_pickup_coordinates") {
+            const std::vector<Point> expected{{21*32.0f,16*32.0f},{31*32.0f,17*32.0f},
+                                              {41*32.0f,17*32.0f},{60*32.0f,17*32.0f},
+                                              {5*32.0f,19*32.0f}};
+            const auto& pickups = actual.map().energy();
+            if (pickups.size() != expected.size()) return false;
+            for (std::size_t i = 0; i < expected.size(); ++i)
+                if (!near(pickups[i].x, expected[i].x) || !near(pickups[i].y, expected[i].y)) return false;
+            return true;
+        }
+        if (name == "map_clearance") {
+            return actual.map().solid(6,19) && actual.map().solid(21,14) &&
+                   !actual.map().solid(21,15) && !actual.map().solid(21,17) &&
+                   actual.map().solid(21,18) && actual.map().solid(21,19) &&
+                   actual.map().solid(46,16) && !actual.map().solid(46,17) &&
+                   !actual.map().solid(46,19) && actual.map().solid(46,20);
+        }
+        if (name == "map_route" || name == "map_pickups_all" ||
+            name == "map_no_penetration" || name == "map_energy_clamp" ||
+            name == "map_pickups_disappear" || name == "map_restart_pickups" ||
+            name.rfind("map_pickup_", 0) == 0) {
+            bool penetrated = false;
+            const bool reached = traverseLaboratory(actual, input, penetrated);
+            if (name == "map_no_penetration") return reached && !penetrated;
+            if (!reached) return false;
+            if (name == "map_route") return actual.health() > 0;
+            if (name.rfind("map_pickup_", 0) == 0) {
+                const auto index = static_cast<std::size_t>(name.back() - '1');
+                return index < actual.map().energy().size() && !actual.pickupActive(index);
             }
-            return false;
+            if (name == "map_energy_clamp") return actual.energy() == cfg::maximumEnergy;
+            if (name == "map_pickups_all" || name == "map_pickups_disappear")
+                return allCollected(actual) && actual.energy() == cfg::maximumEnergy;
+            if (!allCollected(actual)) return false;
+            actual.restart(input);
+            if (actual.energy() != cfg::initialEnergy || input.horizontalAxis() != 0 ||
+                !near(actual.player().x(), actual.map().spawn().x)) return false;
+            for (std::size_t i = 0; i < actual.map().energy().size(); ++i)
+                if (!actual.pickupActive(i)) return false;
+            return true;
         }
         advance(actual,input,1);
         input.set(MoveKey::D,true);
-        advance(actual,input,28);
+        advance(actual,input,9);
         input.setJump(true);
-        advance(actual,input,45);
+        advance(actual,input,20);
+        input.set(MoveKey::D,false);
+        advance(actual,input,70);
+        if (name == "intro_walk_off") {
+            if (!actual.player().grounded() || !near(actual.player().y()+cfg::playerHeight,19*32.0f))
+                return false;
+            input.set(MoveKey::A,true);
+            advance(actual,input,18);
+            return !actual.player().grounded() && actual.player().y() > 19*32.0f-cfg::playerHeight &&
+                   !actual.map().intersectsSolid(actual.player().bounds());
+        }
+        if (name == "intro_platform") return actual.player().grounded() &&
+            near(actual.player().y()+cfg::playerHeight,19*32.0f) &&
+            actual.player().x() >= 6*32.0f-cfg::playerWidth;
+        // The original 64-pixel-high platform remains reachable beyond the introductory step.
+        input.setJump(false);
+        input.set(MoveKey::D,true);
+        input.setJump(true);
+        advance(actual,input,50);
         return actual.player().grounded() &&
                near(actual.player().y()+cfg::playerHeight,18*32.0f) &&
                actual.player().x() >= 8*32.0f;

@@ -39,7 +39,10 @@ if(BUILD_TESTING)
             camera_follow camera_left camera_right camera_small restart_pickup)
         add_test(NAME p2_${case} COMMAND roborescue_phase2_tests ${case})
     endforeach()
-    foreach(case IN ITEMS map_real reachable_platform map_route)
+    foreach(case IN ITEMS map_real reachable_platform map_route intro_platform intro_walk_off
+            map_pickup_coordinates map_clearance map_pickups_all map_no_penetration
+            map_energy_clamp map_pickups_disappear map_restart_pickups
+            map_pickup_1 map_pickup_2 map_pickup_3 map_pickup_4 map_pickup_5)
         add_test(NAME p2_${case} COMMAND roborescue_phase2_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/laboratory.txt")
     endforeach()

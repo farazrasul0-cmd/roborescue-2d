@@ -34,7 +34,7 @@ Linux GCC 14.2.0 with `-std=c++17 -Wall -Wextra -Wpedantic -Werror` compiled SFM
 
 ## 8. Graphical evidence / P2 acceptance
 
-P2-01 through P2-20: **NOT RUN**. There is no Phase 2 screenshot, interactive play result, Windows version or FPS measurement. `docs/PHASE2_WINDOWS_LAUNCH.txt` lists the checks for an operator to run from the artifact. A compiled binary is not a gameplay pass.
+At the initial report date, P2-01 through P2-20 were **NOT RUN**. Subsequent operator-reported Windows 11 results for commit `179db79dc2f8ea8e45471c6b1ba8169f64f7b1b7` are recorded in the Phase 2.1 update below. No screenshot or FPS measurement was supplied. `docs/PHASE2_WINDOWS_LAUNCH.txt` lists the checks for an operator to run from the artifact. A compiled binary is not a gameplay pass.
 
 ## 9. Problems and solutions
 
@@ -43,3 +43,20 @@ An early map draft put a low ceiling over the spawn-to-first-platform approach, 
 ## 10. Limitations and next milestone
 
 Static AABB collisions are not a general physics engine. The map has gaps leading to failure; a scripted end-to-end route and individual geometry cases have automated checks; alternate routes are unverified. The full route, package launch and P2 graphical behavior await operator review. The full menu/game-over state, enemies, rescue objectives, exit and multiple production levels remain Phase 3 or later. Begin Phase 3 only after reviewing Phase 2 acceptance results and correcting any reproducible defects.
+
+## Phase 2.1 correction and operator acceptance update
+
+The operator tested original Phase 2 commit `179db79dc2f8ea8e45471c6b1ba8169f64f7b1b7` on Windows 11. The report above predates this evidence. The operator supplied these results without screenshots or per-check observations:
+
+| Original-build checks | Result | Count |
+| --- | --- | ---: |
+| P2-01–P2-04 | PASS | 4 |
+| P2-05 | NOT RUN | 1 |
+| P2-06–P2-20 | PASS | 15 |
+| Total | 19 PASS, 0 FAIL, 1 NOT RUN | 20 |
+
+The operator observed: “Most yellow energies are put under tiles, robot is too big to go under tiles.” BUG-002 is confirmed for **two of five** original cells. Tile (21,17) was between a row-16 ceiling and row-18 platform; tile (31,19) was below a row-18 platform and above row-20 ground. Each space was only 32 px high, while the player is 72 px tall. The other cells at (6,19), (41,17), (60,17) were collected on a legitimate simulated route. Collision correctly refused the 32 px spaces; no collision weakening was needed.
+
+The corrected 64 × 23 map moves the first two cells to (21,16) and (31,17), moves the ground cell one tile left to (5,19) to make room for a new 32 px introductory step at (6,19), and fills inaccessible under-platform pockets. The row-16 ceiling above (21,17) was raised to row 14, creating 96 px of clearance over row-18 platform. A distinct row-16 ceiling above row-20 floor at columns 46–48 still has 96 px of clearance for head-bump tests. Original wall, hazards, three 96 px ground gaps, 2048 px map width and camera test space remain. The player stays 56 × 72 px with gravity 980 px/s², jump velocity -390 px/s and move speed 180 px/s. Actual fixed-step telemetry on an unobstructed jump measures a 74.37 px rise and 141 px horizontal travel over 47 steps (0.7833 s); this supports both the 32 px and 64 px approaches and the 96 px gap with a running jump.
+
+Automated map tests follow a deterministic legitimate-input route from spawn, land on the introductory step and next raised platform, walk off the step, collect **each** of the five cells, avoid solid penetration, reach the far-right edge, verify cap/disappearance, and restart to restore all cells. There is no player teleport. The revised package includes the updated map and a coordinate-based `LAUNCH.txt` walkthrough. The newly revised executable's P2-01–P2-20 are all **NOT RUN** until separate operator graphical checks; original-build PASS results are not transferred. No revised-build screenshots or frame measurements have been supplied. Phase 3 remains deferred.

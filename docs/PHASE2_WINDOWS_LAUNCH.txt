@@ -1,39 +1,77 @@
-RoboRescue Phase 2 - Windows x64 graphical acceptance
+RoboRescue Phase 2.1 - Windows x64 operator acceptance
 
-1. Download RoboRescue-Phase2-Windows-x64 from the successful Windows Phase 2
-   workflow on the Phase 2 pull request. Extract the entire ZIP into a folder.
-2. Verify that roborescue.exe and the DLLs share the extracted folder and that
-   assets/maps/laboratory.txt is present. Read BUILD-COMMIT.txt for the SHA.
-3. On Windows 10 or 11 x64, double-click roborescue.exe. Do not launch inside a
-   ZIP viewer. This is a physics test map; it has no menu or rescue objective.
-4. Record PASS, FAIL or NOT RUN for each check below with your Windows version.
-   Include exact errors and a real screenshot if available.
+1. In PR #3, open Checks > latest successful Windows Phase 2.1 run >
+   Artifacts > RoboRescue-Phase2.1-Windows-x64. Download and extract the ZIP.
+2. Confirm roborescue.exe, app-local DLLs, BUILD-COMMIT.txt, DEPENDENCIES.txt,
+   SHA256SUMS.txt and assets/maps/laboratory.txt are in the extracted layout.
+   Read BUILD-COMMIT.txt and record the complete SHA. Launch roborescue.exe
+   from the extracted directory on Windows 10/11 x64 (never inside ZIP).
+3. Record PASS, FAIL or NOT RUN for each check below, your Windows version,
+   build SHA and observed behavior. Genuine screenshots are welcome. This is
+   a mechanics test map without a menu or rescue objective.
+
+Coordinates below use world pixels measured from the left of the map. Each
+32-pixel tile is one unit. Spawn is near x=96; the world ends near x=2048.
+Hold D to move right and release Space between jumps. A jump is accepted only
+on a new press while grounded. If you miss a platform, press R to restart.
+For navigation, the jump route in the deterministic test starts at approximate
+player-left x positions 120, 200, 355, 520, 745, 965, 1175, 1390, 1630,
+and 1800. These are guides, not exact human input timing; wait until landing
+before each subsequent jump. Ground gaps near x=448-544, 1088-1184 and
+1696-1792 need a running jump. The wall near x=832 needs a jump.
+
+Introductory platform / P2-05:
+- Immediately after spawn, move right about 9 fixed steps (a short tap) to
+  player-left x~123. Press Space and keep holding D about 20 steps, then
+  release D. Land on the raised step at tile (6,19), top y=608.
+- From that step, release and press Space while moving right to land on the
+  next platform at tiles (8-12,18), top y=576. The robot is 72 px high and
+  rises about 74.37 px on an unobstructed discrete jump; a 64 px step fits.
+- For P2-06, walk left off the introductory step to observe falling, or walk
+  right off the end of a raised platform. R restores the starting state.
+
+Collectibles (all five, in route order):
+- Tile (5,19), x=160 y=608: just before the introductory step.
+- Tile (21,16), x=672 y=512: above the platform (18-23,18) with 96 px
+  clearance under the ceiling at row 14. Jump while crossing this platform.
+- Tile (31,17), x=992 y=544: on the platform (28-32,18).
+- Tile (41,17), x=1312 y=544: on the platform (39-44,18).
+- Tile (60,17), x=1920 y=544: on the platform (58-61,18).
+The first two pickups raise energy from 50 to 100; remaining cells disappear
+but the meter remains capped at 100. R restores all five yellow cells.
+The formerly 32 px-high pockets below raised platforms are now solid ground;
+do not try to crawl underneath. The low ceiling at x=1472-1568 (row 16) over
+floor row 20 has 96 px clearance and supports the head-bump check P2-08.
+The wall at column 26 (x=832) remains for P2-07. Red hazards remain near
+x=416 and x=1568 for P2-13/14/17. Continue beyond the last energy cell to
+the far-right boundary; the camera should stop without showing outside the
+world. Return toward the left edge to check its camera clamp.
 
 P2-01 Application opens and laboratory test map appears.
-P2-02 A/Left and D/Right still move horizontally; release stops movement.
+P2-02 A/Left and D/Right move horizontally; release stops movement.
 P2-03 Space makes the grounded robot jump.
 P2-04 Gravity brings the robot back to solid ground.
-P2-05 Jump onto at least one elevated platform and land on it.
-P2-06 Walking off a platform starts a fall.
-P2-07 Walk against a wall: robot cannot pass through it.
-P2-08 Jump under a low ceiling: robot cannot pass through it.
-P2-09 Hold Space through landing: no automatic second jump.
-P2-10 Release and press Space in air: no mid-air jump.
-P2-11 Move far right: camera follows the robot.
-P2-12 Check left/right map edges: camera does not show outside the map.
-P2-13 Touch a red hazard: health decreases.
-P2-14 Stay on a hazard briefly: health does not drop every frame.
-P2-15 Touch a yellow cell: energy increases once and the cell disappears.
-P2-16 HP/ENERGY display remains fixed while camera moves.
-P2-17 Remain on a hazard or fall through a gap: failure indicator appears.
-P2-18 Press R: map, player position, health, energy and pickups reset.
-P2-19 Switch windows while moving; on return the robot is not still moving.
+P2-05 Land on the introductory step and next elevated platform as above.
+P2-06 Walk off an elevated platform and observe falling.
+P2-07 Walk against the wall near x=832; robot cannot pass through it.
+P2-08 Jump under the low ceiling near x=1472; robot cannot pass through it.
+P2-09 Hold Space through landing; no automatic second jump.
+P2-10 Release and press Space in air; no mid-air jump.
+P2-11 Move far right; camera follows the robot.
+P2-12 Check both map edges; camera does not show outside the map.
+P2-13 Touch a red hazard; health decreases.
+P2-14 Remain on a hazard briefly; health does not drop every frame.
+P2-15 Collect yellow cells; energy caps at 100 and each cell disappears.
+P2-16 HP/ENERGY HUD stays fixed while camera moves.
+P2-17 Remain on a hazard or fall through a gap; failure indicator appears.
+P2-18 Press R; player, health, energy and all five pickups reset.
+P2-19 Switch windows while moving; on return, robot is not still moving.
 P2-20 Escape and window close both exit safely (relaunch for each).
 
-Controls: A/Left and D/Right move; Space jumps once per press when grounded;
+Controls: A/Left and D/Right move; Space jumps once per new press when grounded;
 R resets; Escape or window close exits. Jumping does not spend energy.
 
-Windows supplies system DLLs and the Universal CRT; app-local Visual C++ DLLs
-are bundled. DEPENDENCIES.txt records the executable import audit. Running this
-prebuilt ZIP does not demonstrate a clean local source build. Report any error
-with the SHA in BUILD-COMMIT.txt to the project maintainer.
+Windows supplies system DLLs and Universal CRT. App-local Visual C++ runtime
+DLLs are bundled; DEPENDENCIES.txt lists direct imports. Downloading and
+launching this prebuilt ZIP does not reproduce a clean local source build.
+If a startup error occurs, report the exact message and BUILD-COMMIT.txt SHA.

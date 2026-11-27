@@ -1,4 +1,4 @@
-name: Windows Phase 2
+name: Windows Phase 2.1
 on:
   push:
     branches: [main, docs/pre-phase-1-planning, feat/phase-1-playable-foundation, feat/phase-2-platform-physics]
@@ -24,11 +24,11 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure
       - name: Package Release and audit dependencies
         shell: pwsh
-        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-Phase2-Windows-x64 -LaunchGuide docs/PHASE2_WINDOWS_LAUNCH.txt
+        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-Phase2.1-Windows-x64 -LaunchGuide docs/PHASE2_WINDOWS_LAUNCH.txt
       - name: Upload Windows x64 prototype
         uses: actions/upload-artifact@v4
         with:
-          name: RoboRescue-Phase2-Windows-x64
-          path: package/RoboRescue-Phase2-Windows-x64/**
+          name: RoboRescue-Phase2.1-Windows-x64
+          path: package/RoboRescue-Phase2.1-Windows-x64/**
           if-no-files-found: error
           retention-days: 30

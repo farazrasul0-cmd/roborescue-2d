@@ -1,12 +1,12 @@
 # RoboRescue 2D
 
-**Status:** Phase 1 prototype accepted on operator-reported Windows checks P1-01–P1-10. Phase 2 platform prototype is implemented and awaits graphical acceptance. Neither milestone is the final rescue game.
+**Status:** Phase 1 prototype accepted on operator-reported Windows checks P1-01–P1-10. Phase 2 commit `179db79dc2f8ea8e45471c6b1ba8169f64f7b1b7` received operator-reported P2 results: 19 PASS, 0 FAIL, 1 NOT RUN (P2-05). Phase 2.1 corrects map accessibility and needs separate graphical acceptance. Neither milestone is the final rescue game.
 
 The Phase 2 test map has gravity, jumping, solid platforms, gaps, hazards, energy pickups, a horizontal camera, health/energy display and reset. The player is an original geometric robot. No external graphics, font or audio files are required. The map is text data bundled beside the executable.
 
 ## Download and run the Windows x64 prototype
 
-Open [Phase 2 PR #3](https://github.com/farazrasul0-cmd/roborescue-2d/pull/3) → **Checks** → the latest successful **Windows Phase 2** run → **Artifacts** → `RoboRescue-Phase2-Windows-x64`. Download and extract the ZIP, keeping `assets/maps/laboratory.txt` and all DLLs beside the EXE in their extracted layout. Double-click `roborescue.exe` on Windows 10/11 x64. `LAUNCH.txt` includes the 20 manual checks, and `BUILD-COMMIT.txt` identifies the source revision. No compiler or SFML installation is required to run this package. The artifact expires 30 days after its CI run.
+Open [Phase 2 PR #3](https://github.com/farazrasul0-cmd/roborescue-2d/pull/3) → **Checks** → the latest successful **Windows Phase 2.1** run → **Artifacts** → `RoboRescue-Phase2.1-Windows-x64`. Download and extract the ZIP, keeping `assets/maps/laboratory.txt` and all DLLs beside the EXE in their extracted layout. Double-click `roborescue.exe` on Windows 10/11 x64. `LAUNCH.txt` includes the 20 manual checks, and `BUILD-COMMIT.txt` identifies the source revision. No compiler or SFML installation is required to run this package. The artifact expires 30 days after its CI run.
 
 This prebuilt executable has a separate verification status from a clean local source build. Windows supplies system DLLs and Universal CRT; the ZIP bundles app-local Visual C++ runtime DLLs. If the game fails to start, report the exact error and confirm that `assets/maps/laboratory.txt` exists beside the executable at that relative path.
 
@@ -40,9 +40,9 @@ Walk to the right across the 2048-pixel laboratory test map. The ground has gaps
 
 ## Acceptance and known limits
 
-Phase 1 operator-reported checks are recorded in [Week 11](docs/weekly_reports/WEEK_11.md). Phase 2 P2-01–P2-20 are **NOT RUN** until a person launches and checks the new graphical build. Report results with the `BUILD-COMMIT.txt` SHA and Windows version. Capture only genuine screenshots from the running game. See [Week 12](docs/weekly_reports/WEEK_12.md) and the bundled `LAUNCH.txt`.
+Phase 1 operator-reported checks are recorded in [Week 11](docs/weekly_reports/WEEK_11.md). For the original Phase 2 commit, P2-01–P2-04 and P2-06–P2-20 were operator-reported PASS; P2-05 was NOT RUN. For the revised Phase 2.1 executable, P2-01–P2-20 are **NOT RUN** pending graphical acceptance. Report results with the `BUILD-COMMIT.txt` SHA and Windows version. Capture only genuine screenshots from the running game. See [Week 12](docs/weekly_reports/WEEK_12.md) and the bundled `LAUNCH.txt`.
 
-A clean-machine launch of the Phase 2 package, exact graphical behavior, screenshot and frame-rate measurement remain pending. Enemy AI, rescue objectives, exit/level progression, full menus, audio and animations are future work. A scripted fixed-step simulation traverses the map end to end; human play and alternate routes remain unverified. Official course submission details remain to be confirmed.
+A clean-machine launch of the Phase 2 package, exact graphical behavior, screenshot and frame-rate measurement remain pending. Enemy AI, rescue objectives, exit/level progression, full menus, audio and animations are future work. The original map had two cells in 32 px-high spaces inaccessible to the 72 px robot. Phase 2.1 moves those cells onto reachable surfaces, fills under-platform pockets, adds an introductory step and gives the row-14 ceiling 96 px clearance. A scripted fixed-step simulation collects all five cells and traverses the map end to end; human play and alternate routes remain unverified. Official course submission details remain to be confirmed.
 
 ## Project records
 
