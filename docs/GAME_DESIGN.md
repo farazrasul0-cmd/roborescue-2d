@@ -10,9 +10,13 @@ Planned keyboard controls: A/D or Left/Right to move, Space to jump, Esc to paus
 
 **Phase 1 exception:** only A/D and Left/Right movement is implemented; Escape closes the prototype. Jump, pause and other controls remain future design, not current behavior.
 
+**Phase 2 prototype:** A/D or Left/Right moves, Space jumps on a fresh press while grounded, R resets the laboratory test map, and Escape closes. A horizontal camera, solid tiles, hazards and energy pickups are active. There is no menu, pause, enemy, rescue or exit yet. The HUD shows health and energy; zero health freezes simulation with a restart prompt.
+
 ## Provisional tuning values
 
 All values below are design defaults to validate through play, not tested final balances. Tile size 32 px; simulation 60 updates/s; horizontal speed 180 px/s; jump velocity -390 px/s; gravity 980 px/s²; player starts with 3 health and 50/100 energy. Damage has 1 second of invulnerability. An energy cell adds 25 up to 100. Jump does not consume energy in the first playable slice; energy can power a later optional mechanic only if it adds clear gameplay. Otherwise energy is a collected score resource, never an unexplained gate.
+
+These values are implemented in Phase 2; their play balance still awaits graphical acceptance. The laboratory test map is 64 × 23 tiles (2048 × 736 px), wider than the 1280 × 720 viewport. Theoretical jump height is 390²/(2×980) = 77.6 px; same-height airborne time is 2×390/980 = 0.796 s, yielding 143.3 px at 180 px/s. Elevated platforms in this test map are 64 px above the ground; gaps are 96 px across. Deterministic tests reach the first platform and traverse the map end to end; human graphical play is still pending.
 
 ## Levels
 

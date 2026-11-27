@@ -39,6 +39,8 @@ The event loop polls all pending events. It caps each observed frame interval to
 
 **Operator acceptance (reported 2026-11-26):** All P1-01 through P1-10 were reported PASS on Windows for the packaged Phase 1 prototype. Exact Windows version, screenshot and independent local source-build reproduction were not supplied. The operator report does not independently verify the subsequent ASCII-only title change; CI checks that change separately. An earlier background capture reported 1038 × 614 and a misrendered em dash in the title. The capture did not establish a client-area resolution defect; the configured client size remains 1280 × 720.
 
+The ASCII title closeout commit `b7a31b36821e6d3a15c4373124901da3e0d78675` passed [Windows CI run 45821531267](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45821531267); this is compilation/testing evidence, not a second operator visual test.
+
 **Operator package:** [artifact 15085464520 from run 45752375864](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45752375864/artifacts/15085464520) was uploaded successfully and retrieved through the GitHub artifact download API. The job log lists the Release `roborescue.exe`, ten x64 app-local Visual C++ runtime DLLs, `LAUNCH.txt`, `BUILD-COMMIT.txt`, `DEPENDENCIES.txt` and `SHA256SUMS.txt`. Its import audit succeeded; Windows 10/11 x64 supplies OS DLLs and the Universal CRT. For a newer PR run, download `RoboRescue-Phase1-Windows-x64` under its Artifacts section. Extract the ZIP and follow `LAUNCH.txt`. Launching the prebuilt ZIP is separate from reproducing a clean source build. The P1 results below remain NOT RUN.
 
 | ID | Status | Expected check / actual observation |

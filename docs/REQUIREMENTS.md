@@ -58,3 +58,18 @@ Record date, build SHA, environment, observed result and screenshot/log for each
 | Q03 | Partially verified | The packaged Phase 1 executable launched in the operator's Windows test; clean-machine portability and the Phase 2 map package remain unverified. |
 | Q04 | Partially implemented | Geometric art is original C++ drawing; full asset credit ledger deferred until assets exist. |
 | Q05 | Partially implemented | Code and Week 11 notes document algorithms; final report pending. |
+
+## Phase 2.1 traceability (revised graphical checks pending)
+
+Operator-reported Windows 11 results apply only to Phase 2 commit `179db79dc2f8ea8e45471c6b1ba8169f64f7b1b7`: P2-01–P2-04 and P2-06–P2-20 PASS; P2-05 NOT RUN. The operator observed energy cells under tiles with insufficient clearance. The revised Phase 2.1 build has **no transferred manual PASS results**; all P2-01–P2-20 are NOT RUN for that build until retested.
+
+| Requirement | Status | Evidence and limit |
+| --- | --- | --- |
+| F02 | Implemented in mechanics code; revised graphical check pending | Horizontal movement, gravity and grounded jump have automated checks; the original build's P2-05 was NOT RUN. Phase 2.1 adds an accessible introductory step and tests landings and walk-off with legitimate input. |
+| F03 | Implemented in static tile scope; graphical check pending | AABB floor, wall, ceiling, platform and adjacent tile tests pass locally. Moving platforms are deferred. |
+| F04 | Partially implemented | Hazard damage, one-second invulnerability and zero-health freeze exist; enemy damage and full game-over state are Phase 3. |
+| F05 | Implemented in test-level scope; revised graphical check pending | All five real-map pickups are collected by a movement-only route, clamp to 100, disappear and reset. Original map cells at (21,17) and (31,19) were inaccessible; corrected coordinates are (21,16) and (31,17). Energy is not a gameplay gate. |
+| F09 | Partially implemented | R resets test world; no pause, menu or complete game state system. |
+| F10 | Partially implemented | Horizontal camera and fixed HP/ENERGY HUD exist; no final level/objective HUD. |
+| Q01 | Partially verified | [Original Phase 2 CI run 45824107184](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45824107184) built Debug/Release and passed 46/46 cases per configuration; Phase 2.1 CI results are tracked in the PR. Independent operator source build is pending. |
+| Q03 | Partially verified | Original Phase 2 ZIP was inspected. The revised ZIP and graphical behavior require independent validation; the package cannot establish a clean local source build. |

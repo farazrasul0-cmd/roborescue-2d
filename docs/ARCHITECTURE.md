@@ -1,4 +1,14 @@
-# Architecture — Phase 1 foundation and future design
+# Architecture — Phase 2 mechanics and future design
+
+## Phase 2 implementation
+
+`TileMap` parses and validates rectangular 32 px text maps (`.`, `#`, `P`, `!`, `E`; `X`/`R` reserved). `Player` stores world x/y and vertical velocity, applies gravity and resolves horizontal and vertical AABB overlaps against solid tiles separately. `World` owns the map/player plus health, invulnerability, energy and pickup state. It resets these values together. `Game` handles SFML events, fixed-step updates and geometric rendering. `cameraX` computes a clamped view offset from player center; simulation coordinates never change with the camera. The HUD uses original bitmap lettering and rectangles in the default screen view. The executable resolves `assets/maps/laboratory.txt` relative to its own directory. The build copies that map to Debug and Release output directories; CI includes it in the ZIP.
+
+Collision checks the tile rectangle intersected after each axis move, resolves the player's edge against the relevant tile boundary, and zeros vertical velocity after ceiling/landing contact. Downward contact alone sets grounded. At fixed 1/60-second steps and capped 900 px/s fall speed, vertical motion is at most 15 px per update, less than one 32 px tile; this simple discrete method does not handle arbitrary large time steps or moving platforms. Gravity applies every step so stepping off a ledge clears grounded state. Falling below the map triggers failure. Reserved `X`/`R` map markers have no Phase 2 gameplay behavior.
+
+### Phase 2.1 laboratory geometry
+
+The 72 px player cannot enter a corridor only one 32 px tile tall. BUG-002 came from map geometry: two of five pickups were placed in such pockets, while the collision resolver correctly prevented entry. The revised map places both pickups on raised surfaces, fills inaccessible under-platform pockets, raises the ceiling over the second platform to give 96 px clearance, and inserts a 32 px introductory step near spawn. The dedicated later 96 px-clearance ceiling and vertical wall remain for collision checks. Fixed-step simulation with legitimate input confirms all five pickups and the complete route; no collision rules or physics constants were changed. Unobstructed jump telemetry at 1/60 s shows 74.37 px rise and 141 px horizontal distance over 47 steps at the same height.
 
 ## Implemented in Phase 1
 

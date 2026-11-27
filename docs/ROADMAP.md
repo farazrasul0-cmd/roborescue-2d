@@ -24,6 +24,10 @@ Set up Windows toolchain, pinned SFML 2.6.x, CMake and build instructions. Imple
 
 Add fixed-step jump/gravity, map loading, wall/floor collisions, camera, health and energy. **Gate:** F02–F05 and F10 scenarios checked on a playable map; record failures and fixes in Week 12 report.
 
+**Phase 2 implementation:** fixed-step two-dimensional motion, AABB tile collisions, 64 × 23 laboratory test map, camera, hazard/energy values, reset and HUD are implemented. Local GCC checks and Windows Debug/Release CI pass 46/46 tests each, including a full-route simulation. The Windows artifact was downloaded and inspected, including the executable and map. Graphical P2-01–P2-20 acceptance is tracked in `weekly_reports/WEEK_12.md`; the gate remains open until the operator runs the map.
+
+**Phase 2.1 correction:** On Windows 11, the operator reported 19 PASS, 0 FAIL and P2-05 NOT RUN on commit `179db79dc2f8ea8e45471c6b1ba8169f64f7b1b7`, with an observation about inaccessible energy cells. BUG-002 was traced to two 32 px-high pickup pockets under tiles. The map was revised for 72 px player clearance and an introductory platform; movement-based tests now exercise all five pickups, platform transitions and full route. Graphical acceptance of the revised executable remains a separate open gate. Do not begin Phase 3 until it is reviewed.
+
 ## Phase 3 / Week 13 — complete mission
 
 Add enemy patrol, rescue items, locked exit, menu/game-over/restart. Pursuit is conditional on remaining time. **Gate:** complete one mission from menu through exit; no reset or duplicate pickup bug; Week 13 report.

@@ -13,4 +13,13 @@ inline constexpr float leftEdge = 32.0f;
 inline constexpr float rightEdge = static_cast<float>(windowWidth) - 32.0f;
 inline constexpr float playerStartX = (static_cast<float>(windowWidth) - playerWidth) / 2.0f;
 inline constexpr float playerTop = groundTop - playerHeight;
+inline constexpr int tileSize = 32;
+inline constexpr float jumpVelocity = -390.0f;
+inline constexpr float gravity = 980.0f;
+inline constexpr float maxFallSpeed = 900.0f;
+inline constexpr int initialHealth = 3;
+inline constexpr int initialEnergy = 50;
+inline constexpr int maximumEnergy = 100;
+inline constexpr int pickupEnergy = 25;
+inline constexpr float invulnerabilitySeconds = 1.0f;
 } // namespace roborescue::config

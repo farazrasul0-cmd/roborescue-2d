@@ -1,6 +1,10 @@
+param(
+    [string]$PackageName = 'RoboRescue-Phase1-Windows-x64',
+    [string]$LaunchGuide = 'docs/PHASE1_WINDOWS_LAUNCH.txt'
+)
 $ErrorActionPreference = 'Stop'
 
-$package = 'package/RoboRescue-Phase1-Windows-x64'
+$package = Join-Path 'package' $PackageName
 $executable = 'build/bin/Release/roborescue.exe'
 if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
     throw "Release executable missing: $executable"
@@ -8,7 +12,15 @@ if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
 
 New-Item -ItemType Directory -Path $package -Force | Out-Null
 Copy-Item -LiteralPath $executable -Destination $package
-Copy-Item -LiteralPath 'docs/PHASE1_WINDOWS_LAUNCH.txt' -Destination (Join-Path $package 'LAUNCH.txt')
+Copy-Item -LiteralPath $LaunchGuide -Destination (Join-Path $package 'LAUNCH.txt')
+if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64') {
+    $builtMap = 'build/bin/Release/assets/maps/laboratory.txt'
+    if (-not (Test-Path -LiteralPath $builtMap -PathType Leaf)) {
+        throw "Built game map missing: $builtMap"
+    }
+    New-Item -ItemType Directory -Path (Join-Path $package 'assets/maps') -Force | Out-Null
+    Copy-Item -LiteralPath $builtMap -Destination (Join-Path $package 'assets/maps/laboratory.txt')
+}
 $sha = (& git rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $sha -notmatch '^[0-9a-f]{40}$') {
     throw 'Cannot identify checked-out source commit'
@@ -70,13 +82,15 @@ $audit = @(
 )
 Set-Content -LiteralPath (Join-Path $package 'DEPENDENCIES.txt') -Value $audit -Encoding utf8
 
-$files = @(Get-ChildItem -LiteralPath $package -File | Sort-Object Name)
+$files = @(Get-ChildItem -LiteralPath $package -File -Recurse | Sort-Object FullName)
+$packageRoot = (Resolve-Path -LiteralPath $package).Path
 $checksums = $files | ForEach-Object {
     $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-    "$hash  $($_.Name)"
+    $relative = $_.FullName.Substring($packageRoot.Length + 1).Replace('\', '/')
+    "$hash  $relative"
 }
 Set-Content -LiteralPath (Join-Path $package 'SHA256SUMS.txt') -Value $checksums -Encoding ascii
-$files = @(Get-ChildItem -LiteralPath $package -File)
+$files = @(Get-ChildItem -LiteralPath $package -File -Recurse)
 if (-not ($files.Name -contains 'roborescue.exe')) { throw 'Package is missing executable' }
 Write-Host "Packaged source commit $sha with $($runtimeFiles.Count) app-local VC runtime DLLs"
 $files | Select-Object Name, Length | Format-Table -AutoSize

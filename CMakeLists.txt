@@ -14,7 +14,8 @@ function(roborescue_warnings target)
 endfunction()
 
 # The simulation is independent of SFML so tests can run without a display.
-add_library(roborescue_sim STATIC src/entities/Player.cpp src/core/InputState.cpp)
+add_library(roborescue_sim STATIC src/entities/Player.cpp src/core/InputState.cpp
+    src/core/TileMap.cpp src/core/World.cpp)
 target_include_directories(roborescue_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(roborescue_sim PUBLIC cxx_std_17)
 roborescue_warnings(roborescue_sim)
@@ -26,6 +27,24 @@ if(BUILD_TESTING)
     roborescue_warnings(roborescue_tests)
     foreach(case IN ITEMS left right idle opposing left_boundary right_boundary equivalent_steps focus_loss)
         add_test(NAME ${case} COMMAND roborescue_tests ${case})
+    endforeach()
+    add_executable(roborescue_phase2_tests tests/Phase2Tests.cpp)
+    target_link_libraries(roborescue_phase2_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_phase2_tests)
+    foreach(case IN ITEMS map_valid map_file map_missing_file map_empty map_invalid_character
+            map_width map_missing_spawn map_duplicate_spawn map_bad_spawn gravity jump
+            air_jump held_jump landing deterministic walk_off floor_collision no_penetration
+            right_wall adjacent_tiles left_wall ceiling platform_landing hazard_damage
+            hazard_invulnerability failure restart energy_pickup energy_once energy_clamp
+            camera_follow camera_left camera_right camera_small restart_pickup)
+        add_test(NAME p2_${case} COMMAND roborescue_phase2_tests ${case})
+    endforeach()
+    foreach(case IN ITEMS map_real reachable_platform map_route intro_platform intro_walk_off
+            map_pickup_coordinates map_clearance map_pickups_all map_no_penetration
+            map_energy_clamp map_pickups_disappear map_restart_pickups
+            map_pickup_1 map_pickup_2 map_pickup_3 map_pickup_4 map_pickup_5)
+        add_test(NAME p2_${case} COMMAND roborescue_phase2_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/laboratory.txt")
     endforeach()
 endif()
 
@@ -50,4 +69,8 @@ if(ROBORESCUE_BUILD_GAME)
     target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics)
     target_compile_features(roborescue PRIVATE cxx_std_17)
     roborescue_warnings(roborescue)
+    add_custom_command(TARGET roborescue POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:roborescue>/assets"
+        COMMENT "Copy map assets beside the executable")
 endif()

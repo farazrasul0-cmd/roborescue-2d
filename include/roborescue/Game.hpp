@@ -2,12 +2,14 @@
 
 #include "roborescue/InputState.hpp"
 #include "roborescue/Player.hpp"
+#include "roborescue/World.hpp"
 #include <SFML/Graphics/RenderWindow.hpp>
+#include <string>
 
 namespace roborescue {
 class Game {
 public:
-    Game();
+    explicit Game(const std::string& mapPath);
     void run();
 
 private:
@@ -16,6 +18,6 @@ private:
 
     sf::RenderWindow window_;
     InputState input_;
-    Player player_;
+    World world_;
 };
 } // namespace roborescue
