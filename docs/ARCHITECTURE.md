@@ -49,3 +49,7 @@ Store levels as human-readable tile maps with a legend for solid, hazard, spawn,
 6. Add optional polish once acceptance tests for the minimum pass.
 
 Directory names from the initial roadmap are illustrative. Start with a small `src/`, `include/`, `assets/maps/`, `tests/`, `docs/` structure and create components only when needed; avoid empty placeholder modules.
+
+## Phase 3 prerequisite implementation
+
+`MissionSession` owns a `World` and a small state machine (Menu, Instructions, Playing, Paused, Failed, Complete), independent of SFML. It steps the world only while Playing. `TileMap` parses one optional `X` exit, `R` rescue targets and `M` patrol markers in addition to Phase 2 symbols. The mission constructor requires an exit, rescue and patrol; the original mechanics map remains valid without them. `World` owns rescue flags and patrol positions. Patrol endpoints derive from the contiguous solid support row under each marker and reverse at the ends; damage uses the existing invulnerability timer. An exit completes the mission only after every rescue flag clears. Restart rebuilds patrols and resets objectives and pickups. `Game` maps keys to session transitions and renders text states, entities and the fixed HUD. The graphical layer does not decide mission completion. There is no level manager yet; Phase 4 requires an accepted single mission first.

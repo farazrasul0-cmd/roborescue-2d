@@ -39,3 +39,7 @@ Use readable robot silhouettes, distinct hazard colors and industrial background
 ## Accessibility and clarity
 
 Do not use color alone to communicate health, damage or a locked exit. The HUD uses text or icons plus colors. Provide a visible pause state and an instructions screen; keep challenge readable at the intended 1280×720 design resolution and test smaller window sizes before locking the release.
+
+## Phase 3 single-mission prerequisite
+
+The new `mission_lab.txt` is a 48 × 23 laboratory mission separate from the mechanics regression map. It has one stranded robot, three energy cells, one patrol, two hazards and one locked exit. Enter starts from menu; I displays instructions; Backspace returns to menu. P pauses/resumes, R restarts the current mission, M returns to menu, and Escape retains the accepted prototype behavior of closing the app. The HUD shows HP, ENERGY and RESCUES 0/1; the door labels itself LOCKED or OPEN. At zero HP the mission freezes until R or M. Enter from completion replays. Phase 3 has no next level or Victory state. This control exception keeps Escape shutdown from Phase 1/2 and uses P for pause. The mission begins with 3 HP/50 energy, and restart restores those values plus player, targets, pickups and patrol. Energy is collectible only, never an exit gate.

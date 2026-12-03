@@ -37,7 +37,13 @@ TileMap TileMap::fromText(const std::string& text) {
             const float px = static_cast<float>(x * config::tileSize);
             const float py = static_cast<float>(y * config::tileSize);
             switch (symbol) {
-            case '.': case '#': case 'X': case 'R': break; // X/R reserved for Phase 3.
+            case '.': case '#': break;
+            case 'X':
+                if (map.exit_) throw std::runtime_error("Map has multiple exits");
+                map.exit_ = {px, py};
+                break;
+            case 'R': map.rescues_.push_back({px, py}); break;
+            case 'M': map.enemies_.push_back({px, py}); break;
             case 'P': map.spawn_ = {px, py + config::tileSize - config::playerHeight}; ++spawns; break;
             case '!': map.hazards_.push_back({px, py}); break;
             case 'E': map.energy_.push_back({px, py}); break;

@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <optional>
 #include <vector>
 
 namespace roborescue {
@@ -20,6 +21,9 @@ public:
     [[nodiscard]] Point spawn() const noexcept { return spawn_; }
     [[nodiscard]] const std::vector<Point>& hazards() const noexcept { return hazards_; }
     [[nodiscard]] const std::vector<Point>& energy() const noexcept { return energy_; }
+    [[nodiscard]] const std::vector<Point>& rescues() const noexcept { return rescues_; }
+    [[nodiscard]] const std::vector<Point>& enemies() const noexcept { return enemies_; }
+    [[nodiscard]] const std::optional<Point>& exit() const noexcept { return exit_; }
 
 private:
     std::vector<std::string> rows_;
@@ -27,6 +31,9 @@ private:
     Point spawn_{};
     std::vector<Point> hazards_;
     std::vector<Point> energy_;
+    std::vector<Point> rescues_;
+    std::vector<Point> enemies_;
+    std::optional<Point> exit_;
 };
 [[nodiscard]] bool intersects(const Rect& a, const Rect& b) noexcept;
 } // namespace roborescue

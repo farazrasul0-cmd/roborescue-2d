@@ -1,8 +1,17 @@
 # RoboRescue 2D
 
-**Status:** Phase 1 prototype accepted on operator-reported Windows checks P1-01–P1-10. Phase 2 commit `179db79dc2f8ea8e45471c6b1ba8169f64f7b1b7` received operator-reported P2 results: 19 PASS, 0 FAIL, 1 NOT RUN (P2-05). Phase 2.1 corrects map accessibility and needs separate graphical acceptance. Neither milestone is the final rescue game.
+**Status:** A Phase 3 single-mission prerequisite is implemented for graphical acceptance; Phase 4 is blocked pending its acceptance and Phase 2.1 follow-up. Phase 1 prototype accepted on operator-reported Windows checks P1-01–P1-10. Phase 2 commit `179db79dc2f8ea8e45471c6b1ba8169f64f7b1b7` received operator-reported P2 results: 19 PASS, 0 FAIL, 1 NOT RUN (P2-05). Phase 2.1 corrects map accessibility and needs separate graphical acceptance. Neither milestone is the final rescue game.
 
 The Phase 2 test map has gravity, jumping, solid platforms, gaps, hazards, energy pickups, a horizontal camera, health/energy display and reset. The player is an original geometric robot. No external graphics, font or audio files are required. The map is text data bundled beside the executable.
+
+
+## Phase 3 single-mission acceptance package
+
+The Phase 3 prerequisite adds a menu, instructions, a 48 × 23 laboratory mission, one reachable stranded robot, one patrolling enemy, three energy cells, hazards, a locked exit, pause/resume, failure/restart and mission completion. It is **one level**, with original geometric rendering. Phase 4 three-level progression, sprites and parallax are not implemented. The original `assets/maps/laboratory.txt` remains for regression. The newly added Phase 3 executable has **no operator graphical PASS results yet**.
+
+From the [Phase 3 draft PR](https://github.com/farazrasul0-cmd/roborescue-2d/pull/4), open its successful **Windows Phase 3 Prerequisite** check, download `RoboRescue-Phase3-Windows-x64`, extract the whole ZIP, read `BUILD-COMMIT.txt` and run `roborescue.exe`. Follow bundled `LAUNCH.txt`. Windows x64 supplies system DLLs and Universal CRT; app-local Visual C++ runtime DLLs are bundled. This is a prebuilt launch, not a clean local source build.
+
+**Phase 3 controls:** Enter starts/replays, I opens instructions, Backspace returns from instructions, A/Left and D/Right move, Space jumps, P pauses/resumes, R restarts, M returns to menu, Q exits from menu, and Escape or window close exits safely. The HUD shows HP, ENERGY and RESCUES. Touch the green stranded robot, then the exit door; an unrescued target keeps it locked.
 
 ## Download and run the Windows x64 prototype
 
