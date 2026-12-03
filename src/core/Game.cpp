@@ -160,7 +160,7 @@ void Game::render() {
             drawText(window_, "A D MOVE  SPACE JUMP", 240.0f, 320.0f, 3.0f, sf::Color::White);
             drawText(window_, "P PAUSE  R RESTART", 260.0f, 380.0f, 3.0f, sf::Color::White);
             drawText(window_, "RESCUE ROBOT THEN EXIT", 210.0f, 440.0f, 3.0f, sf::Color::White);
-            drawText(window_, "ENTER START  BACK MENU", 260.0f, 510.0f, 2.0f, sf::Color::White);
+            drawText(window_, "ENTER START  BACKSPACE MENU", 260.0f, 510.0f, 2.0f, sf::Color::White);
         }
         window_.display();
         return;

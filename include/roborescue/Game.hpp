@@ -2,7 +2,7 @@
 
 #include "roborescue/InputState.hpp"
 #include "roborescue/Player.hpp"
-#include "roborescue/World.hpp"
+#include "roborescue/MissionSession.hpp"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <string>
 
@@ -18,6 +18,6 @@ private:
 
     sf::RenderWindow window_;
     InputState input_;
-    World world_;
+    MissionSession session_;
 };
 } // namespace roborescue
