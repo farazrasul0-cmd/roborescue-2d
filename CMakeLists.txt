@@ -15,7 +15,7 @@ endfunction()
 
 # The simulation is independent of SFML so tests can run without a display.
 add_library(roborescue_sim STATIC src/entities/Player.cpp src/core/InputState.cpp
-    src/core/TileMap.cpp src/core/World.cpp)
+    src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp)
 target_include_directories(roborescue_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(roborescue_sim PUBLIC cxx_std_17)
 roborescue_warnings(roborescue_sim)
@@ -45,6 +45,15 @@ if(BUILD_TESTING)
             map_pickup_1 map_pickup_2 map_pickup_3 map_pickup_4 map_pickup_5)
         add_test(NAME p2_${case} COMMAND roborescue_phase2_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/laboratory.txt")
+    endforeach()
+    add_executable(roborescue_phase3_tests tests/Phase3Tests.cpp)
+    target_link_libraries(roborescue_phase3_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_phase3_tests)
+    foreach(case IN ITEMS mission_map mission_start instructions locked_exit rescue_once
+            patrol_bounds enemy_damage enemy_invulnerability pause_freezes restart_state menu_reset complete_route
+            route_pickups complete_once gameover missing_resources)
+        add_test(NAME p3_${case} COMMAND roborescue_phase3_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/mission_lab.txt")
     endforeach()
 endif()
 

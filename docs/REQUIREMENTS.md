@@ -73,3 +73,7 @@ Operator-reported Windows 11 results apply only to Phase 2 commit `179db79dc2f8e
 | F10 | Partially implemented | Horizontal camera and fixed HP/ENERGY HUD exist; no final level/objective HUD. |
 | Q01 | Partially verified | [Original Phase 2 CI run 45824107184](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45824107184) built Debug/Release and passed 46/46 cases per configuration; Phase 2.1 CI results are tracked in the PR. Independent operator source build is pending. |
 | Q03 | Partially verified | Original Phase 2 ZIP was inspected. The revised ZIP and graphical behavior require independent validation; the package cannot establish a clean local source build. |
+
+## Phase 3 prerequisite traceability (graphical acceptance pending)
+
+The single-mission implementation adds F01 menu/instructions, F06 one rescue and locked exit, F08 one bounded patrol, and F09 pause/failure/restart/menu. F02–F05 remain under regression. F10 adds RESCUES to the HUD; a level name and final objective presentation are Phase 4. F07 three levels is **not implemented**. F11 pursuit, F12 sprites/parallax/audio and F13 moving platforms are deferred. Tests verify the actual mission route and state transitions without a graphics window. The Phase 3 Windows executable requires operator acceptance; no P3 check is marked PASS on the new build. Q01 awaits its Windows CI result and an independent operator source build. Q03 clean-machine launch remains pending.

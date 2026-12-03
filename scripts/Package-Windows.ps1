@@ -13,13 +13,18 @@ if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
 New-Item -ItemType Directory -Path $package -Force | Out-Null
 Copy-Item -LiteralPath $executable -Destination $package
 Copy-Item -LiteralPath $LaunchGuide -Destination (Join-Path $package 'LAUNCH.txt')
-if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64') {
-    $builtMap = 'build/bin/Release/assets/maps/laboratory.txt'
-    if (-not (Test-Path -LiteralPath $builtMap -PathType Leaf)) {
-        throw "Built game map missing: $builtMap"
-    }
+if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
+    $PackageName -eq 'RoboRescue-Phase3-Windows-x64') {
     New-Item -ItemType Directory -Path (Join-Path $package 'assets/maps') -Force | Out-Null
-    Copy-Item -LiteralPath $builtMap -Destination (Join-Path $package 'assets/maps/laboratory.txt')
+    $maps = @('laboratory.txt')
+    if ($PackageName -eq 'RoboRescue-Phase3-Windows-x64') { $maps += 'mission_lab.txt' }
+    foreach ($map in $maps) {
+        $builtMap = Join-Path 'build/bin/Release/assets/maps' $map
+        if (-not (Test-Path -LiteralPath $builtMap -PathType Leaf)) {
+            throw "Built game map missing: $builtMap"
+        }
+        Copy-Item -LiteralPath $builtMap -Destination (Join-Path $package 'assets/maps' $map)
+    }
 }
 $sha = (& git rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $sha -notmatch '^[0-9a-f]{40}$') {

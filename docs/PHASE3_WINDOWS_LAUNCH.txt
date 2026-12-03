@@ -1,0 +1,52 @@
+RoboRescue Phase 3 single-mission prerequisite - Windows x64 acceptance
+
+Extract the entire RoboRescue-Phase3-Windows-x64 ZIP. Read BUILD-COMMIT.txt.
+Confirm roborescue.exe, DLLs and assets/maps/mission_lab.txt are present. On
+Windows 10/11 x64, run roborescue.exe from the extracted folder. This build
+contains ONE mission, not the Phase 4 three-level game. No source build or
+Visual Studio installation is required for this graphical acceptance.
+
+Controls: Enter starts/replays; I opens instructions from menu; Backspace
+returns from instructions; A/Left and D/Right move; Space jumps on a fresh
+press while grounded; P pauses/resumes; R restarts the mission; M returns to
+menu; Q exits from menu; Escape or the window close button exits anywhere.
+
+Walkthrough (world x in pixels; tiles are 32 px):
+Spawn x~96. Hold D and jump near x~120 to clear the introductory 32 px step
+at column 6. Jump again after landing near x~200 onto the platform at columns
+8-12. Rescue the green robot near column 10; HUD RESCUES changes from 0/1
+to 1/1. Continue right and jump near x~355, 500, 700, 850, 1080 and 1170
+as needed. Release Space between jumps and wait for landing. The red patrol
+near column 20 can damage you once per one-second invulnerability interval.
+Red hazards near columns 15 and 38 can also damage you. Collect yellow cells
+at columns 5, 11 and 33. The door near column 45 says LOCKED until rescue,
+then OPEN; contact it after rescue to show MISSION COMPLETE. Press R to retry
+from spawn after a mistake. You may need to adjust jump timing for manual play.
+
+Record PASS, FAIL or NOT RUN for each check. Include Windows version, exact
+BUILD-COMMIT.txt SHA, observations and genuine screenshots if available.
+Do not transfer any Phase 2 results to this new executable.
+
+P3-01 Menu displays Start, Instructions and Exit.
+P3-02 Instructions accurately describe controls and objective.
+P3-03 Enter starts the laboratory mission at a safe spawn.
+P3-04 Movement, grounded jump, landing and collision work.
+P3-05 All three yellow energy cells are reachable and disappear once.
+P3-06 Green stranded robot is reachable; rescue count becomes 1/1 once.
+P3-07 Door remains LOCKED before rescue and OPEN afterward.
+P3-08 Red enemy patrols, reverses and deals contact damage.
+P3-09 Damage protection prevents immediate repeated loss.
+P3-10 Touching hazards damages player; zero HP shows failure.
+P3-11 P pauses player and enemy motion; P resumes.
+P3-12 R restarts spawn, HP, energy, rescue, pickup and patrol state.
+P3-13 M returns to menu without retaining partial mission progress.
+P3-14 Rescuing the robot and reaching the exit completes the mission once.
+P3-15 Enter from completion replays from the starting state.
+P3-16 HUD stays legible as the camera moves; no map-edge overscroll.
+P3-17 Focus loss clears movement; Escape and close button exit safely.
+P3-18 ZIP runs with packaged maps and runtime DLLs, without missing assets.
+
+Windows supplies system DLLs and Universal CRT; app-local Visual C++ runtime
+DLLs are included. DEPENDENCIES.txt records the executable imports and
+SHA256SUMS.txt lists package file checksums. Launching this ZIP is not a clean
+local source build. Report exact error messages on failure.

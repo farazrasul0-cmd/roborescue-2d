@@ -60,3 +60,7 @@ Write final report with actual code excerpts, algorithm explanation, screenshots
 2. Select an SFML 2.6.x patch version and supported Windows dependency workflow in Phase 1.
 3. Confirm the student's details and the exact report language/format.
 4. Decide whether optional guardian, pursuit, moving platforms and audio fit after the first complete mission.
+
+## Phase 3 prerequisite gate update
+
+At the Phase 4 prerequisite review, the only remote implementation was Phase 2.1 on draft PR #3; no Phase 3 branch, PR or Week 13 report existed. A separate single-mission Phase 3 acceptance candidate has therefore been prepared. It retains the laboratory mechanics map and adds menu, rescue, exit, patrol, pause and completion. Graphical operator acceptance of this new executable and the revised Phase 2.1 map remains outstanding. Phase 4 levels, sprite animation and parallax must wait for this gate; do not treat automated tests as graphical acceptance.
