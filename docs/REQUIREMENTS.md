@@ -77,3 +77,20 @@ Operator-reported Windows 11 results apply only to Phase 2 commit `179db79dc2f8e
 ## Phase 3 prerequisite traceability (graphical acceptance pending)
 
 The single-mission implementation adds F01 menu/instructions, F06 one rescue and locked exit, F08 one bounded patrol, and F09 pause/failure/restart/menu. F02–F05 remain under regression. F10 adds RESCUES to the HUD; a level name and final objective presentation are Phase 4. F07 three levels is **not implemented**. F11 pursuit, F12 sprites/parallax/audio and F13 moving platforms are deferred. Tests verify the actual mission route and state transitions without a graphics window. The Phase 3 Windows executable requires operator acceptance; no P3 check is marked PASS on the new build. Q01 awaits its Windows CI result and an independent operator source build. Q03 clean-machine launch remains pending.
+
+## Phase 4 implementation traceability (operator acceptance pending)
+
+The operator reported P2-05 and all five corrected pickups PASS on Phase 2.1 commit `65633598cf0281f0fc87808acac9b5e445549eae`, and P3-01–P3-18 PASS with zero failures on Phase 3 commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. The exact Windows version, screenshots and per-check observations were not provided for these retests. These PASS results are not transferred to the Phase 4 executable.
+
+| Requirement | Phase 4 status | Evidence and limit |
+| --- | --- | --- |
+| F01,F02,F03,F04,F05,F06,F08,F09 | Implemented in current prototype; Phase 4 graphical check pending | Preserved Phase 3 menu, physics, rescue, patrol, pause and exit rules; regression suite retained. |
+| F07 | Implemented in simulation; graphical check pending | Three data-driven production maps load sequentially; Level 3 completion enters Victory. Movement-only routes traverse each map, collect every cell and rescue every target. |
+| F10 | Implemented in prototype scope; graphical check pending | Clamped camera and fixed text HUD show level, HP, energy and rescues. |
+| F11 | Deferred | Phase 3 patrol has no pursuit behavior. |
+| F12 | Partially implemented | Original generated sprites, fixed-step animation and parallax implemented. Audio deferred; graphical quality awaits operator check. |
+| F13 | Partially implemented | Static environmental hazards remain. Moving platforms deferred after prioritizing reliable three-level completion. |
+| Q01 | CI verification pending | C++17/SFML 2.6.0 pinned. A clean independent operator source build has not been reported. |
+| Q02 | Partially implemented | Fixed 1/60 s simulation retained; no real FPS measurement. |
+| Q03 | Package and launch pending | CI package audit and operator clean-machine launch required. |
+| Q04,Q05 | Partially verified | Runtime-generated original pixel art and parallax documented in ASSET_CREDITS and Week 14; final assessment evidence remains pending. |

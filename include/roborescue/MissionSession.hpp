@@ -1,14 +1,23 @@
 #pragma once
 #include "roborescue/World.hpp"
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 namespace roborescue {
-enum class MissionState { Menu, Instructions, Playing, Paused, Failed, Complete };
+enum class MissionState { Menu, Instructions, Playing, Paused, Failed, Complete, Victory };
+struct LevelDefinition {
+    std::string name;
+    TileMap map;
+    std::size_t requiredRescues;
+};
 
 class MissionSession {
 public:
     explicit MissionSession(TileMap map);
+    explicit MissionSession(std::vector<LevelDefinition> levels);
     void start(InputState& input);
+    void advance(InputState& input);
     void showInstructions() noexcept;
     void pause(InputState& input) noexcept;
     void resume(InputState& input) noexcept;
@@ -17,8 +26,13 @@ public:
     void step(InputState& input, float dt) noexcept;
     [[nodiscard]] MissionState state() const noexcept { return state_; }
     [[nodiscard]] const World& world() const noexcept { return world_; }
+    [[nodiscard]] std::size_t levelIndex() const noexcept { return levelIndex_; }
+    [[nodiscard]] std::size_t levelCount() const noexcept { return levels_.size(); }
+    [[nodiscard]] const std::string& levelName() const noexcept { return levels_[levelIndex_].name; }
 
 private:
+    std::vector<LevelDefinition> levels_;
+    std::size_t levelIndex_ = 0;
     World world_;
     MissionState state_ = MissionState::Menu;
 };

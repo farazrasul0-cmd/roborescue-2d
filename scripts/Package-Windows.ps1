@@ -14,10 +14,15 @@ New-Item -ItemType Directory -Path $package -Force | Out-Null
 Copy-Item -LiteralPath $executable -Destination $package
 Copy-Item -LiteralPath $LaunchGuide -Destination (Join-Path $package 'LAUNCH.txt')
 if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
-    $PackageName -eq 'RoboRescue-Phase3-Windows-x64') {
+    $PackageName -eq 'RoboRescue-Phase3-Windows-x64' -or
+    $PackageName -eq 'RoboRescue-Phase4-Windows-x64') {
     New-Item -ItemType Directory -Path (Join-Path $package 'assets/maps') -Force | Out-Null
     $maps = @('laboratory.txt')
     if ($PackageName -eq 'RoboRescue-Phase3-Windows-x64') { $maps += 'mission_lab.txt' }
+    if ($PackageName -eq 'RoboRescue-Phase4-Windows-x64') {
+        $maps += @('mission_lab.txt', 'level1_laboratory.txt', 'level2_factory.txt', 'level3_control.txt')
+        Copy-Item -LiteralPath 'docs/ASSET_CREDITS.md' -Destination (Join-Path $package 'ASSET_CREDITS.md')
+    }
     foreach ($map in $maps) {
         $builtMap = Join-Path 'build/bin/Release/assets/maps' $map
         if (-not (Test-Path -LiteralPath $builtMap -PathType Leaf)) {

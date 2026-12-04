@@ -64,3 +64,7 @@ Write final report with actual code excerpts, algorithm explanation, screenshots
 ## Phase 3 prerequisite gate update
 
 At the Phase 4 prerequisite review, the only remote implementation was Phase 2.1 on draft PR #3; no Phase 3 branch, PR or Week 13 report existed. A separate single-mission Phase 3 acceptance candidate has therefore been prepared. It retains the laboratory mechanics map and adds menu, rescue, exit, patrol, pause and completion. Graphical operator acceptance of this new executable and the revised Phase 2.1 map remains outstanding. Phase 4 levels, sprite animation and parallax must wait for this gate; do not treat automated tests as graphical acceptance.
+
+## Phase 4 implementation update
+
+The operator reported Phase 2.1 introductory landing and all five pickups PASS, and Phase 3 P3-01–P3-18 all PASS with no failures. Exact Windows version and screenshots were not supplied. Phase 4 now has three production maps, sequential transition and final Victory, generated pixel sprites, fixed-step animation and two parallax layers. All required routes pass movement-only simulation; Windows CI and graphical P4 acceptance remain separate gates. Moving platforms and pursuit were deferred so they cannot destabilize the complete three-level path. No Phase 5 work has begun.

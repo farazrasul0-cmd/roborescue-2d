@@ -2,18 +2,46 @@
 #include <utility>
 
 namespace roborescue {
-MissionSession::MissionSession(TileMap map) : world_(std::move(map)) {
-    if (!world_.map().exit() || world_.map().rescues().empty() || world_.map().enemies().empty())
-        throw std::runtime_error("Mission map requires an exit, rescue target and patrol enemy");
-    for (const Point& enemy : world_.map().enemies()) {
+namespace {
+std::vector<LevelDefinition> validated(std::vector<LevelDefinition> levels) {
+    if (levels.empty()) throw std::runtime_error("Mission requires at least one level");
+    for (const LevelDefinition& level : levels) {
+        const TileMap& map = level.map;
+        if (level.name.empty() || !map.exit() || map.rescues().empty() || map.enemies().empty() ||
+            (level.requiredRescues != 0 && level.requiredRescues != map.rescues().size()))
+            throw std::runtime_error("Invalid level resources or rescue count: " + level.name);
+        for (const Point& enemy : map.enemies()) {
         const int column = static_cast<int>(enemy.x / config::tileSize);
         const int supportRow = static_cast<int>(enemy.y / config::tileSize) + 1;
-        if (!world_.map().solid(column, supportRow))
+        if (!map.solid(column, supportRow))
             throw std::runtime_error("Patrol marker has no solid supporting platform");
+        }
     }
+    return levels;
+}
+}
+MissionSession::MissionSession(TileMap map)
+    : MissionSession(std::vector<LevelDefinition>{{"LABORATORY", std::move(map), 0}}) {}
+
+MissionSession::MissionSession(std::vector<LevelDefinition> levels)
+    : levels_(validated(std::move(levels))), world_(levels_.front().map) {}
+
+void MissionSession::advance(InputState& input) {
+    if (state_ != MissionState::Complete || levelIndex_ + 1 >= levels_.size()) return;
+    ++levelIndex_;
+    world_ = World(levels_[levelIndex_].map);
+    input.reset();
+    state_ = MissionState::Playing;
 }
 
 void MissionSession::start(InputState& input) {
+    if (state_ == MissionState::Complete && levelIndex_ + 1 < levels_.size()) {
+        advance(input);
+        return;
+    }
+    if (state_ == MissionState::Victory) {
+        returnToMenu(input);
+    }
     if (state_ != MissionState::Menu && state_ != MissionState::Instructions &&
         state_ != MissionState::Complete) return;
     restart(input);
@@ -32,13 +60,17 @@ void MissionSession::restart(InputState& input) {
     state_ = MissionState::Playing;
 }
 void MissionSession::returnToMenu(InputState& input) {
-    world_.restart(input);
+    levelIndex_ = 0;
+    world_ = World(levels_.front().map);
+    input.reset();
     state_ = MissionState::Menu;
 }
 void MissionSession::step(InputState& input, float dt) noexcept {
     if (state_ != MissionState::Playing) return;
     world_.step(input, dt);
     if (world_.failed()) state_ = MissionState::Failed;
-    else if (world_.complete()) state_ = MissionState::Complete;
+    else if (world_.complete())
+        state_ = levels_.size() > 1 && levelIndex_ + 1 == levels_.size() ?
+                 MissionState::Victory : MissionState::Complete;
 }
 } // namespace roborescue
