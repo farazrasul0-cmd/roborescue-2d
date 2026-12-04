@@ -4,7 +4,7 @@
 
 ## Review the Phase 4.1 Level 1 visual slice
 
-Download `RoboRescue-Phase4.1-Windows-x64` from the latest successful Windows Phase 4.1 Visual Slice run on the dependent draft PR. Extract the entire ZIP and run `roborescue.exe`; keep the `assets` tree beside it. Read `LAUNCH.txt` for the visual review. The package includes the compiled executable, maps, PNG art, OFL font/notice and app-local VC runtime DLLs. Windows 10/11 x64 supplies system DLLs and Universal CRT. No separate Visual Studio or SFML installation is required. This is a prebuilt launch, not a clean local source build.
+Download `RoboRescue-Phase4.1-Windows-x64` from the latest successful Windows Phase 4.1 Visual Slice run on [draft PR #6](https://github.com/farazrasul0-cmd/roborescue-2d/pull/6). Extract the entire ZIP and run `roborescue.exe`; keep the `assets` tree beside it. Read `LAUNCH.txt` for the visual review. The package includes the compiled executable, maps, PNG art, OFL font/notice and app-local VC runtime DLLs. Windows 10/11 x64 supplies system DLLs and Universal CRT. No separate Visual Studio or SFML installation is required. This is a prebuilt launch, not a clean local source build.
 
 Level 1 has an original detailed PNG character/object atlas, metal tile variants, an atmospheric lab plate, three extra transparent parallax layers, emergency lighting, energy sparks and a font-based HUD/menu. Levels 2 and 3 retain Phase 4 visuals until the Level 1 direction is approved. No advanced AI, dash, moving platforms, interactions, guardian, audio or mission rank is implemented in this checkpoint. No actual screenshot or performance measurement has been obtained.
 
