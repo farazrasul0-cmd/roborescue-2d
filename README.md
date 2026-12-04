@@ -1,27 +1,33 @@
 # RoboRescue 2D
 
-**Status:** A Phase 3 single-mission prerequisite is implemented for graphical acceptance; Phase 4 is blocked pending its acceptance and Phase 2.1 follow-up. Phase 1 prototype accepted on operator-reported Windows checks P1-01–P1-10. Phase 2 commit `179db79dc2f8ea8e45471c6b1ba8169f64f7b1b7` received operator-reported P2 results: 19 PASS, 0 FAIL, 1 NOT RUN (P2-05). Phase 2.1 corrects map accessibility and needs separate graphical acceptance. Neither milestone is the final rescue game.
+**Status:** Phase 4 three-level prototype implemented for Windows graphical acceptance. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **No Phase 4 graphical check has run yet.**
 
-The Phase 2 test map has gravity, jumping, solid platforms, gaps, hazards, energy pickups, a horizontal camera, health/energy display and reset. The player is an original geometric robot. No external graphics, font or audio files are required. The map is text data bundled beside the executable.
+## Play the Windows x64 package
 
+Open the [Phase 4 draft PR](https://github.com/farazrasul0-cmd/roborescue-2d/pulls), select its latest successful **Windows Phase 4** check, and download `RoboRescue-Phase4-Windows-x64` from **Artifacts**. Extract the whole ZIP, read `BUILD-COMMIT.txt`, then double-click `roborescue.exe` on Windows 10/11 x64. Keep all DLLs and `assets/maps/` in their extracted layout. `LAUNCH.txt` gives the three routes and P4-01–P4-25 manual checks. No Visual Studio or SFML installation is needed to run the prebuilt ZIP; Windows supplies system DLLs and Universal CRT. Downloading it does not reproduce a clean local source build. The CI artifact is retained for 30 days.
 
-## Phase 3 single-mission acceptance package
+## Current gameplay
 
-The Phase 3 prerequisite adds a menu, instructions, a 48 × 23 laboratory mission, one reachable stranded robot, one patrolling enemy, three energy cells, hazards, a locked exit, pause/resume, failure/restart and mission completion. It is **one level**, with original geometric rendering. Phase 4 three-level progression, sprites and parallax are not implemented. The original `assets/maps/laboratory.txt` remains for regression. The newly added Phase 3 executable has **no operator graphical PASS results yet**.
+Start from the menu and rescue every stranded robot before touching each level's exit. The order is **LABORATORY → FACTORY → CONTROL CENTER → Victory**. The levels require one, two and three rescues, respectively. A locked door displays `LOCKED`; it changes to `OPEN` when the local rescue count is complete. Three, four and four yellow energy cells are available across the levels; each adds 25, capped at 100, and disappears when collected. Red hazards and patrolling enemies remove health with a one-second damage protection interval. The HUD displays the active level, HP, energy and rescues. Zero HP freezes the mission until restart or return to menu.
 
-From the [Phase 3 draft PR](https://github.com/farazrasul0-cmd/roborescue-2d/pull/4), open its successful **Windows Phase 3 Prerequisite** check, download `RoboRescue-Phase3-Windows-x64`, extract the whole ZIP, read `BUILD-COMMIT.txt` and run `roborescue.exe`. Follow bundled `LAUNCH.txt`. Windows x64 supplies system DLLs and Universal CRT; app-local Visual C++ runtime DLLs are bundled. This is a prebuilt launch, not a clean local source build.
+Entering a new level restores HP 3 and energy 50 while retaining mission progression. Restart restores the **current** level's initial state, pickups, rescues and patrols. Returning to menu resets progression to Level 1. The original 64 × 23 `laboratory.txt` and Phase 3 `mission_lab.txt` remain regression resources; the executable loads `level1_laboratory.txt`, `level2_factory.txt` and `level3_control.txt`.
 
-**Phase 3 controls:** Enter starts/replays, I opens instructions, Backspace returns from instructions, A/Left and D/Right move, Space jumps, P pauses/resumes, R restarts, M returns to menu, Q exits from menu, and Escape or window close exits safely. The HUD shows HP, ENERGY and RESCUES. Touch the green stranded robot, then the exit door; an unrescued target keeps it locked.
+The original player, rescue, patrol, energy, hazard and door pixel sprites share a runtime-generated SFML texture atlas. Fixed-step animation selects idle, running, jump, fall and damage frames. Each level has a distinct procedural background with two parallax layers at 0.2× and 0.5× camera speed. The 56 × 72 px player collision box remains independent of sprite dimensions. There are no external image, font or audio files. See [asset credits](docs/ASSET_CREDITS.md). Moving platforms and enemy pursuit are deferred.
 
-## Download and run the Windows x64 prototype
+| Input | Action |
+| --- | --- |
+| Enter | Start, continue after Levels 1/2, replay after Victory |
+| I / Backspace | Show instructions / return to menu |
+| A or Left / D or Right | Move left / right |
+| Space | Jump once per fresh press while grounded |
+| P | Pause / resume |
+| R | Restart current level |
+| M | Return to main menu and reset progression |
+| Q (menu) / Escape / window close | Exit |
 
-Open [Phase 2 PR #3](https://github.com/farazrasul0-cmd/roborescue-2d/pull/3) → **Checks** → the latest successful **Windows Phase 2.1** run → **Artifacts** → `RoboRescue-Phase2.1-Windows-x64`. Download and extract the ZIP, keeping `assets/maps/laboratory.txt` and all DLLs beside the EXE in their extracted layout. Double-click `roborescue.exe` on Windows 10/11 x64. `LAUNCH.txt` includes the 20 manual checks, and `BUILD-COMMIT.txt` identifies the source revision. No compiler or SFML installation is required to run this package. The artifact expires 30 days after its CI run.
+## Source build and tests on Windows x64
 
-This prebuilt executable has a separate verification status from a clean local source build. Windows supplies system DLLs and Universal CRT; the ZIP bundles app-local Visual C++ runtime DLLs. If the game fails to start, report the exact error and confirm that `assets/maps/laboratory.txt` exists beside the executable at that relative path.
-
-## Source build (Windows x64)
-
-Install Visual Studio 2022 with **Desktop development with C++**, Windows SDK, CMake 3.21+ and Git. Initial configure fetches pinned SFML 2.6.0 source commit `11b73743c42cf7ecd7c596ba83fdbf1150ffa96c`. From Developer PowerShell for VS 2022, in the repository root:
+Install Visual Studio 2022 with **Desktop development with C++**, Windows SDK, CMake 3.21+ and Git. Initial configuration fetches the pinned SFML 2.6.0 source commit `11b73743c42cf7ecd7c596ba83fdbf1150ffa96c`. In Developer PowerShell for VS 2022 at the repository root:
 
 ```powershell
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON
@@ -33,26 +39,10 @@ ctest --test-dir build -C Release --output-on-failure
 & .\build\bin\Release\roborescue.exe
 ```
 
-The build copies `assets/maps/` beside both executable configurations. The SFML-independent simulation tests can be built without fetching SFML by configuring with `-DROBORESCUE_BUILD_GAME=OFF`, but that does not verify the graphical game.
+CMake copies maps beside both executable configurations. Simulation tests can be built without SFML or a display with `-DROBORESCUE_BUILD_GAME=OFF`, which does **not** verify graphical launch. CI builds Debug and Release, runs CTest, audits executable dependencies and packages the Release build with checksums.
 
-## Controls and rules
+## Acceptance and limits
 
-| Input | Action |
-| --- | --- |
-| A / Left Arrow | Move left |
-| D / Right Arrow | Move right |
-| Space | Jump once per new press while grounded |
-| R | Reset test map, health, energy, input and camera |
-| Escape / window close | Exit |
+The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. Phase 4 P4-01–P4-25 are **NOT RUN** until the operator launches this revised package. P4-22 moving platforms are optional and deliberately deferred. No real screenshot, FPS measurement or independent clean-machine build result has been supplied for Phase 4. Phase 5 audio polish and final submission packaging have not begun.
 
-Walk to the right across the 2048-pixel laboratory test map. The ground has gaps that can cause failure if the player falls out of the map. Red triangles cause damage; the robot is immune for one second after a hit. Yellow energy cells award 25 up to 100, once each. Health begins at 3, energy at 50. At zero health, the game freezes and displays **SYSTEM OFFLINE / PRESS R TO RESTART**. The camera follows horizontally; the health and energy display stays fixed on screen. This is a mechanics test level, not a completed rescue mission.
-
-## Acceptance and known limits
-
-Phase 1 operator-reported checks are recorded in [Week 11](docs/weekly_reports/WEEK_11.md). For the original Phase 2 commit, P2-01–P2-04 and P2-06–P2-20 were operator-reported PASS; P2-05 was NOT RUN. For the revised Phase 2.1 executable, P2-01–P2-20 are **NOT RUN** pending graphical acceptance. Report results with the `BUILD-COMMIT.txt` SHA and Windows version. Capture only genuine screenshots from the running game. See [Week 12](docs/weekly_reports/WEEK_12.md) and the bundled `LAUNCH.txt`.
-
-A clean-machine launch of the Phase 2 package, exact graphical behavior, screenshot and frame-rate measurement remain pending. Enemy AI, rescue objectives, exit/level progression, full menus, audio and animations are future work. The original map had two cells in 32 px-high spaces inaccessible to the 72 px robot. Phase 2.1 moves those cells onto reachable surfaces, fills under-platform pockets, adds an introductory step and gives the row-14 ceiling 96 px clearance. A scripted fixed-step simulation collects all five cells and traverses the map end to end; human play and alternate routes remain unverified. Official course submission details remain to be confirmed.
-
-## Project records
-
-[Proposal](docs/PROJECT_PROPOSAL.md) · [Game design](docs/GAME_DESIGN.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Contributor guidance](AGENTS.md).
+[Proposal](docs/PROJECT_PROPOSAL.md) · [Game design](docs/GAME_DESIGN.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Week 14](docs/weekly_reports/WEEK_14.md) · [Contributor guidance](AGENTS.md).

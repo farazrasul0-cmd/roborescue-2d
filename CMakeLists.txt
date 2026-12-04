@@ -15,7 +15,7 @@ endfunction()
 
 # The simulation is independent of SFML so tests can run without a display.
 add_library(roborescue_sim STATIC src/entities/Player.cpp src/core/InputState.cpp
-    src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp)
+    src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp src/core/Animation.cpp)
 target_include_directories(roborescue_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(roborescue_sim PUBLIC cxx_std_17)
 roborescue_warnings(roborescue_sim)
@@ -55,6 +55,19 @@ if(BUILD_TESTING)
         add_test(NAME p3_${case} COMMAND roborescue_phase3_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/mission_lab.txt")
     endforeach()
+    add_executable(roborescue_phase4_tests tests/Phase4Tests.cpp)
+    target_link_libraries(roborescue_phase4_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_phase4_tests)
+    foreach(case IN ITEMS level_maps invalid_counts missing_map no_skip
+            level1_route level2_route level3_route all_pickups all_rescues
+            no_penetration enemy_support transitions health_policy finish_once
+            victory_replay restart_level menu_reset pause_level animation_idle
+            animation_run animation_air animation_damage animation_restart)
+        add_test(NAME p4_${case} COMMAND roborescue_phase4_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level1_laboratory.txt"
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level2_factory.txt"
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level3_control.txt")
+    endforeach()
 endif()
 
 # The exact commit is the upstream SFML 2.6.0 tag; no installed SFML is used.
@@ -73,7 +86,7 @@ if(ROBORESCUE_BUILD_GAME)
     )
     FetchContent_MakeAvailable(sfml)
 
-    add_executable(roborescue src/main.cpp src/core/Game.cpp)
+    add_executable(roborescue src/main.cpp src/core/Game.cpp src/core/Art.cpp)
     set_target_properties(roborescue PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
     target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics)
     target_compile_features(roborescue PRIVATE cxx_std_17)

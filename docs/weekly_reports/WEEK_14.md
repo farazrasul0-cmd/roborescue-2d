@@ -1,0 +1,21 @@
+# Week 14 — Phase 4 three-level prototype
+
+## Objectives and completed work
+
+Extend the accepted Phase 3 rescue mission into three sequential playable levels with distinct visuals, repeatable victory, automated route verification and a Windows acceptance package. The production maps are `level1_laboratory.txt`, `level2_factory.txt` and `level3_control.txt`; the Phase 2/3 maps remain regression resources. The mission requires 1, 2 and 3 rescues respectively. Levels 2 and 3 include wider jumps, hazards, energy pickups and patrols. Existing 56 × 72 px hitbox, 32 px tiles and 1/60 s simulation step remain in force.
+
+## Technical implementation
+
+`MissionSession` validates each level and owns ordered progression. The exit unlocks after all rescues in its level, and entering it advances to the next level or the final Victory screen. Enter replays from Level 1 after Victory. R restarts the current level, and M resets the campaign to Level 1. Each level starts with 3 HP and 50 energy. The display-only `Animation` component advances in simulation steps, selecting idle, run, jump, fall and damage. `Art` generates an original pixel atlas once at runtime; the game draws player, rescue, patrol, energy, hazard and door sprites from it. Background silhouettes use camera offsets at 0.2× and 0.5× for parallax. The fixed HUD reports active level, health, energy and rescue progress. All image art is original and generated in code; see `docs/ASSET_CREDITS.md`.
+
+## Validation and test results
+
+The deterministic movement-input routes in `tests/Phase4Tests.cpp` exercise all three maps, all rescues and energy cells, level transitions, restart and Victory. They do not teleport the player. Phase 1–3 regression tests remain registered. Windows CI is configured to build and test Debug and Release, inspect dependencies, checksum the package and upload `RoboRescue-Phase4-Windows-x64`. The CI run and artifact should be checked on the final PR head; a configured workflow is not itself a successful Windows build. No Phase 4 graphical acceptance result or screenshot has been provided; P4-01 through P4-25 remain NOT RUN. Optional moving platforms (P4-22) and pursuit are deferred.
+
+## Operator evidence received
+
+The operator reported Phase 2.1 P2-05 and all five energy cells PASS on `65633598cf0281f0fc87808acac9b5e445549eae`, and Phase 3 P3-01–P3-18 all PASS on `af1a27a80104e52c42b54f1d3b646301dc7727de`, with no failures. The Windows version and screenshots for these retests were not supplied. These results belong to their stated commits and are not transferred to this revision.
+
+## Problems, limitations and next milestone
+
+The original third-level exit could be crossed while airborne without landing in its overlap region. It was placed near the right boundary, and a movement-only route now reaches it after landing. The revised maps retain patrol and hazard testing while leaving a survivable route. No performance measurement or manual visual verification has been made. After Phase 4 graphical acceptance, Phase 5 can consider optional moving platforms, more presentation polish and final packaging; none is implemented here.

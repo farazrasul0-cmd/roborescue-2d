@@ -4,11 +4,48 @@
 #include <SFML/System/Sleep.hpp>
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <string>
+#include <utility>
 
 namespace roborescue {
 namespace {
-constexpr const char* title = "RoboRescue - Phase 3 Mission Prototype";
+constexpr const char* title = "RoboRescue - Three Level Prototype";
+
+struct Palette { sf::Color sky, distant, middle, platform, ground, accent; };
+Palette palette(std::size_t level) {
+    if (level == 1) return {{17,21,30},{31,43,53},{48,60,65},{87,92,94},
+                            {60,68,72},{228,157,59}};
+    if (level == 2) return {{13,18,33},{24,34,60},{39,52,76},{70,87,109},
+                            {39,54,72},{210,68,82}};
+    return {{14,28,44},{27,48,63},{42,69,78},{67,103,121},
+            {41,75,87},{204,72,84}};
+}
+
+// Repeated screen-space silhouettes cover the viewport at both parallax speeds.
+void drawBackground(sf::RenderWindow& window, std::size_t level, float camera) {
+    const Palette colors = palette(level);
+    window.setView(window.getDefaultView());
+    window.clear(colors.sky);
+    struct Layer { float factor, spacing; sf::Color color; float base; };
+    const std::array<Layer, 2> layers{{
+        {0.2f, 192.0f, colors.distant, 480.0f},
+        {0.5f, 128.0f, colors.middle, 555.0f}
+    }};
+    for (const auto& layer : layers) {
+        const float offset = std::fmod(camera * layer.factor, layer.spacing);
+        for (int column=-1; column<static_cast<int>(config::windowWidth/layer.spacing)+2; ++column) {
+            sf::RectangleShape structure({layer.spacing*0.68f, static_cast<float>(config::windowHeight)-layer.base});
+            structure.setPosition(column*layer.spacing-offset,layer.base);
+            structure.setFillColor(layer.color);
+            window.draw(structure);
+            sf::RectangleShape light({8.0f,36.0f});
+            light.setPosition(column*layer.spacing-offset+18.0f,layer.base+32.0f);
+            light.setFillColor(colors.accent);
+            window.draw(light);
+        }
+    }
+}
 
 bool movementKey(sf::Keyboard::Key key, MoveKey& mapped) {
     switch (key) {
@@ -77,10 +114,10 @@ void drawText(sf::RenderWindow& window, const std::string& text, float x, float 
 }
 } // namespace
 
-Game::Game(const std::string& mapPath)
+Game::Game(std::vector<LevelDefinition> levels)
     : window_(sf::VideoMode(config::windowWidth, config::windowHeight), title,
               sf::Style::Titlebar | sf::Style::Close),
-      session_(TileMap::fromFile(mapPath)) {
+      session_(std::move(levels)) {
     window_.setVerticalSyncEnabled(true);
     window_.setKeyRepeatEnabled(false);
 }
@@ -97,7 +134,10 @@ void Game::handleEvents() {
         } else if (event.type == sf::Event::KeyPressed || event.type == sf::Event::KeyReleased) {
             const bool pressed = event.type == sf::Event::KeyPressed;
             if (pressed && event.key.code == sf::Keyboard::Escape) window_.close();
-            if (pressed && event.key.code == sf::Keyboard::Return) session_.start(input_);
+            if (pressed && event.key.code == sf::Keyboard::Return) {
+                session_.start(input_);
+                animation_.reset();
+            }
             if (pressed && event.key.code == sf::Keyboard::I) session_.showInstructions();
             if (pressed && event.key.code == sf::Keyboard::BackSpace &&
                 session_.state() == MissionState::Instructions) session_.returnToMenu(input_);
@@ -106,8 +146,10 @@ void Game::handleEvents() {
                 else session_.resume(input_);
             }
             if (pressed && event.key.code == sf::Keyboard::R &&
-                session_.state() != MissionState::Menu) session_.restart(input_);
-            if (pressed && event.key.code == sf::Keyboard::M) session_.returnToMenu(input_);
+                session_.state() != MissionState::Menu) { session_.restart(input_); animation_.reset(); }
+            if (pressed && event.key.code == sf::Keyboard::M) {
+                session_.returnToMenu(input_); animation_.reset();
+            }
             if (pressed && event.key.code == sf::Keyboard::Q &&
                 session_.state() == MissionState::Menu) window_.close();
             if (session_.state() != MissionState::Playing) continue;
@@ -133,7 +175,14 @@ void Game::run() {
         }
         accumulator += std::min(elapsed, config::maxFrameSeconds);
         while (accumulator >= config::fixedStepSeconds) {
+            const bool playing = session_.state() == MissionState::Playing;
             session_.step(input_, config::fixedStepSeconds);
+            if (playing && session_.state() == MissionState::Playing) {
+                if (input_.horizontalAxis() != 0) faceLeft_ = input_.horizontalAxis() < 0;
+                const Player& player = session_.world().player();
+                animation_.update(config::fixedStepSeconds, player.grounded(), player.velocityY(),
+                                  input_.horizontalAxis() != 0, session_.world().invulnerability() > 0);
+            }
             accumulator -= config::fixedStepSeconds;
         }
         render();
@@ -147,8 +196,7 @@ void Game::render() {
                                  map.pixelWidth(), static_cast<float>(config::windowWidth));
     sf::View worldView(sf::FloatRect(camera, 0.0f, static_cast<float>(config::windowWidth),
                                     static_cast<float>(config::windowHeight)));
-    window_.setView(worldView);
-    window_.clear(sf::Color(15, 27, 43));
+    drawBackground(window_, session_.levelIndex(), camera);
     if (session_.state() == MissionState::Menu || session_.state() == MissionState::Instructions) {
         window_.setView(window_.getDefaultView());
         drawText(window_, "ROBORESCUE", 230.0f, 125.0f, 8.0f, sf::Color(209, 236, 244));
@@ -166,78 +214,58 @@ void Game::render() {
         return;
     }
 
+    window_.setView(worldView);
+    const Palette colors = palette(session_.levelIndex());
     sf::RectangleShape tile({config::tileSize * 1.0f, config::tileSize * 1.0f});
     for (int row = 0; row < map.height(); ++row) {
         for (int column = 0; column < map.width(); ++column) {
             if (map.at(column, row) != '#') continue;
             tile.setPosition(column * config::tileSize * 1.0f, row * config::tileSize * 1.0f);
-            tile.setFillColor(row >= 20 ? sf::Color(44, 77, 83) : sf::Color(61, 107, 119));
+            tile.setFillColor(row >= 20 ? colors.ground : colors.platform);
             window_.draw(tile);
+            sf::RectangleShape edge({config::tileSize * 1.0f, 3.0f});
+            edge.setPosition(tile.getPosition());
+            edge.setFillColor(colors.accent);
+            window_.draw(edge);
         }
     }
     for (const Point& hazard : map.hazards()) {
-        sf::ConvexShape warning(3);
-        warning.setPoint(0, {0.0f, 30.0f});
-        warning.setPoint(1, {16.0f, 2.0f});
-        warning.setPoint(2, {32.0f, 30.0f});
-        warning.setPosition(hazard.x, hazard.y);
-        warning.setFillColor(sf::Color(245, 85, 75));
-        window_.draw(warning);
+        window_.draw(art_.sprite(Art::Hazard,hazard.x,hazard.y-16.0f,2.0f));
     }
     for (std::size_t i = 0; i < map.energy().size(); ++i) {
         if (!session_.world().pickupActive(i)) continue;
-        sf::CircleShape cell(10.0f);
-        cell.setPosition(map.energy()[i].x + 6.0f, map.energy()[i].y + 6.0f);
-        cell.setFillColor(sf::Color(245, 205, 60));
-        window_.draw(cell);
+        window_.draw(art_.sprite(Art::Energy,map.energy()[i].x+4.0f,map.energy()[i].y-4.0f,1.5f));
     }
     for (std::size_t i = 0; i < map.rescues().size(); ++i) {
         if (!session_.world().rescueActive(i)) continue;
-        sf::RectangleShape target({22.0f, 28.0f});
-        target.setPosition(map.rescues()[i].x + 5.0f, map.rescues()[i].y + 4.0f);
-        target.setFillColor(sf::Color(188, 235, 190));
-        window_.draw(target);
+        window_.draw(art_.sprite(Art::Rescue,map.rescues()[i].x+4.0f,
+                                 map.rescues()[i].y-4.0f,1.5f));
     }
     for (const World::EnemyView enemy : session_.world().enemies()) {
-        sf::RectangleShape patrol({24.0f, 28.0f});
-        patrol.setPosition(enemy.x, enemy.y);
-        patrol.setFillColor(sf::Color(215, 90, 106));
-        window_.draw(patrol);
+        window_.draw(art_.sprite(Art::Patrol,enemy.x,enemy.y-8.0f,1.5f));
     }
     if (map.exit()) {
-        sf::RectangleShape door({32.0f, 64.0f});
-        door.setPosition(map.exit()->x, map.exit()->y - 32.0f);
-        door.setFillColor(session_.world().rescued() == map.rescues().size() ?
-                          sf::Color(75, 205, 158) : sf::Color(176, 67, 76));
-        window_.draw(door);
+        window_.draw(art_.sprite(session_.world().rescued() == map.rescues().size() ?
+                                 Art::DoorOpen : Art::DoorLocked,
+                                 map.exit()->x-8.0f,map.exit()->y-40.0f));
         drawText(window_, session_.world().rescued() == map.rescues().size() ? "OPEN" : "LOCKED",
                  map.exit()->x - 20.0f, map.exit()->y - 60.0f, 2.0f, sf::Color::White);
     }
-    sf::RectangleShape body({config::playerWidth, config::playerHeight - 18.0f});
-    body.setPosition(player.x(), player.y() + 18.0f);
-    body.setFillColor(session_.world().invulnerability() > 0 ? sf::Color(250, 170, 170) : sf::Color(80, 177, 204));
-    window_.draw(body);
-    sf::RectangleShape head({config::playerWidth - 12.0f, 24.0f});
-    head.setPosition(player.x() + 6.0f, player.y());
-    head.setFillColor(sf::Color(209, 236, 244));
-    window_.draw(head);
-    for (float offset : {15.0f, 34.0f}) {
-        sf::CircleShape eye(4.0f);
-        eye.setPosition(player.x() + offset, player.y() + 8.0f);
-        eye.setFillColor(sf::Color(17, 62, 90));
-        window_.draw(eye);
-    }
+    const Art::Frame frame = static_cast<Art::Frame>(animation_.frame());
+    window_.draw(art_.sprite(frame,player.x()+4.0f,player.y(),3.0f,faceLeft_));
 
     window_.setView(window_.getDefaultView());
-    sf::RectangleShape panel({360.0f, 125.0f});
+    sf::RectangleShape panel({430.0f, 155.0f});
     panel.setPosition(12.0f, 12.0f);
     panel.setFillColor(sf::Color(7, 14, 25, 225));
     window_.draw(panel);
-    drawText(window_, "HP " + std::to_string(session_.world().health()), 24.0f, 24.0f, 2.0f, sf::Color::White);
-    drawText(window_, "ENERGY " + std::to_string(session_.world().energy()) + "/100", 24.0f, 56.0f,
+    drawText(window_, "LEVEL " + std::to_string(session_.levelIndex()+1) + " " + session_.levelName(),
+             24.0f,24.0f,2.0f,sf::Color::White);
+    drawText(window_, "HP " + std::to_string(session_.world().health()), 24.0f, 56.0f, 2.0f, sf::Color::White);
+    drawText(window_, "ENERGY " + std::to_string(session_.world().energy()) + "/100", 24.0f, 88.0f,
              2.0f, sf::Color(245, 205, 60));
     drawText(window_, "RESCUES " + std::to_string(session_.world().rescued()) + "/" +
-             std::to_string(map.rescues().size()), 24.0f, 88.0f, 2.0f, sf::Color::White);
+             std::to_string(map.rescues().size()), 24.0f, 120.0f, 2.0f, sf::Color::White);
     if (session_.state() != MissionState::Playing) {
         sf::RectangleShape overlay({820.0f, 125.0f});
         overlay.setPosition(230.0f, 270.0f);
@@ -245,10 +273,13 @@ void Game::render() {
         window_.draw(overlay);
         const MissionState state = session_.state();
         drawText(window_, state == MissionState::Paused ? "PAUSED" :
-                 state == MissionState::Failed ? "MISSION FAILED" : "MISSION COMPLETE",
+                 state == MissionState::Failed ? "MISSION FAILED" :
+                 state == MissionState::Victory ? "RESCUE MISSION COMPLETE" : "MISSION COMPLETE",
                  260.0f, 295.0f, 3.0f, sf::Color::White);
         drawText(window_, state == MissionState::Paused ? "P RESUME  R RESTART  M MENU" :
-                 state == MissionState::Failed ? "R RESTART  M MENU" : "ENTER REPLAY  M MENU",
+                 state == MissionState::Failed ? "R RESTART  M MENU" :
+                 state == MissionState::Victory ? "ALL 3 LEVELS DONE  ENTER REPLAY  M MENU" :
+                 "ENTER NEXT LEVEL  R RESTART  M MENU",
                  270.0f, 355.0f, 2.0f, sf::Color::White);
     }
     window_.display();
