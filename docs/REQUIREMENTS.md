@@ -94,3 +94,17 @@ The operator reported P2-05 and all five corrected pickups PASS on Phase 2.1 com
 | Q02 | Partially implemented | Fixed 1/60 s simulation retained; no real FPS measurement. |
 | Q03 | Package and launch pending | CI package audit and operator clean-machine launch required. |
 | Q04,Q05 | Partially verified | Runtime-generated original pixel art and parallax documented in ASSET_CREDITS and Week 14; final assessment evidence remains pending. |
+
+## Phase 4 acceptance and Phase 4.1 visual slice
+
+The operator reported P4-01–P4-21 and P4-23–P4-25 PASS on accepted Phase 4 commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0` (24 PASS, 0 FAIL). P4-22 is NOT RUN because moving platforms do not exist. No Windows version, actual screenshots or measured FPS were supplied. This evidence does not transfer to the Phase 4.1 visual revision.
+
+| Requirement | Phase 4.1 checkpoint status |
+| --- | --- |
+| F01–F10 | Accepted Phase 4 functionality preserved in source; Phase 4.1 graphical regression pending. |
+| F11 | Pursuit/detection planned after visual approval. |
+| F12 | Level 1 sprite art/animation and parallax improved; audio and 2/3 level art pending. |
+| F13 | Static hazards retained; moving platforms pending. |
+| F14 | Guardian optional and unimplemented. |
+| Q01 | Phase 4 Windows clean CI passed; Phase 4.1 CI pending on its new commit. |
+| Q02–Q04 | No measured performance or fresh graphical acceptance; original art and licensed font recorded in ASSET_CREDITS.md. |

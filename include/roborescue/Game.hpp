@@ -5,13 +5,15 @@
 #include "roborescue/MissionSession.hpp"
 #include "roborescue/Animation.hpp"
 #include "roborescue/Art.hpp"
+#include "roborescue/LaboratoryVisuals.hpp"
 #include <SFML/Graphics/RenderWindow.hpp>
+#include <filesystem>
 #include <string>
 
 namespace roborescue {
 class Game {
 public:
-    explicit Game(std::vector<LevelDefinition> levels);
+    Game(std::vector<LevelDefinition> levels, const std::filesystem::path& assets);
     void run();
 
 private:
@@ -22,7 +24,10 @@ private:
     InputState input_;
     MissionSession session_;
     Art art_;
+    LaboratoryVisuals laboratory_;
     Animation animation_;
     bool faceLeft_ = false;
+    float visualCamera_ = 0.0f;
+    float visualSeconds_ = 0.0f;
 };
 } // namespace roborescue

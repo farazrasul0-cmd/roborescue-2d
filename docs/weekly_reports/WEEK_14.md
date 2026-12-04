@@ -19,3 +19,7 @@ The operator reported Phase 2.1 P2-05 and all five energy cells PASS on `6563359
 ## Problems, limitations and next milestone
 
 The original third-level exit could be crossed while airborne without landing in its overlap region. It was placed near the right boundary, and a movement-only route now reaches it after landing. The revised maps retain patrol and hazard testing while leaving a survivable route. No performance measurement or manual visual verification has been made. After Phase 4 graphical acceptance, Phase 5 can consider optional moving platforms, more presentation polish and final packaging; none is implemented here.
+
+## Phase 4 acceptance and Phase 4.1 continuation
+
+The operator subsequently reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL), with P4-22 NOT RUN, on Phase 4 commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. The operator judged the functional prototype visually too basic. Phase 4.1 creates a **Level 1 visual approval candidate** with PNG artwork, atmospheric background, authored parallax layers and font-based UI. It deliberately leaves Levels 2/3 and advanced gameplay unchanged until visual approval. A newer Windows build and graphical evaluation must be recorded separately; none is inferred from the older PASS report. See `docs/PHASE4_1_TECHNICAL_REPORT.md`.

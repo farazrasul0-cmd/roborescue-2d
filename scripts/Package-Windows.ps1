@@ -15,11 +15,13 @@ Copy-Item -LiteralPath $executable -Destination $package
 Copy-Item -LiteralPath $LaunchGuide -Destination (Join-Path $package 'LAUNCH.txt')
 if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
     $PackageName -eq 'RoboRescue-Phase3-Windows-x64' -or
-    $PackageName -eq 'RoboRescue-Phase4-Windows-x64') {
+    $PackageName -eq 'RoboRescue-Phase4-Windows-x64' -or
+    $PackageName -eq 'RoboRescue-Phase4.1-Windows-x64') {
     New-Item -ItemType Directory -Path (Join-Path $package 'assets/maps') -Force | Out-Null
     $maps = @('laboratory.txt')
     if ($PackageName -eq 'RoboRescue-Phase3-Windows-x64') { $maps += 'mission_lab.txt' }
-    if ($PackageName -eq 'RoboRescue-Phase4-Windows-x64') {
+    if ($PackageName -eq 'RoboRescue-Phase4-Windows-x64' -or
+        $PackageName -eq 'RoboRescue-Phase4.1-Windows-x64') {
         $maps += @('mission_lab.txt', 'level1_laboratory.txt', 'level2_factory.txt', 'level3_control.txt')
         Copy-Item -LiteralPath 'docs/ASSET_CREDITS.md' -Destination (Join-Path $package 'ASSET_CREDITS.md')
     }
@@ -29,6 +31,23 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
             throw "Built game map missing: $builtMap"
         }
         Copy-Item -LiteralPath $builtMap -Destination (Join-Path $package 'assets/maps' $map)
+    }
+    if ($PackageName -eq 'RoboRescue-Phase4.1-Windows-x64') {
+        foreach ($directory in @('backgrounds', 'effects', 'fonts', 'sprites', 'tilesets')) {
+            $source = Join-Path 'build/bin/Release/assets' $directory
+            if (-not (Test-Path -LiteralPath $source -PathType Container)) {
+                throw "Built visual asset directory missing: $source"
+            }
+            Copy-Item -LiteralPath $source -Destination (Join-Path $package 'assets') -Recurse
+        }
+        foreach ($required in @('backgrounds/laboratory_plate.png',
+                                'sprites/player/rescue_unit.png',
+                                'tilesets/laboratory_steel.png',
+                                'fonts/LiberationSans-Regular.ttf')) {
+            if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $package 'assets') $required) -PathType Leaf)) {
+                throw "Required Level 1 visual asset missing: $required"
+            }
+        }
     }
 }
 $sha = (& git rev-parse HEAD).Trim()
@@ -88,7 +107,7 @@ $audit = @(
     'Direct executable imports (dumpbin /dependents):'
     $imports
     'System DLLs and Universal CRT are supplied by a supported Windows installation.'
-    'No third-party image, font, audio or SFML DLL is required by this prototype.'
+    'SFML is statically linked. Phase 4.1 includes original PNG artwork and an OFL-licensed Liberation Sans font.'
 )
 Set-Content -LiteralPath (Join-Path $package 'DEPENDENCIES.txt') -Value $audit -Encoding utf8
 

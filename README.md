@@ -1,8 +1,14 @@
 # RoboRescue 2D
 
-**Status:** Phase 4 three-level prototype implemented for Windows graphical acceptance. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **No Phase 4 graphical check has run yet.**
+**Status:** Accepted Phase 4 gameplay baseline; Phase 4.1 Level 1 visual slice awaiting operator approval. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. The new Level 1 visual slice has no manual acceptance result yet.**
 
-## Play the Windows x64 package
+## Review the Phase 4.1 Level 1 visual slice
+
+Download `RoboRescue-Phase4.1-Windows-x64` from the latest successful Windows Phase 4.1 Visual Slice run on the dependent draft PR. Extract the entire ZIP and run `roborescue.exe`; keep the `assets` tree beside it. Read `LAUNCH.txt` for the visual review. The package includes the compiled executable, maps, PNG art, OFL font/notice and app-local VC runtime DLLs. Windows 10/11 x64 supplies system DLLs and Universal CRT. No separate Visual Studio or SFML installation is required. This is a prebuilt launch, not a clean local source build.
+
+Level 1 has an original detailed PNG character/object atlas, metal tile variants, an atmospheric lab plate, three extra transparent parallax layers, emergency lighting, energy sparks and a font-based HUD/menu. Levels 2 and 3 retain Phase 4 visuals until the Level 1 direction is approved. No advanced AI, dash, moving platforms, interactions, guardian, audio or mission rank is implemented in this checkpoint. No actual screenshot or performance measurement has been obtained.
+
+## Accepted Phase 4 package
 
 Open the [Phase 4 draft PR](https://github.com/farazrasul0-cmd/roborescue-2d/pulls), select its latest successful **Windows Phase 4** check, and download `RoboRescue-Phase4-Windows-x64` from **Artifacts**. Extract the whole ZIP, read `BUILD-COMMIT.txt`, then double-click `roborescue.exe` on Windows 10/11 x64. Keep all DLLs and `assets/maps/` in their extracted layout. `LAUNCH.txt` gives the three routes and P4-01–P4-25 manual checks. No Visual Studio or SFML installation is needed to run the prebuilt ZIP; Windows supplies system DLLs and Universal CRT. Downloading it does not reproduce a clean local source build. The CI artifact is retained for 30 days.
 
@@ -12,7 +18,7 @@ Start from the menu and rescue every stranded robot before touching each level's
 
 Entering a new level restores HP 3 and energy 50 while retaining mission progression. Restart restores the **current** level's initial state, pickups, rescues and patrols. Returning to menu resets progression to Level 1. The original 64 × 23 `laboratory.txt` and Phase 3 `mission_lab.txt` remain regression resources; the executable loads `level1_laboratory.txt`, `level2_factory.txt` and `level3_control.txt`.
 
-The original player, rescue, patrol, energy, hazard and door pixel sprites share a runtime-generated SFML texture atlas. Fixed-step animation selects idle, running, jump, fall and damage frames. Each level has a distinct procedural background with two parallax layers at 0.2× and 0.5× camera speed. The 56 × 72 px player collision box remains independent of sprite dimensions. There are no external image, font or audio files. See [asset credits](docs/ASSET_CREDITS.md). Moving platforms and enemy pursuit are deferred.
+For Levels 2/3, the original player, rescue, patrol, energy, hazard and door pixel sprites share a runtime-generated SFML texture atlas. Fixed-step animation selects idle, running, jump, fall and damage frames. Each level has a distinct procedural background with two parallax layers at 0.2× and 0.5× camera speed. The 56 × 72 px player collision box remains independent of sprite dimensions. The Level 1 slice loads original PNG assets and a bundled OFL font. No audio is required. See [asset credits](docs/ASSET_CREDITS.md). Moving platforms and enemy pursuit are deferred.
 
 | Input | Action |
 | --- | --- |
@@ -39,10 +45,10 @@ ctest --test-dir build -C Release --output-on-failure
 & .\build\bin\Release\roborescue.exe
 ```
 
-CMake copies maps beside both executable configurations. Simulation tests can be built without SFML or a display with `-DROBORESCUE_BUILD_GAME=OFF`, which does **not** verify graphical launch. CI builds Debug and Release, runs CTest, audits executable dependencies and packages the Release build with checksums.
+CMake copies all required assets beside both executable configurations. Simulation tests can be built without SFML or a display with `-DROBORESCUE_BUILD_GAME=OFF`, which does **not** verify graphical launch. CI builds Debug and Release, runs CTest, audits executable dependencies and packages the Release build with checksums.
 
 ## Acceptance and limits
 
-The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. Phase 4 P4-01–P4-25 are **NOT RUN** until the operator launches this revised package. P4-22 moving platforms are optional and deliberately deferred. No real screenshot, FPS measurement or independent clean-machine build result has been supplied for Phase 4. Phase 5 audio polish and final submission packaging have not begun.
+The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **No Phase 4.1 visual test has run yet.** P4-22 moving platforms are optional and deliberately deferred. No real screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. Phase 5 audio polish and final submission packaging have not begun.
 
 [Proposal](docs/PROJECT_PROPOSAL.md) · [Game design](docs/GAME_DESIGN.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Week 14](docs/weekly_reports/WEEK_14.md) · [Contributor guidance](AGENTS.md).

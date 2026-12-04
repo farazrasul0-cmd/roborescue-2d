@@ -114,10 +114,10 @@ void drawText(sf::RenderWindow& window, const std::string& text, float x, float 
 }
 } // namespace
 
-Game::Game(std::vector<LevelDefinition> levels)
+Game::Game(std::vector<LevelDefinition> levels, const std::filesystem::path& assets)
     : window_(sf::VideoMode(config::windowWidth, config::windowHeight), title,
               sf::Style::Titlebar | sf::Style::Close),
-      session_(std::move(levels)) {
+      session_(std::move(levels)), laboratory_(assets) {
     window_.setVerticalSyncEnabled(true);
     window_.setKeyRepeatEnabled(false);
 }
@@ -183,6 +183,14 @@ void Game::run() {
                 animation_.update(config::fixedStepSeconds, player.grounded(), player.velocityY(),
                                   input_.horizontalAxis() != 0, session_.world().invulnerability() > 0);
             }
+            if (session_.levelIndex() == 0) {
+                const World& world = session_.world();
+                const float target = cameraX(world.player().x() + config::playerWidth / 2.0f,
+                    world.map().pixelWidth(), static_cast<float>(config::windowWidth));
+                visualCamera_ += (target - visualCamera_) * 0.13f;
+                if (session_.state() == MissionState::Playing)
+                    visualSeconds_ += config::fixedStepSeconds;
+            }
             accumulator -= config::fixedStepSeconds;
         }
         render();
@@ -192,12 +200,20 @@ void Game::run() {
 void Game::render() {
     const TileMap& map = session_.world().map();
     const Player& player = session_.world().player();
-    const float camera = cameraX(player.x() + config::playerWidth / 2.0f,
-                                 map.pixelWidth(), static_cast<float>(config::windowWidth));
+    const bool polished = session_.levelIndex() == 0;
+    const float camera = polished ? visualCamera_ :
+        cameraX(player.x() + config::playerWidth / 2.0f,
+                map.pixelWidth(), static_cast<float>(config::windowWidth));
     sf::View worldView(sf::FloatRect(camera, 0.0f, static_cast<float>(config::windowWidth),
                                     static_cast<float>(config::windowHeight)));
-    drawBackground(window_, session_.levelIndex(), camera);
+    if (polished) laboratory_.background(window_,camera);
+    else drawBackground(window_, session_.levelIndex(), camera);
     if (session_.state() == MissionState::Menu || session_.state() == MissionState::Instructions) {
+        if (polished) {
+            laboratory_.screen(window_,session_);
+            window_.display();
+            return;
+        }
         window_.setView(window_.getDefaultView());
         drawText(window_, "ROBORESCUE", 230.0f, 125.0f, 8.0f, sf::Color(209, 236, 244));
         if (session_.state() == MissionState::Menu) {
@@ -220,6 +236,10 @@ void Game::render() {
     for (int row = 0; row < map.height(); ++row) {
         for (int column = 0; column < map.width(); ++column) {
             if (map.at(column, row) != '#') continue;
+            if (polished) {
+                laboratory_.tile(window_,column,row);
+                continue;
+            }
             tile.setPosition(column * config::tileSize * 1.0f, row * config::tileSize * 1.0f);
             tile.setFillColor(row >= 20 ? colors.ground : colors.platform);
             window_.draw(tile);
@@ -230,28 +250,46 @@ void Game::render() {
         }
     }
     for (const Point& hazard : map.hazards()) {
-        window_.draw(art_.sprite(Art::Hazard,hazard.x,hazard.y-16.0f,2.0f));
+        if (polished) laboratory_.object(window_,3,hazard.x,hazard.y);
+        else window_.draw(art_.sprite(Art::Hazard,hazard.x,hazard.y-16.0f,2.0f));
     }
     for (std::size_t i = 0; i < map.energy().size(); ++i) {
         if (!session_.world().pickupActive(i)) continue;
-        window_.draw(art_.sprite(Art::Energy,map.energy()[i].x+4.0f,map.energy()[i].y-4.0f,1.5f));
+        if (polished) laboratory_.object(window_,2,map.energy()[i].x,map.energy()[i].y);
+        else window_.draw(art_.sprite(Art::Energy,map.energy()[i].x+4.0f,map.energy()[i].y-4.0f,1.5f));
     }
     for (std::size_t i = 0; i < map.rescues().size(); ++i) {
         if (!session_.world().rescueActive(i)) continue;
-        window_.draw(art_.sprite(Art::Rescue,map.rescues()[i].x+4.0f,
-                                 map.rescues()[i].y-4.0f,1.5f));
+        if (polished) laboratory_.object(window_,0,map.rescues()[i].x,map.rescues()[i].y);
+        else window_.draw(art_.sprite(Art::Rescue,map.rescues()[i].x+4.0f,
+                                     map.rescues()[i].y-4.0f,1.5f));
     }
     for (const World::EnemyView enemy : session_.world().enemies()) {
-        window_.draw(art_.sprite(Art::Patrol,enemy.x,enemy.y-8.0f,1.5f));
+        if (polished) laboratory_.object(window_,1,enemy.x,enemy.y);
+        else window_.draw(art_.sprite(Art::Patrol,enemy.x,enemy.y-8.0f,1.5f));
     }
     if (map.exit()) {
-        window_.draw(art_.sprite(session_.world().rescued() == map.rescues().size() ?
+        const bool open = session_.world().rescued() == map.rescues().size();
+        if (polished) {
+            laboratory_.object(window_,4,map.exit()->x,map.exit()->y,open);
+            laboratory_.exitLabel(window_,map.exit()->x,map.exit()->y,open);
+        } else {
+        window_.draw(art_.sprite(open ?
                                  Art::DoorOpen : Art::DoorLocked,
                                  map.exit()->x-8.0f,map.exit()->y-40.0f));
-        drawText(window_, session_.world().rescued() == map.rescues().size() ? "OPEN" : "LOCKED",
+        drawText(window_, open ? "OPEN" : "LOCKED",
                  map.exit()->x - 20.0f, map.exit()->y - 60.0f, 2.0f, sf::Color::White);
+        }
     }
     const Art::Frame frame = static_cast<Art::Frame>(animation_.frame());
+    if (polished) {
+        laboratory_.player(window_,player,animation_.frame(),faceLeft_);
+        laboratory_.ambience(window_,session_.world(),visualSeconds_);
+        laboratory_.hud(window_,session_);
+        laboratory_.screen(window_,session_);
+        window_.display();
+        return;
+    }
     window_.draw(art_.sprite(frame,player.x()+4.0f,player.y(),3.0f,faceLeft_));
 
     window_.setView(window_.getDefaultView());

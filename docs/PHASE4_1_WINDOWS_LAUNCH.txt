@@ -1,0 +1,38 @@
+RoboRescue Phase 4.1 - Level 1 visual approval slice, Windows x64
+
+Extract the complete RoboRescue-Phase4.1-Windows-x64 artifact ZIP, preserving
+assets/ and its subdirectories beside roborescue.exe. Check BUILD-COMMIT.txt
+and run roborescue.exe on Windows 10/11 x64. Visual Studio and SFML need not be
+installed. System DLLs and Universal CRT come from Windows; app-local VC runtime
+DLLs are included. This launch is not a clean local source build.
+
+This package is a VISUAL CHECKPOINT. Level 1 LABORATORY has redesigned original
+character/enemy/rescue/prop sprites, steel tiles, a cinematic laboratory plate,
+three separate parallax layers, local emergency light, bounded energy sparks,
+and a readable font-based HUD/menu. Levels 2 FACTORY and 3 CONTROL CENTER retain
+the accepted Phase 4 visuals and gameplay until you approve the Level 1 style.
+No moving platforms, pursuit, dash, puzzles or guardian are claimed here.
+
+Controls: Enter start/continue, I instructions, Backspace menu from instructions,
+A/Left and D/Right move, Space jump, P pause, R restart current level,
+M menu, Q exit from menu, Escape or window close exit anywhere.
+
+Visual review in Level 1:
+1. Confirm the menu shows a readable mission briefing, not bitmap lettering.
+2. Press Enter. Inspect robot mechanical silhouette and animation on idle,
+   move, jump, fall and damage. The collision box remains 56 x 72 px.
+3. Follow the accepted route: jump near player-left world x 120, 200, 355,
+   500, 700, 850, 1080 and 1170; release Space and land between jumps.
+4. Inspect laboratory background while camera scrolls: plate and three
+   decorative layers must remain filled and move at different rates.
+5. Inspect steel tiles, energy objects and sparks, hazard, survivor, patrol,
+   sealed/open exit and light, and HUD health/energy/rescue progress.
+6. Press P, R and M; confirm they still work. Return and finish Level 1.
+7. Press Enter into Level 2 to confirm baseline transition and that levels
+   2/3 remain playable. Full route directions remain in the Phase 4 guide.
+
+Record each observed result with PASS/FAIL/NOT RUN, Windows version and the
+BUILD-COMMIT.txt SHA. Give specific feedback on visual quality, legibility,
+contrast, motion, effects and whether this style should extend to all levels.
+Only capture a screenshot from the running executable if you actually launch
+it. No Phase 4.1 gameplay acceptance is presumed from the older Phase 4 report.
