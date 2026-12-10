@@ -72,3 +72,7 @@ The operator reported Phase 2.1 introductory landing and all five pickups PASS, 
 ## Phase 4.1 visual quality checkpoint
 
 The operator reported 24 applicable Phase 4 PASS, 0 FAIL and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`, but requested a mature science-fiction visual direction. Prepare a visually redesigned Level 1 candidate on a dependent PR, run Windows CI, package all resources and obtain actual operator visual approval before applying the style to Levels 2/3 or building dash, AI, moving platforms, puzzles and guardian systems. Phase 5 has not started. Acceptance data for the old binary do not validate new visuals.
+
+### Phase 4.1B revision status
+
+Operator feedback on the genuine screenshot of the earlier Level 1 candidate (`d58cea5c97e971443998060c10e9a5b6b4a79f80`) requested more advanced graphics. The Level 1 revision includes distinct character art, continuous terrain, physical layered machinery, restrained composited lighting, HUD and bounded effects. It is a candidate until Windows CI and operator visual testing. Levels 2/3, Phase 5 and proposed gameplay additions remain outside this checkpoint.

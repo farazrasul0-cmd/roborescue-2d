@@ -16,12 +16,12 @@ Copy-Item -LiteralPath $LaunchGuide -Destination (Join-Path $package 'LAUNCH.txt
 if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
     $PackageName -eq 'RoboRescue-Phase3-Windows-x64' -or
     $PackageName -eq 'RoboRescue-Phase4-Windows-x64' -or
-    $PackageName -eq 'RoboRescue-Phase4.1-Windows-x64') {
+    $PackageName -like 'RoboRescue-Phase4.1*-Windows-x64') {
     New-Item -ItemType Directory -Path (Join-Path $package 'assets/maps') -Force | Out-Null
     $maps = @('laboratory.txt')
     if ($PackageName -eq 'RoboRescue-Phase3-Windows-x64') { $maps += 'mission_lab.txt' }
     if ($PackageName -eq 'RoboRescue-Phase4-Windows-x64' -or
-        $PackageName -eq 'RoboRescue-Phase4.1-Windows-x64') {
+        $PackageName -like 'RoboRescue-Phase4.1*-Windows-x64') {
         $maps += @('mission_lab.txt', 'level1_laboratory.txt', 'level2_factory.txt', 'level3_control.txt')
         Copy-Item -LiteralPath 'docs/ASSET_CREDITS.md' -Destination (Join-Path $package 'ASSET_CREDITS.md')
     }
@@ -32,18 +32,26 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
         }
         Copy-Item -LiteralPath $builtMap -Destination (Join-Path $package 'assets/maps' $map)
     }
-    if ($PackageName -eq 'RoboRescue-Phase4.1-Windows-x64') {
-        foreach ($directory in @('backgrounds', 'effects', 'fonts', 'sprites', 'tilesets')) {
+    if ($PackageName -like 'RoboRescue-Phase4.1*-Windows-x64') {
+        $visualDirectories = @('backgrounds', 'fonts', 'sprites', 'tilesets', 'shaders')
+        if ($PackageName -notlike '*Phase4.1B*') { $visualDirectories += 'effects' }
+        foreach ($directory in $visualDirectories) {
             $source = Join-Path 'build/bin/Release/assets' $directory
             if (-not (Test-Path -LiteralPath $source -PathType Container)) {
                 throw "Built visual asset directory missing: $source"
             }
             Copy-Item -LiteralPath $source -Destination (Join-Path $package 'assets') -Recurse
         }
-        foreach ($required in @('backgrounds/laboratory_plate.png',
-                                'sprites/player/rescue_unit.png',
-                                'tilesets/laboratory_steel.png',
-                                'fonts/LiberationSans-Regular.ttf')) {
+        $requiredAssets = if ($PackageName -like '*Phase4.1B*') {
+            @('backgrounds/laboratory_plate.png', 'backgrounds/laboratory_machinery_v2.png',
+              'sprites/player/rescue_unit_v2.png', 'sprites/player/FRAMES.txt',
+              'tilesets/laboratory_terrain_v2.png', 'shaders/laboratory_composite.frag',
+              'fonts/LiberationSans-Regular.ttf')
+        } else {
+            @('backgrounds/laboratory_plate.png', 'sprites/player/rescue_unit.png',
+              'tilesets/laboratory_steel.png', 'fonts/LiberationSans-Regular.ttf')
+        }
+        foreach ($required in $requiredAssets) {
             if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $package 'assets') $required) -PathType Leaf)) {
                 throw "Required Level 1 visual asset missing: $required"
             }

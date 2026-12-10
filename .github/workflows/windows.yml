@@ -1,4 +1,4 @@
-name: Windows Phase 4.1 Visual Slice
+name: Windows Phase 4.1B Advanced Graphics
 on:
   push:
     branches: [main, docs/pre-phase-1-planning, feat/phase-1-playable-foundation, feat/phase-2-platform-physics, feat/phase-3-complete-mission, feat/phase-4-levels-and-visuals, feat/phase-4.1-advanced-gameplay-visual-overhaul]
@@ -24,11 +24,11 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure
       - name: Package Release and audit dependencies
         shell: pwsh
-        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-Phase4.1-Windows-x64 -LaunchGuide docs/PHASE4_1_WINDOWS_LAUNCH.txt
+        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-Phase4.1B-AdvancedGraphics-Windows-x64 -LaunchGuide docs/PHASE4_1B_WINDOWS_LAUNCH.txt
       - name: Upload Windows x64 prototype
         uses: actions/upload-artifact@v4
         with:
-          name: RoboRescue-Phase4.1-Windows-x64
-          path: package/RoboRescue-Phase4.1-Windows-x64/**
+          name: RoboRescue-Phase4.1B-AdvancedGraphics-Windows-x64
+          path: package/RoboRescue-Phase4.1B-AdvancedGraphics-Windows-x64/**
           if-no-files-found: error
           retention-days: 30

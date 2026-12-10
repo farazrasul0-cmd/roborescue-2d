@@ -1,12 +1,18 @@
-# Asset credits and provenance
+# Asset credits and production manifest
 
-| Path | Creator / origin | License / rights | Use |
+The Phase 4.1B artwork was generated for this project using OpenAI image generation from project-specific prompts on 2026-12-11 (Asia/Shanghai). No source photograph, commercial character or stock sprite was supplied. These are AI-assisted outputs, not hand-painted student illustrations. The PNG files are copied as generated; the game selects source rectangles and scales/tints them at draw time. Applicable rights are governed by the OpenAI output terms; no third-party stock license is asserted.
+
+| File beneath `assets/` | Source size | Use, layout and anchor | Modifications in app |
 | --- | --- | --- | --- |
-| `assets/backgrounds/laboratory_plate.png` | Generated for this project from an original RoboRescue prompt using OpenAI image generation, 2026-12-04. No third-party source image was supplied. | Project-generated image; use under applicable OpenAI output terms. No stock-art license is asserted. | Level 1 far environmental plate, 1672 × 941. |
-| `assets/backgrounds/laboratory_far.png`, `laboratory_middle.png`, `laboratory_near.png` | Original geometric compositions authored by this project in `scripts/generate_level1_art.py` | Original project artwork | Three transparent 1600 × 720 parallax layers. |
-| `assets/sprites/player/rescue_unit.png` | Original polygon artwork authored by this project in `scripts/generate_level1_art.py` | Original project artwork | Ten frames, each 96 × 128. |
-| `assets/sprites/rescue/survivor.png`, `assets/sprites/enemies/sentry.png` | Original polygon artwork authored by this project in the same script | Original project artwork | Two frames per 96 × 128 sheet. |
-| `assets/sprites/objects/mission_objects.png`, `assets/tilesets/laboratory_steel.png`, `assets/effects/emergency_glow.png` | Original project artwork in the same script | Original project artwork | Four 80 × 128 prop frames, eight 32 × 32 tiles, 128 × 128 light falloff. |
-| `assets/fonts/LiberationSans-Regular.ttf` and `assets/fonts/OFL-Liberation.txt` | Liberation Fonts, Red Hat/Google, https://github.com/liberationfonts | SIL Open Font License 1.1, full notice bundled | Level 1 UI font. |
+| `backgrounds/laboratory_plate.png` | 1672 × 941 RGB | Far cinematic lab plate from Phase 4.1 | Scaled 0.85, parallax 0.24× |
+| `backgrounds/laboratory_machinery_v2.png` | 1672 × 941 RGBA | Midground specimen tank, consoles and reactor | Scaled 0.86, parallax 0.31×, alpha tinted |
+| `backgrounds/laboratory_foreground_v2.png` | 2172 × 724 RGBA | Foreground overhead duct and side supports | Scaled 0.85, parallax 0.48×, alpha tinted |
+| `sprites/player/rescue_unit_v2.png` | 1536 × 1024 RGBA | Six unique poses in 3×2 512-pixel cells: idle, two run strides, takeoff, rise, fall. Alpha-bounded rects in `FRAMES.txt`/`VisualDynamics.hpp`; draw origin at rect center-bottom, anchor at player center-bottom | Left/right flip, 0.157 scale; damage tint. Landing reuses crouch pose; no fabricated extra frames |
+| `sprites/enemies/sentry_v2.png` | 1774 × 887 RGBA | Distinct dark quadruped sentry, frame bounds (40,37,1695,830), center-bottom at patrol point | 0.039 scale |
+| `sprites/rescue/survivor_v2.png` | 1337 × 1176 RGBA | Damaged wheeled service unit, frame bounds (186,38,1059,1120), center-bottom at rescue point | 0.044 scale |
+| `sprites/objects/mission_objects_v2.png` | 2172 × 724 RGBA | Three 724-pixel columns: amber energy capsule, electrical hazard, closed airlock. Bounds in `LaboratoryVisuals.cpp` | Drawn at source-aware scale with separate locked/unlocked label/tint |
+| `tilesets/laboratory_terrain_v2.png` | 1536 × 1024 RGB | Six 512-pixel modules in 3×2 cells: left/top/right caps, structural side, interior and isolated panel | Cropped at draw time to align visible top lip, UV batched into 32-pixel collision grid |
 
-The original runtime-generated atlas in `src/core/Art.cpp` remains a fallback for Levels 2 and 3 until the visual slice is approved. The original text maps were authored for RoboRescue. SFML 2.6.0 is pinned and statically linked. No external sound asset is bundled in this slice.
+The midground, foreground, player, sentry, survivor, props and terrain were newly generated for the Phase 4.1B iteration. Earlier small vector PNGs and diagrammatic parallax layers were removed from the package. `docs/evidence/phase4_1_before.webp` is a genuine gameplay screenshot supplied by the operator of the previous candidate; no Phase 4.1B gameplay screenshot has been provided.
+
+`fonts/LiberationSans-Regular.ttf` is the unmodified **Liberation Sans** font from Red Hat/Google, https://github.com/liberationfonts, under SIL Open Font License 1.1. Its full copyright/license notice is bundled as `fonts/OFL-Liberation.txt`. The C++ code and original text maps are project work. SFML 2.6.0 is pinned to source commit `11b73743c42cf7ecd7c596ba83fdbf1150ffa96c` and statically linked. No normal map or audio asset is included.

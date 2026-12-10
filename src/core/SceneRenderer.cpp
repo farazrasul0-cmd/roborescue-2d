@@ -1,0 +1,59 @@
+#include "roborescue/SceneRenderer.hpp"
+#include "roborescue/Config.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace roborescue {
+SceneRenderer::SceneRenderer(const std::filesystem::path& root) {
+    targetsReady_ = scene_.create(config::windowWidth,config::windowHeight) &&
+                    lightMap_.create(config::windowWidth,config::windowHeight);
+    shadersReady_ = targetsReady_ && sf::Shader::isAvailable() &&
+        composite_.loadFromFile((root/"shaders/laboratory_composite.frag").string(),
+                                sf::Shader::Fragment);
+    if (shadersReady_) {
+        composite_.setUniform("scene",sf::Shader::CurrentTexture);
+        composite_.setUniform("lightMap",lightMap_.getTexture());
+    }
+}
+sf::RenderTarget& SceneRenderer::begin(sf::RenderWindow& window) {
+    if (!targetsReady_) { window.clear(sf::Color(10,17,22)); return window; }
+    scene_.setView(scene_.getDefaultView());
+    scene_.clear(sf::Color(10,17,22));
+    return scene_;
+}
+void SceneRenderer::finish(sf::RenderWindow& window, const std::vector<SceneLight>& lights) {
+    if (!targetsReady_) return;
+    scene_.display();
+    window.setView(window.getDefaultView());
+    sf::Sprite scene(scene_.getTexture());
+    if (quality_==GraphicsQuality::Low || !shadersReady_) {
+        window.draw(scene);
+        return;
+    }
+    lightMap_.setView(lightMap_.getDefaultView());
+    lightMap_.clear(sf::Color::Black);
+    for (const SceneLight& light : lights) {
+        sf::VertexArray fan(sf::TriangleFan,34);
+        const float strength=std::clamp(light.intensity,0.0f,1.0f);
+        fan[0].position={light.x,light.y};
+        fan[0].color=sf::Color(light.color.r,light.color.g,light.color.b,
+                               static_cast<sf::Uint8>(220*strength));
+        for (unsigned i=0;i<=32;++i) {
+            const float a=static_cast<float>(i)*6.2831853f/32.0f;
+            fan[i+1].position={light.x+std::cos(a)*light.radius,
+                               light.y+std::sin(a)*light.radius};
+            fan[i+1].color=sf::Color(light.color.r,light.color.g,light.color.b,0);
+        }
+        lightMap_.draw(fan,sf::BlendAdd);
+    }
+    lightMap_.display();
+    composite_.setUniform("ambientStrength",quality_==GraphicsQuality::High ? 0.68f : 0.81f);
+    composite_.setUniform("vignetteStrength",quality_==GraphicsQuality::High ? 0.16f : 0.0f);
+    sf::RenderStates states;
+    states.shader=&composite_;
+    window.draw(scene,states);
+}
+void SceneRenderer::nextQuality() noexcept {
+    quality_=nextGraphicsQuality(quality_);
+}
+}

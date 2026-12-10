@@ -1,0 +1,39 @@
+RoboRescue Phase 4.1B — Level 1 advanced graphics visual checkpoint (Windows x64)
+
+1. Download RoboRescue-Phase4.1B-AdvancedGraphics-Windows-x64 from the
+   latest successful Windows Phase 4.1B Advanced Graphics run on draft PR #6.
+2. Extract the complete ZIP. Keep assets/ beside roborescue.exe, including
+   sprites, tilesets, backgrounds, fonts and shaders. Check BUILD-COMMIT.txt.
+3. Double-click roborescue.exe on Windows 10/11 x64. No separate SFML or
+   Visual Studio install is needed. System DLLs and Universal CRT come from
+   Windows; app-local VC runtime DLLs are bundled.
+4. Press Enter to start the Level 1 laboratory. A/D or arrows move,
+   Space jumps, P pauses, R restarts, M returns to menu, Escape exits.
+   I opens briefing from menu, Backspace returns, Q exits from menu.
+   F1 cycles High, Medium and Low graphics; F2 suppresses particle motion.
+
+Level 1 visual review:
+- Player is a directional white/silver rescue unit; its feet stay on platforms
+  while idle, running, jumping and landing. Left motion flips the sprite.
+- The stranded unit is a damaged wheeled service robot. The enemy is a dark
+  quadruped sentry with a red sensor; they must not resemble the player.
+- The lab machinery and near structural beams should look physical, with no
+  giant translucent ellipses or diagrammatic overlays.
+- Raised platforms, wall edges and ground should join without a border on
+  every solid tile. Hazards, amber capsules and the airlock remain readable.
+- Move right to trigger camera following. Look for steady coverage, visible
+  characters and clean parallax. Camera never changes collision coordinates.
+- Collect energy, contact a hazard/enemy, rescue the survivor, and unlock the
+  exit. Look for restrained bursts, local light and a compact fixed HUD.
+- Press F1 through High/Medium/Low: Low must stay readable even if shader
+  support is absent. F2 should suppress particle motion. Check P/R/M.
+- Follow the accepted Level 1 route with jumps near player-left world x
+  120, 200, 355, 500, 700, 850, 1080, 1170. Then Enter loads Level 2,
+  which intentionally retains Phase 4 visuals for now.
+
+Record actual observed PASS/FAIL/NOT RUN per visual item, Windows version,
+BUILD-COMMIT SHA and any error text. Genuine screenshots from the executable
+at spawn, motion, energy, enemy, rescue, airlock and completion are useful.
+Do not treat the old Phase 4 or Phase 4.1 candidate's acceptance as evidence
+for this revision. No advanced gameplay mechanics were added in this visual
+checkpoint. High is a quality target, not a measured 60 FPS result.

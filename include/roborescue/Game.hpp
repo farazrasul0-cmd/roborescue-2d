@@ -27,7 +27,5 @@ private:
     LaboratoryVisuals laboratory_;
     Animation animation_;
     bool faceLeft_ = false;
-    float visualCamera_ = 0.0f;
-    float visualSeconds_ = 0.0f;
 };
 } // namespace roborescue

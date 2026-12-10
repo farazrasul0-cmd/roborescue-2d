@@ -51,3 +51,7 @@ Three production maps are loaded in sequence: LABORATORY (one rescue), FACTORY (
 ## Phase 4.1 visual checkpoint
 
 Level 1 alone adopts a grounded graphite-and-crimson laboratory style with actual PNG character sheets (96 × 128 frame), metal tile variants, a cinematic lab plate, three authored parallax layers, small bounded visual effects and a font-based HUD. Artwork does not modify the 56 × 72 player hitbox, fixed simulation step or input. This slice is awaiting operator visual approval; Levels 2 and 3 still use Phase 4 art. Enemy pursuit, dash, moving platforms, terminals, guardian, audio and ranking are future design proposals, not current gameplay.
+
+## Phase 4.1B Level 1 visual revision
+
+The Level 1 approval candidate now uses six side-view player poses, a dark quadruped sentry, a damaged wheeled survivor, contiguous terrain modules, physical machinery and duct planes, and a compact HUD. Cached tile quads, fixed-step visual animation and particles and optional shader lighting improve presentation without changing the collision box, movement or mission. F1 selects High/Medium/Low and F2 suppresses particle drawing. Actual Windows visual approval and frame-rate measurement are pending; Levels 2/3 retain the accepted Phase 4 presentation. See `docs/PHASE4_1B_TECHNICAL_REPORT.md`.

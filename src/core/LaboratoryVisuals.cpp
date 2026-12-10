@@ -1,9 +1,10 @@
 #include "roborescue/LaboratoryVisuals.hpp"
 #include "roborescue/Config.hpp"
+#include "roborescue/TerrainTopology.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <stdexcept>
-#include <utility>
 
 namespace roborescue {
 namespace {
@@ -12,150 +13,276 @@ void load(sf::Texture& texture, const std::filesystem::path& path) {
         throw std::runtime_error("Missing visual asset: " + path.string());
     texture.setSmooth(true);
 }
-void rect(sf::RenderWindow& window, sf::FloatRect box, sf::Color color) {
+void panel(sf::RenderTarget& target, sf::FloatRect box, sf::Color fill,
+           sf::Color outline=sf::Color::Transparent) {
     sf::RectangleShape shape({box.width,box.height});
-    shape.setPosition(box.left,box.top); shape.setFillColor(color); window.draw(shape);
+    shape.setPosition(box.left,box.top);
+    shape.setFillColor(fill);shape.setOutlineColor(outline);
+    if (outline.a) shape.setOutlineThickness(1.0f);
+    target.draw(shape);
 }
-void sprite(sf::RenderWindow& window, const sf::Texture& texture, sf::IntRect section,
-            float x, float y, float scale, bool flipped = false) {
-    sf::Sprite image(texture,section);
-    image.setScale(flipped ? -scale : scale,scale);
-    image.setPosition(flipped ? x + section.width*scale : x,y);
-    window.draw(image);
+void anchored(sf::RenderTarget& target, const sf::Texture& texture, sf::IntRect rect,
+              float centerX,float bottomY,float scale,bool flip=false,
+              sf::Color tint=sf::Color::White) {
+    sf::Sprite sprite(texture,rect);
+    sprite.setOrigin(rect.width/2.0f,static_cast<float>(rect.height));
+    sprite.setPosition(centerX,bottomY);
+    sprite.setScale(flip?-scale:scale,scale);
+    sprite.setColor(tint);
+    target.draw(sprite);
+}
+// Alpha-bounded metadata is SFML independent; grounded feet share the bottom anchor.
+const sf::IntRect enemyFrame{40,37,1695,830};
+const sf::IntRect rescueFrame{186,38,1059,1120};
+const std::array<sf::IntRect,3> propFrames{{
+    {0,120,507,551}, {724+19,306,687,349}, {1448+25,13,685,657}
+}};
+// Each top module has its visual upper lip aligned at source y=100.
+sf::IntRect terrainFrame(int index) {
+    return index<3 ? sf::IntRect(index*512,100,512,354) :
+                     sf::IntRect((index-3)*512,512,512,512);
+}
+int tileFrame(TerrainShape shape) {
+    switch (shape) {
+    case TerrainShape::TopLeft: case TerrainShape::BottomLeft: return 0;
+    case TerrainShape::TopRight: case TerrainShape::BottomRight: return 2;
+    case TerrainShape::TopMiddle: return 1;
+    case TerrainShape::TopIsolated: case TerrainShape::IsolatedBlock: return 5;
+    case TerrainShape::SideLeft: case TerrainShape::InnerLeft: return 3;
+    case TerrainShape::SideRight: case TerrainShape::InnerRight: return 3;
+    default: return 4;
+    }
 }
 }
-LaboratoryVisuals::LaboratoryVisuals(const std::filesystem::path& root) {
+LaboratoryVisuals::LaboratoryVisuals(const std::filesystem::path& root) : scene_(root) {
     load(plate_,root/"backgrounds/laboratory_plate.png");
-    load(far_,root/"backgrounds/laboratory_far.png");
-    load(middle_,root/"backgrounds/laboratory_middle.png");
-    load(near_,root/"backgrounds/laboratory_near.png");
-    load(tiles_,root/"tilesets/laboratory_steel.png");
-    load(player_,root/"sprites/player/rescue_unit.png");
-    load(rescue_,root/"sprites/rescue/survivor.png");
-    load(enemy_,root/"sprites/enemies/sentry.png");
-    load(objects_,root/"sprites/objects/mission_objects.png");
-    load(glow_,root/"effects/emergency_glow.png");
+    load(machinery_,root/"backgrounds/laboratory_machinery_v2.png");
+    load(foreground_,root/"backgrounds/laboratory_foreground_v2.png");
+    load(terrain_,root/"tilesets/laboratory_terrain_v2.png");
+    load(player_,root/"sprites/player/rescue_unit_v2.png");
+    load(rescue_,root/"sprites/rescue/survivor_v2.png");
+    load(enemy_,root/"sprites/enemies/sentry_v2.png");
+    load(objects_,root/"sprites/objects/mission_objects_v2.png");
     if (!font_.loadFromFile((root/"fonts/LiberationSans-Regular.ttf").string()))
         throw std::runtime_error("Missing laboratory UI font");
 }
-void LaboratoryVisuals::background(sf::RenderWindow& window, float camera) const {
-    window.setView(window.getDefaultView());
-    window.clear(sf::Color(13,19,25));
+void LaboratoryVisuals::prepare(const TileMap& map) {
+    terrainVertices_.clear();
+    for (int row=0;row<map.height();++row)
+        for (int col=0;col<map.width();++col) {
+            if (map.at(col,row)!='#') continue;
+            const sf::IntRect src=terrainFrame(tileFrame(terrainShape(map,col,row)));
+            const float x=col*32.0f,y=row*32.0f;
+            const std::array<sf::Vector2f,4> pos{{{x,y},{x+32,y},{x+32,y+32},{x,y+32}}};
+            const std::array<sf::Vector2f,4> uv{{
+                {static_cast<float>(src.left),static_cast<float>(src.top)},
+                {static_cast<float>(src.left+src.width),static_cast<float>(src.top)},
+                {static_cast<float>(src.left+src.width),static_cast<float>(src.top+src.height)},
+                {static_cast<float>(src.left),static_cast<float>(src.top+src.height)}
+            }};
+            for (std::size_t i=0;i<4;++i) terrainVertices_.append(sf::Vertex(pos[i],uv[i]));
+        }
+}
+void LaboratoryVisuals::reset(const World& world) {
+    camera_.reset();animation_.reset();particles_.clear();seconds_=0;
+    previousHealth_=world.health();previousGrounded_=world.player().grounded();
+    previousPickups_.assign(world.map().energy().size(),true);
+    previousRescues_.assign(world.map().rescues().size(),true);
+}
+void LaboratoryVisuals::step(const World& world,bool moving,bool facingLeft,float dt) {
+    if (dt<=0) return;
+    seconds_+=dt;
+    const Player& player=world.player();
+    const float target=player.x()+config::playerWidth/2.0f+
+        (facingLeft?-85.0f:85.0f)-config::windowWidth/2.0f;
+    camera_.step(target,world.map().pixelWidth()-config::windowWidth,dt);
+    bool rescued=false;
+    for (std::size_t i=0;i<previousPickups_.size();++i) {
+        if (previousPickups_[i] && !world.pickupActive(i)) {
+            const Point& p=world.map().energy()[i];
+            particles_.emit(p.x+16,p.y+16,18,static_cast<unsigned>(i+4101),255,183,92);
+        }
+        previousPickups_[i]=world.pickupActive(i);
+    }
+    for (std::size_t i=0;i<previousRescues_.size();++i) {
+        if (previousRescues_[i] && !world.rescueActive(i)) {
+            const Point& p=world.map().rescues()[i];
+            particles_.emit(p.x+16,p.y+16,24,static_cast<unsigned>(i+7101),100,217,190);
+            rescued=true;
+        }
+        previousRescues_[i]=world.rescueActive(i);
+    }
+    if (world.health()<previousHealth_)
+        particles_.emit(player.x()+28,player.y()+40,22,9177,235,76,76);
+    if (!previousGrounded_ && player.grounded())
+        particles_.emit(player.x()+28,player.y()+72,10,3119,170,185,187);
+    previousHealth_=world.health();previousGrounded_=player.grounded();
+    animation_.step(dt,player.grounded(),player.velocityY(),moving,
+        world.invulnerability()>0.0f,rescued,world.failed());
+    particles_.step(dt);
+}
+void LaboratoryVisuals::background(sf::RenderTarget& target,float camera) const {
+    target.setView(target.getDefaultView());
     sf::Sprite plate(plate_);
     plate.setScale(0.85f,0.85f);
     plate.setPosition(-camera*0.24f,-39.0f);
-    window.draw(plate);
-    for (const auto& layer : {std::pair<const sf::Texture*,float>{&far_,0.13f},
-                              {&middle_,0.31f},{&near_,0.62f}}) {
-        sf::Sprite image(*layer.first);
-        image.setPosition(-camera*layer.second,0.0f);
-        window.draw(image);
-    }
-    // Dark lower vignette keeps collision surfaces and HUD legible.
-    rect(window,{0,610,1280,110},sf::Color(7,12,17,75));
+    target.draw(plate);
+    sf::Sprite machine(machinery_);
+    machine.setScale(0.86f,0.86f);
+    machine.setPosition(-camera*0.31f, -78.0f);
+    machine.setColor(sf::Color(190,196,199,205));
+    target.draw(machine);
+    panel(target,{0,600,1280,120},sf::Color(8,14,19,55));
 }
-void LaboratoryVisuals::tile(sf::RenderWindow& window, int column, int row) const {
-    const int variation = (column*13+row*7) % 8;
-    sprite(window,tiles_,{variation*32,0,32,32},column*32.0f,row*32.0f,1.0f);
+void LaboratoryVisuals::actor(sf::RenderTarget& target,const World& world,bool facingLeft) const {
+    const Player& p=world.player();
+    const unsigned index=animation_.frame();
+    const SpriteFrame& source=laboratoryPlayerFrames[index];
+    anchored(target,player_,{source.left,source.top,source.width,source.height},
+             p.x()+28,p.y()+72,0.157f,facingLeft,
+             animation_.state()==VisualState::Damage ? sf::Color(255,160,160) : sf::Color::White);
 }
-void LaboratoryVisuals::player(sf::RenderWindow& window, const Player& player,
-                               AnimationFrame frame, bool faceLeft) const {
-    int pose = 0;
-    switch (frame) {
-    case AnimationFrame::RunA: pose=1; break;
-    case AnimationFrame::RunB: pose=2; break;
-    case AnimationFrame::Jump: pose=3; break;
-    case AnimationFrame::Fall: pose=4; break;
-    case AnimationFrame::Damage: pose=8; break;
-    default: break;
-    }
-    sprite(window,player_,{pose*96,0,96,128},player.x()-7.0f,player.y()-6.0f,0.70f,faceLeft);
-}
-void LaboratoryVisuals::object(sf::RenderWindow& window, int kind, float x, float y, bool open) const {
-    if (kind==0) sprite(window,rescue_,{0,0,96,128},x-12,y-34,0.52f);
-    if (kind==1) sprite(window,enemy_,{0,0,96,128},x-12,y-34,0.52f);
-    if (kind==2) sprite(window,objects_,{0,0,80,128},x-5,y-15,0.48f);
-    if (kind==3) sprite(window,objects_,{80,0,80,128},x-4,y-16,0.47f);
-    if (kind==4) sprite(window,objects_,{open ? 240 : 160,0,80,128},x-12,y-35,0.70f);
-}
-void LaboratoryVisuals::ambience(sf::RenderWindow& window, const World& world, float seconds) const {
-    // Bounded decorative sparks; their positions never enter simulation.
-    sf::CircleShape spark(2.0f,6);
-    for (std::size_t i=0; i<world.map().energy().size(); ++i) {
+void LaboratoryVisuals::objects(sf::RenderTarget& target,const World& world) const {
+    const TileMap& map=world.map();
+    for (const Point& p:map.hazards())
+        anchored(target,objects_,propFrames[1],p.x+16,p.y+32,0.057f);
+    for (std::size_t i=0;i<map.energy().size();++i) {
         if (!world.pickupActive(i)) continue;
-        const Point& p=world.map().energy()[i];
-        for (int n=0;n<3;++n) {
-            const float phase=seconds*1.8f+static_cast<float>(i*3+n)*2.1f;
-            spark.setPosition(p.x+12+std::sin(phase)*13,p.y-7-std::fmod(seconds*17+n*11.0f,27.0f));
-            spark.setFillColor(sf::Color(245,198,127,190));
-            window.draw(spark);
+        const Point& p=map.energy()[i];
+        const float bob=std::sin(seconds_*2.3f+static_cast<float>(i))*2.0f;
+        anchored(target,objects_,propFrames[0],p.x+16,p.y+32+bob,0.057f);
+    }
+    for (std::size_t i=0;i<map.rescues().size();++i)
+        if (world.rescueActive(i)) {
+            const Point& p=map.rescues()[i];
+            anchored(target,rescue_,rescueFrame,p.x+16,p.y+32,0.044f);
         }
-    }
-    const auto exit=world.map().exit();
-    if (exit) {
-        sf::Sprite light(glow_);
-        light.setOrigin(64,64);
-        light.setScale(0.8f,1.3f);
-        light.setPosition(exit->x+16,exit->y+22);
-        light.setColor(world.rescued()==world.map().rescues().size() ?
-                       sf::Color(75,195,163,120) : sf::Color(225,62,66,120));
-        window.draw(light,sf::BlendAdd);
+    for (const World::EnemyView e:world.enemies())
+        anchored(target,enemy_,enemyFrame,e.x+16,e.y+32,0.039f);
+    if (map.exit()) {
+        const Point& p=*map.exit();
+        const bool open=world.rescued()==map.rescues().size();
+        anchored(target,objects_,propFrames[2],p.x+16,p.y+32,0.101f,false,
+                 open?sf::Color(150,232,207):sf::Color::White);
+        label(target,open?"EVAC READY":"SEALED",p.x-26,p.y-65,14,
+              open?sf::Color(150,241,209):sf::Color(244,163,155),true);
     }
 }
-void LaboratoryVisuals::exitLabel(sf::RenderWindow& window, float x, float y, bool open) const {
-    label(window,open ? "EVAC READY" : "SEALED",x-26,y-63,14,
-          open ? sf::Color(135,231,186) : sf::Color(241,151,143),true);
+void LaboratoryVisuals::particles(sf::RenderTarget& target) const {
+    if (reducedMotion_) return;
+    sf::CircleShape dot(2.0f,6);
+    for (std::size_t i=0;i<particles_.size();++i) {
+        const Particle& p=particles_.at(i);
+        const float fraction=std::clamp(p.life/p.maximumLife,0.0f,1.0f);
+        dot.setPosition(p.x,p.y);
+        dot.setFillColor(sf::Color(p.red,p.green,p.blue,
+                                  static_cast<sf::Uint8>(fraction*190.0f)));
+        target.draw(dot,sf::BlendAdd);
+    }
 }
-void LaboratoryVisuals::label(sf::RenderWindow& window, const std::string& value,
+void LaboratoryVisuals::label(sf::RenderTarget& target,const std::string& value,
                               float x,float y,unsigned size,sf::Color color,bool bold) const {
     sf::Text text(value,font_,size);
     text.setPosition(x,y);text.setFillColor(color);
     if (bold) text.setStyle(sf::Text::Bold);
-    window.draw(text);
+    target.draw(text);
 }
-void LaboratoryVisuals::hud(sf::RenderWindow& window, const MissionSession& session) const {
+void LaboratoryVisuals::hud(sf::RenderWindow& window,const MissionSession& session) const {
     window.setView(window.getDefaultView());
-    rect(window,{0,0,1280,100},sf::Color(11,19,25,225));
-    rect(window,{0,98,1280,2},sf::Color(147,58,63,220));
-    label(window,"ROBORESCUE  /  LABORATORY",28,10,22,sf::Color(223,228,222),true);
-    label(window,"SECTOR 01   -   RECOVER SURVIVOR",30,48,16,sf::Color(152,169,171));
-    const World& world=session.world();
-    label(window,"HULL",575,14,16,sf::Color(175,185,184));
-    for (int i=0;i<3;++i) rect(window,{570.0f+i*29.0f,50,22,24},i<world.health() ?
-                                sf::Color(190,72,77) : sf::Color(52,60,66));
-    label(window,"ENERGY",704,14,16,sf::Color(175,185,184));
-    rect(window,{704,52,168,16},sf::Color(50,59,62));
-    rect(window,{704,52,168.0f*world.energy()/100.0f,16},sf::Color(169,157,107));
-    label(window,std::to_string(world.energy())+" / 100",704,72,13,sf::Color(226,224,204));
-    label(window,"RESCUE",916,14,16,sf::Color(175,185,184));
-    label(window,std::to_string(world.rescued())+" / 1",916,47,25,sf::Color(226,231,218),true);
-    label(window,world.rescued()==1 ? "EVACUATE  >" : "FIND THE SURVIVOR",1070,49,16,
-          world.rescued()==1 ? sf::Color(117,205,166) : sf::Color(224,165,152));
+    panel(window,{12,10,404,66},sf::Color(12,20,25,224),sf::Color(80,101,106,175));
+    panel(window,{12,10,4,66},sf::Color(169,65,70));
+    label(window,"01  /  LABORATORY",28,14,21,sf::Color(231,236,231),true);
+    label(window,"RECOVER THE STRANDED UNIT",29,45,14,sf::Color(161,183,185));
+    panel(window,{490,10,418,66},sf::Color(12,20,25,224),sf::Color(80,101,106,175));
+    const World& w=session.world();
+    label(window,"HULL",505,15,14,sf::Color(179,190,189));
+    for (int i=0;i<3;++i) {
+        const float x=548.0f+i*27.0f;
+        panel(window,{x,17,21,19},i<w.health()?sf::Color(178,67,73):sf::Color(48,59,64),
+              sf::Color(133,141,137,115));
+        panel(window,{x+4,20,9,3},i<w.health()?sf::Color(242,160,151):sf::Color(73,83,86));
+    }
+    label(window,"POWER",674,15,14,sf::Color(179,190,189));
+    for (int i=0;i<10;++i)
+        panel(window,{674.0f+i*17.0f,48,13,10},i*10<w.energy()?sf::Color(197,155,85):sf::Color(51,61,65));
+    label(window,std::to_string(w.energy())+"%",850,42,15,sf::Color(236,211,156),true);
+    panel(window,{982,10,284,66},sf::Color(12,20,25,224),sf::Color(80,101,106,175));
+    label(window,"RESCUE",997,14,14,sf::Color(183,198,197));
+    label(window,std::to_string(w.rescued())+" / 1",997,38,22,sf::Color(223,231,223),true);
+    label(window,w.rescued()==1?"EXIT READY":"SIGNAL ACTIVE",1092,40,14,
+          w.rescued()==1?sf::Color(122,205,168):sf::Color(228,164,145));
+    label(window,scene_.quality()==GraphicsQuality::High?"HIGH":
+          scene_.quality()==GraphicsQuality::Medium?"MED":"LOW",1160,79,12,
+          sf::Color(159,169,169));
 }
-void LaboratoryVisuals::screen(sf::RenderWindow& window, const MissionSession& session) const {
+void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& session) const {
     window.setView(window.getDefaultView());
     const MissionState state=session.state();
     if (state==MissionState::Playing) return;
-    rect(window,{0,0,1280,720},sf::Color(6,12,18,145));
-    rect(window,{245,180,790,375},sf::Color(16,25,31,236));
-    rect(window,{245,180,790,5},sf::Color(178,64,71));
+    panel(window,{0,0,1280,720},sf::Color(4,10,15,165));
+    panel(window,{210,174,860,348},sf::Color(11,20,26,240),sf::Color(106,130,135,160));
+    panel(window,{210,174,6,348},sf::Color(190,68,75));
     if (state==MissionState::Menu) {
-        label(window,"ROBORESCUE",300,215,60,sf::Color(228,232,225),true);
-        label(window,"LABORATORY RESPONSE  /  EMERGENCY PROTOCOL",303,297,21,sf::Color(173,183,180));
-        label(window,"ENTER  -  DEPLOY",303,380,28,sf::Color(233,185,178));
-        label(window,"I  -  CONTROLS       Q  -  EXIT",303,440,19,sf::Color(178,194,190));
+        label(window,"ROBORESCUE",250,210,60,sf::Color(233,239,234),true);
+        label(window,"LABORATORY  /  EMERGENCY RESPONSE",255,291,21,sf::Color(178,201,202));
+        label(window,"ENTER  DEPLOY",255,382,26,sf::Color(238,184,174),true);
+        label(window,"I  BRIEFING         Q  EXIT         F1  GRAPHICS",255,439,17,sf::Color(170,192,192));
     } else if (state==MissionState::Instructions) {
-        label(window,"MISSION BRIEFING",300,215,44,sf::Color(228,232,225),true);
-        label(window,"A / D  MOVE      SPACE  JUMP      P  PAUSE",303,315,20,sf::Color(191,207,203));
-        label(window,"RESCUE ALL UNITS. REACH THE EXIT.",303,360,20,sf::Color(191,207,203));
-        label(window,"ENTER  -  DEPLOY      BACKSPACE  -  MENU",303,435,19,sf::Color(233,185,178));
+        label(window,"MISSION BRIEFING",250,210,44,sf::Color(233,239,234),true);
+        label(window,"A / D  MOVE     SPACE  JUMP     P  PAUSE",255,308,20,sf::Color(193,211,210));
+        label(window,"RESCUE ALL UNITS. REACH THE EXIT.",255,356,20,sf::Color(193,211,210));
+        label(window,"ENTER  DEPLOY     BACKSPACE  MENU     F2  REDUCED MOTION",255,437,17,sf::Color(238,184,174));
     } else {
-        const std::string headline=state==MissionState::Paused ? "MISSION PAUSED" :
-                state==MissionState::Failed ? "SIGNAL LOST" : "SECTOR SECURED";
-        label(window,headline,300,224,45,sf::Color(228,232,225),true);
-        label(window,state==MissionState::Paused ? "P  RESUME      R  RESTART      M  MENU" :
-              state==MissionState::Failed ? "R  RESTART      M  MENU" :
-              "ENTER  -  NEXT SECTOR      R  RESTART",303,390,21,sf::Color(231,180,171));
+        label(window,state==MissionState::Paused?"MISSION PAUSED":
+              state==MissionState::Failed?"SIGNAL LOST":"SECTOR SECURED",250,220,44,
+              sf::Color(232,238,233),true);
+        label(window,state==MissionState::Paused?"P  RESUME      R  RESTART      M  MENU":
+              state==MissionState::Failed?"R  RESTART      M  MENU":
+              "ENTER  NEXT SECTOR      R  RESTART",255,405,20,sf::Color(238,184,174));
     }
+}
+void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& session,bool facingLeft) {
+    sf::RenderTarget& target=scene_.begin(window);
+    const float camera=camera_.position();
+    background(target,camera);
+    if (session.state()==MissionState::Menu || session.state()==MissionState::Instructions) {
+        scene_.finish(window,{});
+        screen(window,session);
+        window.display();
+        return;
+    }
+    const TileMap& map=session.world().map();
+    target.setView(sf::View(sf::FloatRect(camera,0.0f,1280.0f,720.0f)));
+    sf::RenderStates tileStates;
+    tileStates.texture=&terrain_;
+    target.draw(terrainVertices_,tileStates);
+    objects(target,session.world());
+    actor(target,session.world(),facingLeft);
+    particles(target);
+    target.setView(target.getDefaultView());
+    sf::Sprite frame(foreground_);
+    frame.setScale(0.85f,0.85f);
+    frame.setPosition(-camera*0.48f,-14.0f);
+    frame.setColor(sf::Color(220,228,225,172));
+    target.draw(frame);
+    std::vector<SceneLight> lights;
+    lights.reserve(map.energy().size()+3);
+    const Player& p=session.world().player();
+    lights.push_back({p.x()+28-camera,p.y()+34,155,0.30f,sf::Color(108,190,204)});
+    for (std::size_t i=0;i<map.energy().size();++i)
+        if (session.world().pickupActive(i)) {
+            const Point& e=map.energy()[i];
+            lights.push_back({e.x+16-camera,e.y+13,93,0.42f,sf::Color(255,189,92)});
+        }
+    if (map.exit()) {
+        const Point& e=*map.exit();
+        lights.push_back({e.x+16-camera,e.y-2,150,0.40f,
+                          session.world().rescued()==map.rescues().size()?
+                          sf::Color(126,222,188):sf::Color(218,87,86)});
+    }
+    scene_.finish(window,lights);
+    hud(window,session);
+    screen(window,session);
+    window.display();
 }
 }

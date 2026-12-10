@@ -108,3 +108,18 @@ The operator reported P4-01–P4-21 and P4-23–P4-25 PASS on accepted Phase 4 c
 | F14 | Guardian optional and unimplemented. |
 | Q01 | Phase 4 Windows clean CI passed; Phase 4.1 CI pending on its new commit. |
 | Q02–Q04 | No measured performance or fresh graphical acceptance; original art and licensed font recorded in ASSET_CREDITS.md. |
+
+## Phase 4.1B Level 1 visual revision
+
+The operator provided a real screenshot of the earlier Phase 4.1 candidate and requested another graphics revision. The 24 PASS / 0 FAIL / 1 NOT RUN Phase 4 gameplay results remain attached to `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. They are not Phase 4.1B acceptance.
+
+| Requirement | Current evidence and limit |
+| --- | --- |
+| F01–F10 | Preserved gameplay code and automated regression coverage; revised Windows graphical regression pending. |
+| F11 | Detection and pursuit remain deferred. |
+| F12 | Level 1 has six side-view character poses, distinctive sentry/survivor, neighbor-aware terrain, parallax, compact HUD, optional lighting and visual effects. Audio and Levels 2/3 upgrade remain deferred. Visual acceptance pending. |
+| F13–F14 | Static hazards retained; moving platforms, guardian and A* remain deferred. |
+| Q01 | Pinned SFML 2.6.0; final revision Windows CI and independent operator source build must be reported separately. |
+| Q02 | Fixed-step display effects; no real FPS measurement. |
+| Q03 | Package content audit and operator launch pending for this revision. |
+| Q04–Q05 | AI-assisted generated art and OFL font credited; module/test explanation in Phase 4.1B technical report. Final assessment pending. |

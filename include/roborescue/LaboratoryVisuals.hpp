@@ -1,28 +1,43 @@
 #pragma once
-#include "roborescue/Animation.hpp"
 #include "roborescue/MissionSession.hpp"
+#include "roborescue/SceneRenderer.hpp"
+#include "roborescue/VisualDynamics.hpp"
 #include <SFML/Graphics.hpp>
 #include <filesystem>
 #include <string>
+#include <vector>
 
 namespace roborescue {
-// Presentation-only Level 1 slice. World coordinates and collision remain in World.
+// Level 1 presentation owns only SFML resources and deterministic visual effects.
 class LaboratoryVisuals {
 public:
     explicit LaboratoryVisuals(const std::filesystem::path& assetRoot);
-    void background(sf::RenderWindow& window, float camera) const;
-    void tile(sf::RenderWindow& window, int column, int row) const;
-    void player(sf::RenderWindow& window, const Player& player,
-                AnimationFrame frame, bool faceLeft) const;
-    void object(sf::RenderWindow& window, int kind, float x, float y, bool open = false) const;
-    void ambience(sf::RenderWindow& window, const World& world, float seconds) const;
-    void exitLabel(sf::RenderWindow& window, float x, float y, bool open) const;
+    void prepare(const TileMap& map);
+    void reset(const World& world);
+    void step(const World& world, bool moving, bool facingLeft, float dt);
+    void render(sf::RenderWindow& window, const MissionSession& session, bool facingLeft);
+    void nextQuality() noexcept { scene_.nextQuality(); }
+    void toggleReducedMotion() noexcept { reducedMotion_ = !reducedMotion_; }
+private:
+    SceneRenderer scene_;
+    sf::Texture plate_, machinery_, foreground_, terrain_, player_, rescue_, enemy_, objects_;
+    sf::Font font_;
+    sf::VertexArray terrainVertices_{sf::Quads};
+    CameraController camera_;
+    VisualAnimation animation_;
+    ParticleSystem particles_;
+    std::vector<bool> previousPickups_, previousRescues_;
+    int previousHealth_ = 3;
+    bool previousGrounded_ = true, reducedMotion_ = false;
+    float seconds_ = 0;
+
+    void background(sf::RenderTarget& target, float camera) const;
+    void actor(sf::RenderTarget& target, const World& world, bool facingLeft) const;
+    void objects(sf::RenderTarget& target, const World& world) const;
+    void particles(sf::RenderTarget& target) const;
     void hud(sf::RenderWindow& window, const MissionSession& session) const;
     void screen(sf::RenderWindow& window, const MissionSession& session) const;
-private:
-    sf::Texture plate_, far_, middle_, near_, tiles_, player_, rescue_, enemy_, objects_, glow_;
-    sf::Font font_;
-    void label(sf::RenderWindow& window, const std::string& text,
-               float x, float y, unsigned size, sf::Color color, bool bold = false) const;
+    void label(sf::RenderTarget& target, const std::string& text,
+               float x, float y, unsigned size, sf::Color color, bool bold=false) const;
 };
 }

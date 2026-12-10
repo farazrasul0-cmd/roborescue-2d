@@ -15,7 +15,8 @@ endfunction()
 
 # The simulation is independent of SFML so tests can run without a display.
 add_library(roborescue_sim STATIC src/entities/Player.cpp src/core/InputState.cpp
-    src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp src/core/Animation.cpp)
+    src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp src/core/Animation.cpp
+    src/core/TerrainTopology.cpp src/core/VisualDynamics.cpp)
 target_include_directories(roborescue_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(roborescue_sim PUBLIC cxx_std_17)
 roborescue_warnings(roborescue_sim)
@@ -68,6 +69,15 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level2_factory.txt"
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level3_control.txt")
     endforeach()
+    add_executable(roborescue_visual_tests tests/VisualTests.cpp)
+    target_link_libraries(roborescue_visual_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_visual_tests)
+    foreach(case IN ITEMS top_edges inner_corners walls isolated camera_bounds
+            animation_timing animation_priority animation_landing particles_cap
+            particles_expire sprite_metadata quality_cycle asset_manifest)
+        add_test(NAME visual_${case} COMMAND roborescue_visual_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+    endforeach()
 endif()
 
 # The exact commit is the upstream SFML 2.6.0 tag; no installed SFML is used.
@@ -87,7 +97,7 @@ if(ROBORESCUE_BUILD_GAME)
     FetchContent_MakeAvailable(sfml)
 
     add_executable(roborescue src/main.cpp src/core/Game.cpp src/core/Art.cpp
-        src/core/LaboratoryVisuals.cpp)
+        src/core/LaboratoryVisuals.cpp src/core/SceneRenderer.cpp)
     set_target_properties(roborescue PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
     target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics)
     target_compile_features(roborescue PRIVATE cxx_std_17)

@@ -1,0 +1,13 @@
+# Source: rescue_unit_v2.png, 1536x1024; six distinct right-facing poses in 3x2 cells.
+# index state       rect x y width height  foot anchor: sprite rect center-bottom
+0 idle             160 8    235 458
+1 run stride A     568 37   382 475
+2 run stride B     1065 37  418 427
+3 crouch/takeoff   65 654   352 347
+4 rising           590 512  342 442
+5 falling          1088 513 375 445
+# SFML source rects are used unmodified. Draw at scale 0.157,
+# origin (width/2,height), world anchor (player.x+28,player.y+72).
+# Left motion flips horizontally around the foot anchor. Collision remains 56x72.
+# Landing temporarily reuses the crouch pose; damage tints the falling pose.
+# These are six distinct source poses, not duplicated images to inflate clip counts.

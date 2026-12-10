@@ -120,6 +120,8 @@ Game::Game(std::vector<LevelDefinition> levels, const std::filesystem::path& ass
       session_(std::move(levels)), laboratory_(assets) {
     window_.setVerticalSyncEnabled(true);
     window_.setKeyRepeatEnabled(false);
+    laboratory_.prepare(session_.world().map());
+    laboratory_.reset(session_.world());
 }
 
 void Game::handleEvents() {
@@ -137,6 +139,7 @@ void Game::handleEvents() {
             if (pressed && event.key.code == sf::Keyboard::Return) {
                 session_.start(input_);
                 animation_.reset();
+                if (session_.levelIndex() == 0) laboratory_.reset(session_.world());
             }
             if (pressed && event.key.code == sf::Keyboard::I) session_.showInstructions();
             if (pressed && event.key.code == sf::Keyboard::BackSpace &&
@@ -146,10 +149,16 @@ void Game::handleEvents() {
                 else session_.resume(input_);
             }
             if (pressed && event.key.code == sf::Keyboard::R &&
-                session_.state() != MissionState::Menu) { session_.restart(input_); animation_.reset(); }
+                session_.state() != MissionState::Menu) {
+                session_.restart(input_); animation_.reset();
+                if (session_.levelIndex() == 0) laboratory_.reset(session_.world());
+            }
             if (pressed && event.key.code == sf::Keyboard::M) {
                 session_.returnToMenu(input_); animation_.reset();
+                laboratory_.reset(session_.world());
             }
+            if (pressed && event.key.code == sf::Keyboard::F1) laboratory_.nextQuality();
+            if (pressed && event.key.code == sf::Keyboard::F2) laboratory_.toggleReducedMotion();
             if (pressed && event.key.code == sf::Keyboard::Q &&
                 session_.state() == MissionState::Menu) window_.close();
             if (session_.state() != MissionState::Playing) continue;
@@ -183,14 +192,9 @@ void Game::run() {
                 animation_.update(config::fixedStepSeconds, player.grounded(), player.velocityY(),
                                   input_.horizontalAxis() != 0, session_.world().invulnerability() > 0);
             }
-            if (session_.levelIndex() == 0) {
-                const World& world = session_.world();
-                const float target = cameraX(world.player().x() + config::playerWidth / 2.0f,
-                    world.map().pixelWidth(), static_cast<float>(config::windowWidth));
-                visualCamera_ += (target - visualCamera_) * 0.13f;
-                if (session_.state() == MissionState::Playing)
-                    visualSeconds_ += config::fixedStepSeconds;
-            }
+            if (playing && session_.levelIndex() == 0)
+                laboratory_.step(session_.world(),input_.horizontalAxis()!=0,
+                                 faceLeft_,config::fixedStepSeconds);
             accumulator -= config::fixedStepSeconds;
         }
         render();
@@ -198,22 +202,18 @@ void Game::run() {
 }
 
 void Game::render() {
+    if (session_.levelIndex() == 0) {
+        laboratory_.render(window_,session_,faceLeft_);
+        return;
+    }
     const TileMap& map = session_.world().map();
     const Player& player = session_.world().player();
-    const bool polished = session_.levelIndex() == 0;
-    const float camera = polished ? visualCamera_ :
-        cameraX(player.x() + config::playerWidth / 2.0f,
-                map.pixelWidth(), static_cast<float>(config::windowWidth));
-    sf::View worldView(sf::FloatRect(camera, 0.0f, static_cast<float>(config::windowWidth),
-                                    static_cast<float>(config::windowHeight)));
-    if (polished) laboratory_.background(window_,camera);
-    else drawBackground(window_, session_.levelIndex(), camera);
+    const float camera = cameraX(player.x() + config::playerWidth / 2.0f,
+                                 map.pixelWidth(), static_cast<float>(config::windowWidth));
+    const sf::View worldView(sf::FloatRect(camera, 0.0f, static_cast<float>(config::windowWidth),
+                                          static_cast<float>(config::windowHeight)));
+    drawBackground(window_, session_.levelIndex(), camera);
     if (session_.state() == MissionState::Menu || session_.state() == MissionState::Instructions) {
-        if (polished) {
-            laboratory_.screen(window_,session_);
-            window_.display();
-            return;
-        }
         window_.setView(window_.getDefaultView());
         drawText(window_, "ROBORESCUE", 230.0f, 125.0f, 8.0f, sf::Color(209, 236, 244));
         if (session_.state() == MissionState::Menu) {
@@ -229,17 +229,12 @@ void Game::render() {
         window_.display();
         return;
     }
-
     window_.setView(worldView);
     const Palette colors = palette(session_.levelIndex());
     sf::RectangleShape tile({config::tileSize * 1.0f, config::tileSize * 1.0f});
-    for (int row = 0; row < map.height(); ++row) {
+    for (int row = 0; row < map.height(); ++row)
         for (int column = 0; column < map.width(); ++column) {
             if (map.at(column, row) != '#') continue;
-            if (polished) {
-                laboratory_.tile(window_,column,row);
-                continue;
-            }
             tile.setPosition(column * config::tileSize * 1.0f, row * config::tileSize * 1.0f);
             tile.setFillColor(row >= 20 ? colors.ground : colors.platform);
             window_.draw(tile);
@@ -248,50 +243,26 @@ void Game::render() {
             edge.setFillColor(colors.accent);
             window_.draw(edge);
         }
-    }
-    for (const Point& hazard : map.hazards()) {
-        if (polished) laboratory_.object(window_,3,hazard.x,hazard.y);
-        else window_.draw(art_.sprite(Art::Hazard,hazard.x,hazard.y-16.0f,2.0f));
-    }
-    for (std::size_t i = 0; i < map.energy().size(); ++i) {
-        if (!session_.world().pickupActive(i)) continue;
-        if (polished) laboratory_.object(window_,2,map.energy()[i].x,map.energy()[i].y);
-        else window_.draw(art_.sprite(Art::Energy,map.energy()[i].x+4.0f,map.energy()[i].y-4.0f,1.5f));
-    }
-    for (std::size_t i = 0; i < map.rescues().size(); ++i) {
-        if (!session_.world().rescueActive(i)) continue;
-        if (polished) laboratory_.object(window_,0,map.rescues()[i].x,map.rescues()[i].y);
-        else window_.draw(art_.sprite(Art::Rescue,map.rescues()[i].x+4.0f,
+    for (const Point& hazard : map.hazards())
+        window_.draw(art_.sprite(Art::Hazard,hazard.x,hazard.y-16.0f,2.0f));
+    for (std::size_t i = 0; i < map.energy().size(); ++i)
+        if (session_.world().pickupActive(i))
+            window_.draw(art_.sprite(Art::Energy,map.energy()[i].x+4.0f,map.energy()[i].y-4.0f,1.5f));
+    for (std::size_t i = 0; i < map.rescues().size(); ++i)
+        if (session_.world().rescueActive(i))
+            window_.draw(art_.sprite(Art::Rescue,map.rescues()[i].x+4.0f,
                                      map.rescues()[i].y-4.0f,1.5f));
-    }
-    for (const World::EnemyView enemy : session_.world().enemies()) {
-        if (polished) laboratory_.object(window_,1,enemy.x,enemy.y);
-        else window_.draw(art_.sprite(Art::Patrol,enemy.x,enemy.y-8.0f,1.5f));
-    }
+    for (const World::EnemyView enemy : session_.world().enemies())
+        window_.draw(art_.sprite(Art::Patrol,enemy.x,enemy.y-8.0f,1.5f));
     if (map.exit()) {
         const bool open = session_.world().rescued() == map.rescues().size();
-        if (polished) {
-            laboratory_.object(window_,4,map.exit()->x,map.exit()->y,open);
-            laboratory_.exitLabel(window_,map.exit()->x,map.exit()->y,open);
-        } else {
-        window_.draw(art_.sprite(open ?
-                                 Art::DoorOpen : Art::DoorLocked,
+        window_.draw(art_.sprite(open ? Art::DoorOpen : Art::DoorLocked,
                                  map.exit()->x-8.0f,map.exit()->y-40.0f));
         drawText(window_, open ? "OPEN" : "LOCKED",
                  map.exit()->x - 20.0f, map.exit()->y - 60.0f, 2.0f, sf::Color::White);
-        }
     }
-    const Art::Frame frame = static_cast<Art::Frame>(animation_.frame());
-    if (polished) {
-        laboratory_.player(window_,player,animation_.frame(),faceLeft_);
-        laboratory_.ambience(window_,session_.world(),visualSeconds_);
-        laboratory_.hud(window_,session_);
-        laboratory_.screen(window_,session_);
-        window_.display();
-        return;
-    }
-    window_.draw(art_.sprite(frame,player.x()+4.0f,player.y(),3.0f,faceLeft_));
-
+    window_.draw(art_.sprite(static_cast<Art::Frame>(animation_.frame()),
+                             player.x()+4.0f,player.y(),3.0f,faceLeft_));
     window_.setView(window_.getDefaultView());
     sf::RectangleShape panel({430.0f, 155.0f});
     panel.setPosition(12.0f, 12.0f);
