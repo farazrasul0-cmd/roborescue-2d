@@ -205,7 +205,7 @@ void LaboratoryVisuals::objects(sf::RenderTarget& target,const World& world) con
         panel(target,{p.x+27,p.y+3,3,26},sf::Color(255,85,70,235));
         if (scene_.bloom() && scene_.quality()!=GraphicsQuality::Low)
             halo(target,p.x+16,p.y+16,29,sf::Color(255,70,55),45);
-        anchored(target,objects_,propFrames[1],p.x+16,p.y+32,0.057f);
+        anchored(target,objects_,propFrames[1],p.x+16,p.y+32,0.045f);
     }
     for (std::size_t i=0;i<map.energy().size();++i) {
         if (!world.pickupActive(i)) continue;
