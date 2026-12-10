@@ -76,3 +76,7 @@ The operator reported 24 applicable Phase 4 PASS, 0 FAIL and P4-22 NOT RUN on `b
 ### Phase 4.1B revision status
 
 Operator feedback on the genuine screenshot of the earlier Level 1 candidate (`d58cea5c97e971443998060c10e9a5b6b4a79f80`) requested more advanced graphics. The Level 1 revision includes distinct character art, continuous terrain, physical layered machinery, restrained composited lighting, HUD and bounded effects. It is a candidate until Windows CI and operator visual testing. Levels 2/3, Phase 5 and proposed gameplay additions remain outside this checkpoint.
+
+### Phase 4.1C Level 1 readability and route checkpoint
+
+Operator feedback on Phase 4.1B requested brighter gameplay elements and meaningful vertical exploration. Level 1 alone now has distinct ground/middle/upper traversable floors and separate background shading from gameplay foreground. Obtain final-head Windows build, package audit and genuine graphical approval before expanding this visual and floor design to Levels 2/3. Moving platforms, puzzles, intelligent pursuit and Phase 5 remain future work.

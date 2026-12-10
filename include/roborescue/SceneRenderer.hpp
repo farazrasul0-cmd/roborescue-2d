@@ -12,12 +12,20 @@ public:
     [[nodiscard]] sf::RenderTarget& begin(sf::RenderWindow& window);
     void finish(sf::RenderWindow& window, const std::vector<SceneLight>& lights);
     void nextQuality() noexcept;
+    void adjustBrightness(int direction) noexcept;
+    void adjustAmbient(int direction) noexcept;
+    void toggleBloom() noexcept { settings_.toggleBloom(); }
+    void applyBrightness(sf::RenderWindow& window) const;
     [[nodiscard]] GraphicsQuality quality() const noexcept { return quality_; }
+    [[nodiscard]] float brightness() const noexcept { return settings_.brightness; }
+    [[nodiscard]] float ambient() const noexcept { return settings_.ambient; }
+    [[nodiscard]] bool bloom() const noexcept { return settings_.bloom; }
     [[nodiscard]] bool shadersReady() const noexcept { return shadersReady_; }
 private:
     sf::RenderTexture scene_, lightMap_;
     sf::Shader composite_;
     GraphicsQuality quality_ = GraphicsQuality::High;
+    DisplaySettings settings_;
     bool targetsReady_ = false, shadersReady_ = false;
 };
 }

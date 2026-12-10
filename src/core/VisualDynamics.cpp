@@ -3,6 +3,18 @@
 #include <cmath>
 
 namespace roborescue {
+void DisplaySettings::adjustBrightness(int direction) noexcept {
+    brightness=std::clamp(brightness+direction*0.05f,0.80f,1.20f);
+}
+void DisplaySettings::adjustAmbient(int direction) noexcept {
+    ambient=std::clamp(ambient+direction*0.05f,0.55f,1.0f);
+}
+float backgroundGain(const DisplaySettings& settings,GraphicsQuality quality,
+                     bool shaderReady) noexcept {
+    if (!shaderReady || quality==GraphicsQuality::Low) return 1.0f;
+    return std::min(1.0f,settings.ambient+
+                    (quality==GraphicsQuality::Medium ? 0.07f : 0.0f));
+}
 void CameraController::step(float target, float maximum, float dt) noexcept {
     if (dt <= 0) return;
     target = std::clamp(target, 0.0f, std::max(0.0f, maximum));

@@ -66,6 +66,13 @@ int main(int argc,char** argv) {
             for(int i=0;i<180;++i)c.step(-300,256,1.0f/60);
             check(c.position()>=0 && c.position()<0.1f,"left convergence");
             c.reset(120);c.step(250,256,0);check(c.position()==120,"paused camera");
+        } else if(name=="vertical_camera") {
+            CameraController camera;
+            camera.reset(398);
+            for(int i=0;i<120;++i) camera.step(280,398,1.0f/60);
+            check(camera.position()>279 && camera.position()<281,"track elevated floor");
+            camera.step(1000,398,1);check(camera.position()<=398,"ground clamp");
+            camera.step(-100,398,1);check(camera.position()>=0,"upper clamp");
         } else if(name=="animation_timing") {
             VisualAnimation a;
             a.step(0.01f,true,0,true,false,false,false);
@@ -117,6 +124,20 @@ int main(int argc,char** argv) {
             check(nextGraphicsQuality(GraphicsQuality::High)==GraphicsQuality::Medium,"high to medium");
             check(nextGraphicsQuality(GraphicsQuality::Medium)==GraphicsQuality::Low,"medium to low");
             check(nextGraphicsQuality(GraphicsQuality::Low)==GraphicsQuality::High,"low to high");
+        } else if(name=="display_settings") {
+            DisplaySettings s;
+            check(s.brightness==1.0f && s.ambient==0.86f && s.bloom,"readable defaults");
+            for(int i=0;i<30;++i) {s.adjustBrightness(1);s.adjustAmbient(-1);}
+            check(s.brightness<=1.20f && s.ambient>=0.55f,"upper and lower clamps");
+            for(int i=0;i<30;++i) {s.adjustBrightness(-1);s.adjustAmbient(1);}
+            check(s.brightness>=0.80f && s.ambient<=1.0f,"reverse clamps");
+            s.toggleBloom();check(!s.bloom,"bloom off");
+        } else if(name=="shader_fallback") {
+            DisplaySettings s;
+            check(backgroundGain(s,GraphicsQuality::Low,true)==1.0f,"unlit low");
+            check(backgroundGain(s,GraphicsQuality::High,false)==1.0f,"missing shader fallback");
+            check(backgroundGain(s,GraphicsQuality::High,true)==s.ambient,"shader ambient");
+            check(backgroundGain(s,GraphicsQuality::Medium,true)>s.ambient,"medium ambient");
         } else if(name=="asset_manifest") {
             check(argc>=3,"Asset root missing");assets(argv[2]);
         } else throw std::runtime_error("Unknown test case");

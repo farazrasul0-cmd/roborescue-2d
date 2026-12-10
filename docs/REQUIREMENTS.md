@@ -123,3 +123,7 @@ The operator provided a real screenshot of the earlier Phase 4.1 candidate and r
 | Q02 | Fixed-step display effects; no real FPS measurement. |
 | Q03 | Release ZIP from implementation commit was downloaded and audited for executable, assets, DLLs and 32 checksums. Operator graphical launch and clean-machine validation pending. |
 | Q04–Q05 | AI-assisted generated art and OFL font credited; module/test explanation in Phase 4.1B technical report. Final assessment pending. |
+
+## Phase 4.1C visual and map acceptance gate
+
+The operator supplied a genuine Phase 4.1B screenshot and conditionally accepted its art direction, while noting that the foreground was faded and the route too flat. This is feedback, not a PASS result for Phase 4.1C. The new map is 80 × 32 with ground y=960, middle y=832 and upper y=704, joined by 64-pixel steps. Movement-only simulation collects all four Level 1 energy cells, rescues the target and reaches the exit, checking geometry penetration, health and camera coverage. F02/F03/F05/F06/F07/F10 remain automated-regression-verified in this revision; graphical checks are pending. F12 has improved display separation, optional glows and settings, but audio and graphical acceptance remain pending. Q01/Q03 require final-head Windows CI/package audit; Q02 requires a real FPS measurement; Q04 credits remain in `docs/ASSET_CREDITS.md`. F11 pursuit, F13 moving platforms and F14 guardian are deferred. Earlier P4 PASS results belong only to their original commit.

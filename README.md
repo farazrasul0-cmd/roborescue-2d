@@ -1,12 +1,12 @@
 # RoboRescue 2D
 
-**Status:** Accepted Phase 4 gameplay baseline; Phase 4.1B Level 1 advanced graphics candidate awaiting operator visual approval. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. The new Level 1 visual slice has no manual acceptance result yet.**
+**Status:** Accepted Phase 4 gameplay baseline; Phase 4.1C Level 1 lighting and multi-floor candidate awaiting operator visual approval. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. The new Level 1 visual slice has no manual acceptance result yet.**
 
-## Review the Phase 4.1B Level 1 visual revision
+## Review the Phase 4.1C Level 1 candidate
 
-Download `RoboRescue-Phase4.1B-AdvancedGraphics-Windows-x64` from the latest successful **Windows Phase 4.1B Advanced Graphics** run on [draft PR #6](https://github.com/farazrasul0-cmd/roborescue-2d/pull/6). Extract the entire ZIP, confirm `BUILD-COMMIT.txt`, and run `roborescue.exe`; keep the `assets` tree and DLLs beside it. The package includes the three maps, PNG art, fragment shader, OFL font/notice, and app-local VC runtime DLLs. Windows 10/11 x64 supplies system DLLs and Universal CRT. No separate SFML or Visual Studio installation is needed for the prebuilt package. This is not a clean local source build. Read `LAUNCH.txt` for the visual acceptance checks and fallback keys.
+Download `RoboRescue-Phase4.1C-Windows-x64` from the latest successful **Windows Phase 4.1C Readability and Multilevel Laboratory** run on [draft PR #6](https://github.com/farazrasul0-cmd/roborescue-2d/pull/6). Extract the entire ZIP, confirm `BUILD-COMMIT.txt`, and run `roborescue.exe`; keep `assets/` and the DLLs beside it. The ZIP includes production maps, visual art, shader, OFL font/notice, launch guide and app-local VC runtime. Windows 10/11 x64 supplies system DLLs and Universal CRT. No separate Visual Studio or SFML installation is needed to run the prebuilt ZIP; this does not reproduce a clean source build.
 
-The operator's genuine screenshot of the earlier candidate at `d58cea5c97e971443998060c10e9a5b6b4a79f80` is preserved in [before evidence](docs/evidence/phase4_1_before.webp). This revision adds six side-view robot poses, a distinct dark quadruped patrol and damaged service robot, contiguous neighbor-aware terrain, physical background machinery and overhead ducts, a compact HUD, bounded particle bursts and optional light-map shader. F1 cycles High/Medium/Low; F2 hides animated particles. These features affect Level 1 presentation only. Windows CI on implementation commit `2e211ff2f3b5f07e2a1af0f481dc8d1c662645a3` passed Debug/Release builds and 112/112 tests per configuration; its package was audited. Visual approval, revised-build screenshot and measured frame rate are pending. See [technical report](docs/PHASE4_1B_TECHNICAL_REPORT.md) and [asset credits](docs/ASSET_CREDITS.md).
+The operator's genuine [Phase 4.1B screenshot](docs/evidence/phase4_1b_before.webp) showed a promising lab but excessively dark foreground and a mostly flat route. Phase 4.1C places gameplay terrain and sprites outside the background attenuation shader, adds direct metallic lip highlights and readable actor/object warning lights, and replaces Level 1 with an 80 × 32 ground/middle/upper route. The 1.17× camera follows vertically. The [technical report](docs/PHASE4_1C_TECHNICAL_REPORT.md) explains the cause, correction and physics; [LAUNCH](docs/PHASE4_1C_WINDOWS_LAUNCH.txt) provides exact coordinates for acceptance. The Phase 4.1B screenshot is the before evidence; a revised-build screenshot, FPS measurement and visual approval are pending. Levels 2 and 3 retain Phase 4 presentation and routes.
 
 ## Accepted Phase 4 package
 
@@ -14,7 +14,7 @@ Open the [Phase 4 draft PR](https://github.com/farazrasul0-cmd/roborescue-2d/pul
 
 ## Current gameplay
 
-Start from the menu and rescue every stranded robot before touching each level's exit. The order is **LABORATORY → FACTORY → CONTROL CENTER → Victory**. The levels require one, two and three rescues, respectively. A locked door displays `LOCKED`; it changes to `OPEN` when the local rescue count is complete. Three, four and four yellow energy cells are available across the levels; each adds 25, capped at 100, and disappears when collected. Red hazards and patrolling enemies remove health with a one-second damage protection interval. The HUD displays the active level, HP, energy and rescues. Zero HP freezes the mission until restart or return to menu.
+Start from the menu and rescue every stranded robot before touching each level's exit. The order is **LABORATORY → FACTORY → CONTROL CENTER → Victory**. The levels require one, two and three rescues, respectively. A locked door displays `LOCKED`; it changes to `OPEN` when the local rescue count is complete. Four, four and four yellow energy cells are available across the levels; each adds 25, capped at 100, and disappears when collected. Red hazards and patrolling enemies remove health with a one-second damage protection interval. The HUD displays the active level, HP, energy and rescues. Zero HP freezes the mission until restart or return to menu.
 
 Entering a new level restores HP 3 and energy 50 while retaining mission progression. Restart restores the **current** level's initial state, pickups, rescues and patrols. Returning to menu resets progression to Level 1. The original 64 × 23 `laboratory.txt` and Phase 3 `mission_lab.txt` remain regression resources; the executable loads `level1_laboratory.txt`, `level2_factory.txt` and `level3_control.txt`.
 
@@ -29,7 +29,10 @@ For Levels 2/3, the original player, rescue, patrol, energy, hazard and door pix
 | P | Pause / resume |
 | R | Restart current level |
 | M | Return to main menu and reset progression |
-| F1 / F2 (Level 1) | Cycle graphics quality / hide or show particles |
+| F1 / F2 (Level 1) | Cycle High/Medium/Low / reduce particles and pickup motion |
+| F3 / F4 (Level 1) | Lower / raise brightness (80–120%; default 100%) |
+| F5 / F6 (Level 1) | Lower / raise background ambient (55–100%; default 86%) |
+| F7 (Level 1) | Toggle optional local glow |
 | Q (menu) / Escape / window close | Exit |
 
 ## Source build and tests on Windows x64
@@ -50,6 +53,6 @@ CMake copies all required assets beside both executable configurations. Simulati
 
 ## Acceptance and limits
 
-The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **No Phase 4.1B visual acceptance has run yet.** P4-22 moving platforms are optional and deliberately deferred. No revised-build screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. Phase 5 audio polish and final submission packaging have not begun.
+The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **No Phase 4.1C graphical acceptance has run yet.** P4-22 moving platforms are optional and deliberately deferred. No revised-build screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. Phase 5 audio polish and final submission packaging have not begun.
 
 [Proposal](docs/PROJECT_PROPOSAL.md) · [Game design](docs/GAME_DESIGN.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Week 14](docs/weekly_reports/WEEK_14.md) · [Contributor guidance](AGENTS.md).

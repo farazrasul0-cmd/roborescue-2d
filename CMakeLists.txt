@@ -60,6 +60,7 @@ if(BUILD_TESTING)
     target_link_libraries(roborescue_phase4_tests PRIVATE roborescue_sim)
     roborescue_warnings(roborescue_phase4_tests)
     foreach(case IN ITEMS level_maps invalid_counts missing_map no_skip
+            multifloor_geometry multifloor_route multifloor_jump_budget
             level1_route level2_route level3_route all_pickups all_rescues
             no_penetration enemy_support transitions health_policy finish_once
             victory_replay restart_level menu_reset pause_level animation_idle
@@ -73,6 +74,7 @@ if(BUILD_TESTING)
     target_link_libraries(roborescue_visual_tests PRIVATE roborescue_sim)
     roborescue_warnings(roborescue_visual_tests)
     foreach(case IN ITEMS top_edges inner_corners walls isolated camera_bounds
+            vertical_camera display_settings shader_fallback
             animation_timing animation_priority animation_landing particles_cap
             particles_expire sprite_metadata quality_cycle asset_manifest)
         add_test(NAME visual_${case} COMMAND roborescue_visual_tests ${case}

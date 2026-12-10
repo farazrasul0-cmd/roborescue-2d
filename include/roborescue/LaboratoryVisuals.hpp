@@ -18,12 +18,17 @@ public:
     void render(sf::RenderWindow& window, const MissionSession& session, bool facingLeft);
     void nextQuality() noexcept { scene_.nextQuality(); }
     void toggleReducedMotion() noexcept { reducedMotion_ = !reducedMotion_; }
+    void adjustBrightness(int direction) noexcept { scene_.adjustBrightness(direction); }
+    void adjustAmbient(int direction) noexcept { scene_.adjustAmbient(direction); }
+    void toggleBloom() noexcept { scene_.toggleBloom(); }
 private:
     SceneRenderer scene_;
     sf::Texture plate_, machinery_, foreground_, terrain_, player_, rescue_, enemy_, objects_;
     sf::Font font_;
     sf::VertexArray terrainVertices_{sf::Quads};
-    CameraController camera_;
+    sf::VertexArray supportVertices_{sf::Quads};
+    sf::VertexArray terrainHighlights_{sf::Lines};
+    CameraController camera_, verticalCamera_;
     VisualAnimation animation_;
     ParticleSystem particles_;
     std::vector<bool> previousPickups_, previousRescues_;
@@ -31,7 +36,7 @@ private:
     bool previousGrounded_ = true, reducedMotion_ = false;
     float seconds_ = 0;
 
-    void background(sf::RenderTarget& target, float camera) const;
+    void background(sf::RenderTarget& target, float cameraX, float cameraY) const;
     void actor(sf::RenderTarget& target, const World& world, bool facingLeft) const;
     void objects(sf::RenderTarget& target, const World& world) const;
     void particles(sf::RenderTarget& target) const;

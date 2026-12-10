@@ -1,5 +1,7 @@
 #include "roborescue/Animation.hpp"
 #include "roborescue/MissionSession.hpp"
+#include "roborescue/VisualDynamics.hpp"
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
@@ -17,18 +19,27 @@ MissionSession session(const char* const* paths) {
 }
 const std::vector<float>& jumps(std::size_t level) {
     static const std::vector<float> routes[] = {
-        {120,200,355,500,700,850,1080,1170},
+        {135,420,1025,1270,1500},
         {120,200,355,500,700,785,940,1120,1300,1400},
         {120,200,355,500,760,890,940,1120,1300,1530,1660,1870}
     };
     return routes[level];
 }
-struct RouteResult { bool reached=false, penetrated=false, unsafeEnemy=false; };
+struct RouteResult {
+    bool reached=false, penetrated=false, unsafeEnemy=false;
+    bool ground=false, middle=false, upper=false;
+    bool framed=true;
+};
 RouteResult traverse(MissionSession& mission,InputState& input) {
     RouteResult result;
     input.set(MoveKey::D,true);
     const auto& points=jumps(mission.levelIndex());
     std::size_t next=0;
+    constexpr float viewWidth=config::windowWidth/config::laboratoryCameraZoom;
+    constexpr float viewHeight=config::windowHeight/config::laboratoryCameraZoom;
+    CameraController horizontal,vertical;
+    vertical.reset(std::clamp(mission.world().player().y()+36.0f-viewHeight*0.55f,
+                   0.0f,std::max(0.0f,mission.world().map().pixelHeight()-viewHeight)));
     for (int frame=0;frame<1500;++frame) {
         const World& world=mission.world();
         const bool jump=next<points.size() && world.player().grounded() &&
@@ -36,7 +47,24 @@ RouteResult traverse(MissionSession& mission,InputState& input) {
         input.setJump(jump);
         if (jump) ++next;
         mission.step(input,config::fixedStepSeconds);
+        if (mission.levelIndex()==0) {
+            const Player& player=world.player();
+            horizontal.step(player.x()+28+75-viewWidth/2,
+                            world.map().pixelWidth()-viewWidth,config::fixedStepSeconds);
+            vertical.step(player.y()+36-viewHeight*0.55f,
+                          world.map().pixelHeight()-viewHeight,config::fixedStepSeconds);
+            result.framed &= player.x()>=horizontal.position()-0.01f &&
+                player.x()+config::playerWidth<=horizontal.position()+viewWidth+0.01f &&
+                player.y()>=vertical.position()-0.01f &&
+                player.y()+config::playerHeight<=vertical.position()+viewHeight+0.01f;
+        }
         result.penetrated |= world.map().intersectsSolid(world.player().bounds());
+        if (world.player().grounded()) {
+            const float feet=world.player().y()+config::playerHeight;
+            result.ground |= near(feet,960.0f);
+            result.middle |= near(feet,832.0f);
+            result.upper |= near(feet,704.0f);
+        }
         for (const auto enemy:world.enemies())
             result.unsafeEnemy |= world.map().intersectsSolid({enemy.x,enemy.y,24,28});
         if (mission.state()!=MissionState::Playing) break;
@@ -94,6 +122,41 @@ bool test(const std::string& name,const char* const* paths) {
     if (name=="no_skip") {
         mission.start(input);mission.advance(input);mission.advance(input);
         return mission.levelIndex()==0 && mission.state()==MissionState::Playing;
+    }
+    if (name=="multifloor_geometry") {
+        const TileMap& map=mission.world().map();
+        if (map.width()!=80 || map.height()!=32 || map.energy().size()!=4 ||
+            map.rescues().size()!=1 || !map.exit()) return false;
+        for (int col=16;col<34;++col) if (!map.solid(col,26)) return false;
+        for (int col=43;col<67;++col) if (!map.solid(col,22)) return false;
+        if (map.rescues()[0].y!=21*32 || map.exit()->y!=25*32) return false;
+        const int floors[]{21,23,25,27};
+        for (int row:floors) {
+            bool found=false;
+            for (const Point& item:map.energy()) found |= item.y==row*32;
+            if (!found) return false;
+        }
+        return true;
+    }
+    if (name=="multifloor_route") {
+        mission.start(input);
+        const auto result=traverse(mission,input);
+        return result.reached && result.ground && result.middle && result.upper && result.framed &&
+            !result.penetrated && !result.unsafeEnemy && allCollected(mission.world()) &&
+            mission.world().rescued()==1 && mission.world().health()>0;
+    }
+    if (name=="multifloor_jump_budget") {
+        mission.start(input);
+        for (int i=0;i<3;++i)mission.step(input,config::fixedStepSeconds);
+        const float startFeet=mission.world().player().y()+config::playerHeight;
+        input.setJump(true);
+        float highest=startFeet;
+        for (int i=0;i<50;++i) {
+            mission.step(input,config::fixedStepSeconds);
+            highest=std::min(highest,mission.world().player().y()+config::playerHeight);
+        }
+        const float rise=startFeet-highest;
+        return rise>=64.0f && rise<96.0f;
     }
     if (name=="level1_route" || name=="level2_route" || name=="level3_route" ||
         name=="all_pickups" || name=="all_rescues" || name=="no_penetration" ||

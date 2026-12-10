@@ -18,7 +18,7 @@ public:
     [[nodiscard]] bool rescueActive(std::size_t index) const noexcept { return rescueActive_[index]; }
     [[nodiscard]] std::size_t rescued() const noexcept { return rescued_; }
     [[nodiscard]] bool complete() const noexcept { return complete_; }
-    struct EnemyView { float x, y; };
+    struct EnemyView { float x, y, direction; };
     [[nodiscard]] std::vector<EnemyView> enemies() const;
     [[nodiscard]] float invulnerability() const noexcept { return invulnerability_; }
 

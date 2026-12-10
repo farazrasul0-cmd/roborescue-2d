@@ -10,7 +10,7 @@
 
 namespace roborescue {
 namespace {
-constexpr const char* title = "RoboRescue - Three Level Prototype";
+constexpr const char* title = "RoboRescue";
 
 struct Palette { sf::Color sky, distant, middle, platform, ground, accent; };
 Palette palette(std::size_t level) {
@@ -159,6 +159,11 @@ void Game::handleEvents() {
             }
             if (pressed && event.key.code == sf::Keyboard::F1) laboratory_.nextQuality();
             if (pressed && event.key.code == sf::Keyboard::F2) laboratory_.toggleReducedMotion();
+            if (pressed && event.key.code == sf::Keyboard::F3) laboratory_.adjustBrightness(-1);
+            if (pressed && event.key.code == sf::Keyboard::F4) laboratory_.adjustBrightness(1);
+            if (pressed && event.key.code == sf::Keyboard::F5) laboratory_.adjustAmbient(-1);
+            if (pressed && event.key.code == sf::Keyboard::F6) laboratory_.adjustAmbient(1);
+            if (pressed && event.key.code == sf::Keyboard::F7) laboratory_.toggleBloom();
             if (pressed && event.key.code == sf::Keyboard::Q &&
                 session_.state() == MissionState::Menu) window_.close();
             if (session_.state() != MissionState::Playing) continue;

@@ -47,13 +47,32 @@ void SceneRenderer::finish(sf::RenderWindow& window, const std::vector<SceneLigh
         lightMap_.draw(fan,sf::BlendAdd);
     }
     lightMap_.display();
-    composite_.setUniform("ambientStrength",quality_==GraphicsQuality::High ? 0.68f : 0.81f);
-    composite_.setUniform("vignetteStrength",quality_==GraphicsQuality::High ? 0.16f : 0.0f);
+    // Only the scenery enters this shader; gameplay sprites retain their authored contrast.
+    composite_.setUniform("ambientStrength",backgroundGain(settings_,quality_,shadersReady_));
+    composite_.setUniform("vignetteStrength",quality_==GraphicsQuality::High ? 0.08f : 0.0f);
     sf::RenderStates states;
     states.shader=&composite_;
     window.draw(scene,states);
 }
 void SceneRenderer::nextQuality() noexcept {
     quality_=nextGraphicsQuality(quality_);
+}
+void SceneRenderer::adjustBrightness(int direction) noexcept {
+    settings_.adjustBrightness(direction);
+}
+void SceneRenderer::adjustAmbient(int direction) noexcept {
+    settings_.adjustAmbient(direction);
+}
+void SceneRenderer::applyBrightness(sf::RenderWindow& window) const {
+    if (std::abs(settings_.brightness-1.0f)<0.001f) return;
+    sf::RectangleShape veil({static_cast<float>(config::windowWidth),
+                             static_cast<float>(config::windowHeight)});
+    const float amount=std::abs(settings_.brightness-1.0f);
+    veil.setFillColor(sf::Color(settings_.brightness<1.0f ? 0 : 255,
+                                settings_.brightness<1.0f ? 0 : 255,
+                                settings_.brightness<1.0f ? 0 : 255,
+                                static_cast<sf::Uint8>(amount*255.0f)));
+    window.setView(window.getDefaultView());
+    window.draw(veil,settings_.brightness<1.0f ? sf::BlendAlpha : sf::BlendAdd);
 }
 }

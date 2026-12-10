@@ -10,6 +10,15 @@ enum class GraphicsQuality { Low, Medium, High };
     return value==GraphicsQuality::High ? GraphicsQuality::Medium :
            value==GraphicsQuality::Medium ? GraphicsQuality::Low : GraphicsQuality::High;
 }
+struct DisplaySettings {
+    float brightness = 1.0f, ambient = 0.86f;
+    bool bloom = true;
+    void adjustBrightness(int direction) noexcept;
+    void adjustAmbient(int direction) noexcept;
+    void toggleBloom() noexcept { bloom = !bloom; }
+};
+[[nodiscard]] float backgroundGain(const DisplaySettings& settings,
+                                   GraphicsQuality quality, bool shaderReady) noexcept;
 inline constexpr std::array<SpriteFrame,6> laboratoryPlayerFrames{{
     {160,8,235,458}, {568,37,382,475}, {1065,37,418,427},
     {65,654,352,347}, {590,512,342,442}, {1088,513,375,445}

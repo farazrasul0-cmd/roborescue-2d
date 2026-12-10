@@ -34,7 +34,9 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
     }
     if ($PackageName -like 'RoboRescue-Phase4.1*-Windows-x64') {
         $visualDirectories = @('backgrounds', 'fonts', 'sprites', 'tilesets', 'shaders')
-        if ($PackageName -notlike '*Phase4.1B*') { $visualDirectories += 'effects' }
+        if ($PackageName -notlike '*Phase4.1B*' -and $PackageName -notlike '*Phase4.1C*') {
+            $visualDirectories += 'effects'
+        }
         foreach ($directory in $visualDirectories) {
             $source = Join-Path 'build/bin/Release/assets' $directory
             if (-not (Test-Path -LiteralPath $source -PathType Container)) {
@@ -42,7 +44,8 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
             }
             Copy-Item -LiteralPath $source -Destination (Join-Path $package 'assets') -Recurse
         }
-        $requiredAssets = if ($PackageName -like '*Phase4.1B*') {
+        $requiredAssets = if ($PackageName -like '*Phase4.1B*' -or
+                              $PackageName -like '*Phase4.1C*') {
             @('backgrounds/laboratory_plate.png', 'backgrounds/laboratory_machinery_v2.png',
               'sprites/player/rescue_unit_v2.png', 'sprites/player/FRAMES.txt',
               'tilesets/laboratory_terrain_v2.png', 'shaders/laboratory_composite.frag',

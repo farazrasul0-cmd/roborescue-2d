@@ -55,3 +55,7 @@ Level 1 alone adopts a grounded graphite-and-crimson laboratory style with actua
 ## Phase 4.1B Level 1 visual revision
 
 The Level 1 approval candidate now uses six side-view player poses, a dark quadruped sentry, a damaged wheeled survivor, contiguous terrain modules, physical machinery and duct planes, and a compact HUD. Cached tile quads, fixed-step visual animation and particles and optional shader lighting improve presentation without changing the collision box, movement or mission. F1 selects High/Medium/Low and F2 suppresses particle drawing. Actual Windows visual approval and frame-rate measurement are pending; Levels 2/3 retain the accepted Phase 4 presentation. See `docs/PHASE4_1B_TECHNICAL_REPORT.md`.
+
+## Phase 4.1C vertical laboratory
+
+Level 1 adds a long middle walkway and upper gallery, joined by accessible 64-pixel steps and descending exits. Four energy cells occupy different elevations; the rescue target sits on the upper gallery. A vertical 1.17× camera follows the fixed-step movement without affecting collision. The background lighting is separate from full-contrast terrain/actor rendering. Visual acceptance on the revised Windows executable is pending.

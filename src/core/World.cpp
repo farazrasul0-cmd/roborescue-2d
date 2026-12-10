@@ -80,7 +80,8 @@ void World::step(InputState& input, float dt) noexcept {
 std::vector<World::EnemyView> World::enemies() const {
     std::vector<EnemyView> result;
     result.reserve(patrols_.size());
-    for (const Patrol& patrol : patrols_) result.push_back({patrol.x, patrol.y});
+    for (const Patrol& patrol : patrols_)
+        result.push_back({patrol.x, patrol.y, patrol.direction});
     return result;
 }
 
