@@ -119,7 +119,7 @@ The operator provided a real screenshot of the earlier Phase 4.1 candidate and r
 | F11 | Detection and pursuit remain deferred. |
 | F12 | Level 1 has six side-view character poses, distinctive sentry/survivor, neighbor-aware terrain, parallax, compact HUD, optional lighting and visual effects. Audio and Levels 2/3 upgrade remain deferred. Visual acceptance pending. |
 | F13–F14 | Static hazards retained; moving platforms, guardian and A* remain deferred. |
-| Q01 | Pinned SFML 2.6.0; final revision Windows CI and independent operator source build must be reported separately. |
+| Q01 | [Windows CI](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/48622226645) on implementation commit `2e211ff2f3b5f07e2a1af0f481dc8d1c662645a3` compiled Debug/Release with MSVC 19.44 and SFML 2.6.0 and passed 112/112 CTest per configuration. Independent operator source build and any later final-head CI remain separate. |
 | Q02 | Fixed-step display effects; no real FPS measurement. |
-| Q03 | Package content audit and operator launch pending for this revision. |
+| Q03 | Release ZIP from implementation commit was downloaded and audited for executable, assets, DLLs and 32 checksums. Operator graphical launch and clean-machine validation pending. |
 | Q04–Q05 | AI-assisted generated art and OFL font credited; module/test explanation in Phase 4.1B technical report. Final assessment pending. |
