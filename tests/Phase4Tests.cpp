@@ -12,7 +12,7 @@ namespace {
 bool near(float a,float b) { return std::fabs(a-b)<0.04f; }
 MissionSession session(const char* const* paths) {
     std::vector<LevelDefinition> levels;
-    levels.push_back({"LABORATORY",TileMap::fromFile(paths[0]),1});
+    levels.push_back({"LABORATORY",TileMap::fromFile(paths[0]),1,true});
     levels.push_back({"FACTORY",TileMap::fromFile(paths[1]),2});
     levels.push_back({"CONTROL CENTER",TileMap::fromFile(paths[2]),3});
     return MissionSession(std::move(levels));
@@ -35,6 +35,7 @@ RouteResult traverse(MissionSession& mission,InputState& input) {
     input.set(MoveKey::D,true);
     const auto& points=jumps(mission.levelIndex());
     std::size_t next=0;
+    bool releaseStarted=false;
     constexpr float viewWidth=config::windowWidth/config::laboratoryCameraZoom;
     constexpr float viewHeight=config::windowHeight/config::laboratoryCameraZoom;
     CameraController horizontal,vertical;
@@ -42,6 +43,13 @@ RouteResult traverse(MissionSession& mission,InputState& input) {
                    0.0f,std::max(0.0f,mission.world().map().pixelHeight()-viewHeight)));
     for (int frame=0;frame<1500;++frame) {
         const World& world=mission.world();
+        if (mission.levelIndex()==0 && world.interactiveRescue()) {
+            const bool waiting=releaseStarted && world.rescued()==0;
+            const bool begin=!releaseStarted && world.nearbyCaptive().has_value();
+            if (begin) releaseStarted=true;
+            input.set(MoveKey::D,!(waiting || begin));
+            input.setInteract(begin);
+        }
         const bool jump=next<points.size() && world.player().grounded() &&
                         world.player().x()>=points[next];
         input.setJump(jump);

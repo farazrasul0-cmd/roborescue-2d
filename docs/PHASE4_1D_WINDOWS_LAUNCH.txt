@@ -1,0 +1,40 @@
+RoboRescue Phase 4.1D — interactive laboratory rescue (Windows x64)
+
+Extract the entire ZIP. Keep assets/ and all DLLs beside roborescue.exe. Read
+BUILD-COMMIT.txt. Windows 10/11 x64 supplies system DLLs and Universal CRT.
+Start with Enter. A/D or arrows move; Space jumps; E interacts; P pauses;
+R restarts the active level; M returns to menu; Escape exits. F1-F7 retain
+Phase 4.1C graphics controls. No mouse or audio is required.
+
+LABORATORY ROUTE
+1. Follow the Phase 4.1C stairs: tap Space while grounded near player-left
+   x=135, 420, 1025 and 1270. Move along the upper walkway. Jump near x=1500
+   to evade the security hound. The hound may investigate and pursue within
+   its marked upper patrol zone, but cannot leave supported geometry.
+2. Collect four energy capsules at tile coordinates (12,27), (26,25),
+   (54,21) and (72,23). The target is near (60,21), world x=1920.
+3. Approach the chained, slumped survivor. The [E] RELEASE RESTRAINTS prompt
+   appears inside 76 px with a clear line. Merely touching it does not rescue.
+   Release movement and tap E once; stay nearby for approximately 1.8 s.
+   Watch the tool unlock the chains, the visor light, the unit stand, the
+   particles and the HUD change from 0/1 to 1/1. The freed unit remains.
+4. For interruption, restart with R. Begin E, then move away before the lock
+   opens; the attempt resets and the count stays 0. Return and press E again.
+   P during release freezes the timer; P resumes. R restores the captive.
+5. Reach the exit at tile (78,25). Enter loads the unchanged Phase 4 Factory;
+   its two rescues still use contact until a later approved gate. The Control
+   Center also retains its Phase 4 behavior. Finish the campaign for Victory.
+
+VISUAL AND GAMEPLAY CHECKS
+- Chained captive is visibly different from recovery and standing frames.
+- The tool/lock release and chain separation are clear on the actual screen.
+- E outside range, or separated by a solid tile, cannot start rescue.
+- Repeated E cannot increment the count twice. Leaving during release aborts.
+- Hound sensor changes from red to amber suspicion and bright red pursuit;
+  !/? indicators help distinguish states. It does not see through walls.
+- HIGH and LOW visibility and all three elevations still work; no graphical
+  effects interfere with collision or the exit. Check R/P/M and shutdown.
+
+Report actual PASS/FAIL/NOT RUN, Windows version, BUILD-COMMIT and observed
+issues. Genuine screenshots of captive, release, recovery, standing and hound
+alert are useful. No Phase 4.1D graphical acceptance is recorded yet.

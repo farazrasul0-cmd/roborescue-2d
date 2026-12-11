@@ -23,7 +23,7 @@ public:
     void toggleBloom() noexcept { scene_.toggleBloom(); }
 private:
     SceneRenderer scene_;
-    sf::Texture plate_, machinery_, foreground_, terrain_, player_, rescue_, enemy_, objects_;
+    sf::Texture plate_, machinery_, foreground_, terrain_, player_, rescue_, restrained_, enemy_, objects_;
     sf::Font font_;
     sf::VertexArray terrainVertices_{sf::Quads};
     sf::VertexArray supportVertices_{sf::Quads};

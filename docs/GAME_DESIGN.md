@@ -59,3 +59,7 @@ The Level 1 approval candidate now uses six side-view player poses, a dark quadr
 ## Phase 4.1C vertical laboratory
 
 Level 1 adds a long middle walkway and upper gallery, joined by accessible 64-pixel steps and descending exits. Four energy cells occupy different elevations; the rescue target sits on the upper gallery. A vertical 1.17× camera follows the fixed-step movement without affecting collision. The background lighting is separate from full-contrast terrain/actor rendering. Visual acceptance on the revised Windows executable is pending.
+
+## Phase 4.1D rescue premise and first interaction
+
+A malfunctioning facility security network has detained ordinary service robots. A specialized rescue unit enters the laboratory, finds one restrained robot on the upper walkway and presses E at a clear-range prompt to release it. The mechanical lock opens over 1.0 s; the unit then recovers over 0.8 s, stands and remains visible before its rescue count updates. Leaving the interaction range or taking damage while unlocking restarts the attempt; recovery itself is committed. The laboratory hound guards the approach with forward tile-occluded sight and warning/pursuit states. Levels 2/3 still use contact rescue until separately approved. Later distinct rescues, tactical abilities and guardian are design intentions only.

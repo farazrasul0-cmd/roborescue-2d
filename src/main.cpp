@@ -11,7 +11,7 @@ int main(int argc, char** argv) {
         const auto executable = std::filesystem::absolute(argv[0]);
         const auto maps = executable.parent_path() / "assets/maps";
         std::vector<roborescue::LevelDefinition> levels;
-        levels.push_back({"LABORATORY", roborescue::TileMap::fromFile((maps / "level1_laboratory.txt").string()), 1});
+        levels.push_back({"LABORATORY", roborescue::TileMap::fromFile((maps / "level1_laboratory.txt").string()), 1, true});
         levels.push_back({"FACTORY", roborescue::TileMap::fromFile((maps / "level2_factory.txt").string()), 2});
         levels.push_back({"CONTROL CENTER", roborescue::TileMap::fromFile((maps / "level3_control.txt").string()), 3});
         roborescue::Game game(std::move(levels), executable.parent_path() / "assets");

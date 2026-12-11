@@ -21,6 +21,7 @@ void assets(const std::filesystem::path& root) {
         "backgrounds/laboratory_foreground_v2.png",
         "sprites/player/rescue_unit_v2.png","sprites/player/FRAMES.txt",
         "sprites/enemies/sentry_v2.png","sprites/rescue/survivor_v2.png",
+        "sprites/rescue/restrained_survivor.png","sprites/rescue/RESTRAINT_FRAMES.txt",
         "sprites/objects/mission_objects_v2.png",
         "tilesets/laboratory_terrain_v2.png",
         "fonts/LiberationSans-Regular.ttf","fonts/OFL-Liberation.txt",

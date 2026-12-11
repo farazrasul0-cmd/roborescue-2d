@@ -24,12 +24,12 @@ MissionSession::MissionSession(TileMap map)
     : MissionSession(std::vector<LevelDefinition>{{"LABORATORY", std::move(map), 0}}) {}
 
 MissionSession::MissionSession(std::vector<LevelDefinition> levels)
-    : levels_(validated(std::move(levels))), world_(levels_.front().map) {}
+    : levels_(validated(std::move(levels))), world_(levels_.front().map,levels_.front().interactiveRescue) {}
 
 void MissionSession::advance(InputState& input) {
     if (state_ != MissionState::Complete || levelIndex_ + 1 >= levels_.size()) return;
     ++levelIndex_;
-    world_ = World(levels_[levelIndex_].map);
+    world_ = World(levels_[levelIndex_].map,levels_[levelIndex_].interactiveRescue);
     input.reset();
     state_ = MissionState::Playing;
 }
@@ -61,7 +61,7 @@ void MissionSession::restart(InputState& input) {
 }
 void MissionSession::returnToMenu(InputState& input) {
     levelIndex_ = 0;
-    world_ = World(levels_.front().map);
+    world_ = World(levels_.front().map,levels_.front().interactiveRescue);
     input.reset();
     state_ = MissionState::Menu;
 }

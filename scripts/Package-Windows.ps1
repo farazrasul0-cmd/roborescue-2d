@@ -34,7 +34,8 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
     }
     if ($PackageName -like 'RoboRescue-Phase4.1*-Windows-x64') {
         $visualDirectories = @('backgrounds', 'fonts', 'sprites', 'tilesets', 'shaders')
-        if ($PackageName -notlike '*Phase4.1B*' -and $PackageName -notlike '*Phase4.1C*') {
+        if ($PackageName -notlike '*Phase4.1B*' -and $PackageName -notlike '*Phase4.1C*' -and
+            $PackageName -notlike '*Phase4.1D*') {
             $visualDirectories += 'effects'
         }
         foreach ($directory in $visualDirectories) {
@@ -45,7 +46,8 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
             Copy-Item -LiteralPath $source -Destination (Join-Path $package 'assets') -Recurse
         }
         $requiredAssets = if ($PackageName -like '*Phase4.1B*' -or
-                              $PackageName -like '*Phase4.1C*') {
+                              $PackageName -like '*Phase4.1C*' -or
+                              $PackageName -like '*Phase4.1D*') {
             @('backgrounds/laboratory_plate.png', 'backgrounds/laboratory_machinery_v2.png',
               'sprites/player/rescue_unit_v2.png', 'sprites/player/FRAMES.txt',
               'tilesets/laboratory_terrain_v2.png', 'shaders/laboratory_composite.frag',
@@ -57,6 +59,14 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
         foreach ($required in $requiredAssets) {
             if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $package 'assets') $required) -PathType Leaf)) {
                 throw "Required Level 1 visual asset missing: $required"
+            }
+        }
+        if ($PackageName -like '*Phase4.1D*') {
+            foreach ($required in @('sprites/rescue/restrained_survivor.png',
+                                   'sprites/rescue/RESTRAINT_FRAMES.txt')) {
+                if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $package 'assets') $required) -PathType Leaf)) {
+                    throw "Required interactive rescue asset missing: $required"
+                }
             }
         }
     }

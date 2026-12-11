@@ -16,7 +16,8 @@ endfunction()
 # The simulation is independent of SFML so tests can run without a display.
 add_library(roborescue_sim STATIC src/entities/Player.cpp src/core/InputState.cpp
     src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp src/core/Animation.cpp
-    src/core/TerrainTopology.cpp src/core/VisualDynamics.cpp)
+    src/core/TerrainTopology.cpp src/core/VisualDynamics.cpp
+    src/core/Survivor.cpp src/core/Interaction.cpp src/core/EnemyPerception.cpp)
 target_include_directories(roborescue_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(roborescue_sim PUBLIC cxx_std_17)
 roborescue_warnings(roborescue_sim)
@@ -79,6 +80,16 @@ if(BUILD_TESTING)
             particles_expire sprite_metadata quality_cycle asset_manifest)
         add_test(NAME visual_${case} COMMAND roborescue_visual_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+    endforeach()
+    add_executable(roborescue_d1_tests tests/PhaseD1Tests.cpp)
+    target_link_libraries(roborescue_d1_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_d1_tests)
+    foreach(case IN ITEMS state_machine nearest_and_blocked hound_sight
+            hound_fsm hound_platform hound_reset outside_range
+            contact_not_rescue rescue_sequence duplicate_count interruption
+            pause_timer restart_captive)
+        add_test(NAME d1_${case} COMMAND roborescue_d1_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level1_laboratory.txt")
     endforeach()
 endif()
 

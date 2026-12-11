@@ -80,3 +80,7 @@ Operator feedback on the genuine screenshot of the earlier Level 1 candidate (`d
 ### Phase 4.1C Level 1 readability and route checkpoint
 
 Operator feedback on Phase 4.1B requested brighter gameplay elements and meaningful vertical exploration. Level 1 alone now has distinct ground/middle/upper traversable floors and separate background shading from gameplay foreground. Obtain final-head Windows build, package audit and genuine graphical approval before expanding this visual and floor design to Levels 2/3. Moving platforms, puzzles, intelligent pursuit and Phase 5 remain future work.
+
+### Phase 4.1D D1 gate
+
+After the operator-reported Phase 4.1C HIGH/LOW and floor approval, build and review the laboratory E-key captive release, timed survivor state machine and bounded hound intelligence. Keep Factory/Control Center rescue contracts unchanged for this D1 slice. The next gates are D2 tactical abilities and enemy systems after D1 graphical approval, then campaign expansion and final acceptance. Do not infer approval from automated tests or extend the new rescue art to Levels 2/3 prematurely.
