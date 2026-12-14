@@ -12,14 +12,14 @@ namespace {
 bool near(float a,float b) { return std::fabs(a-b)<0.04f; }
 MissionSession session(const char* const* paths) {
     std::vector<LevelDefinition> levels;
-    levels.push_back({"LABORATORY",TileMap::fromFile(paths[0]),1,true});
+    levels.push_back({"LABORATORY",TileMap::fromFile(paths[0]),2,true});
     levels.push_back({"FACTORY",TileMap::fromFile(paths[1]),2});
     levels.push_back({"CONTROL CENTER",TileMap::fromFile(paths[2]),3});
     return MissionSession(std::move(levels));
 }
 const std::vector<float>& jumps(std::size_t level) {
     static const std::vector<float> routes[] = {
-        {135,420,1025,1270,1500},
+        {550,903,1188,1793,2038,2268},
         {120,200,355,500,700,785,940,1120,1300,1400},
         {120,200,355,500,760,890,940,1120,1300,1530,1660,1870}
     };
@@ -35,7 +35,6 @@ RouteResult traverse(MissionSession& mission,InputState& input) {
     input.set(MoveKey::D,true);
     const auto& points=jumps(mission.levelIndex());
     std::size_t next=0;
-    bool releaseStarted=false;
     constexpr float viewWidth=config::windowWidth/config::laboratoryCameraZoom;
     constexpr float viewHeight=config::windowHeight/config::laboratoryCameraZoom;
     CameraController horizontal,vertical;
@@ -43,13 +42,6 @@ RouteResult traverse(MissionSession& mission,InputState& input) {
                    0.0f,std::max(0.0f,mission.world().map().pixelHeight()-viewHeight)));
     for (int frame=0;frame<1500;++frame) {
         const World& world=mission.world();
-        if (mission.levelIndex()==0 && world.interactiveRescue()) {
-            const bool waiting=releaseStarted && world.rescued()==0;
-            const bool begin=!releaseStarted && world.nearbyCaptive().has_value();
-            if (begin) releaseStarted=true;
-            input.set(MoveKey::D,!(waiting || begin));
-            input.setInteract(begin);
-        }
         const bool jump=next<points.size() && world.player().grounded() &&
                         world.player().x()>=points[next];
         input.setJump(jump);
@@ -112,7 +104,7 @@ bool test(const std::string& name,const char* const* paths) {
     InputState input;
     if (name=="level_maps") {
         return mission.levelCount()==3 && mission.levelIndex()==0 &&
-            mission.world().map().rescues().size()==1 &&
+            mission.world().map().rescues().size()==2 &&
             TileMap::fromFile(paths[1]).rescues().size()==2 &&
             TileMap::fromFile(paths[2]).rescues().size()==3 &&
             TileMap::fromFile(paths[2]).exit().has_value();
@@ -133,10 +125,10 @@ bool test(const std::string& name,const char* const* paths) {
     }
     if (name=="multifloor_geometry") {
         const TileMap& map=mission.world().map();
-        if (map.width()!=80 || map.height()!=32 || map.energy().size()!=4 ||
-            map.rescues().size()!=1 || !map.exit()) return false;
-        for (int col=16;col<34;++col) if (!map.solid(col,26)) return false;
-        for (int col=43;col<67;++col) if (!map.solid(col,22)) return false;
+        if (map.width()!=104 || map.height()!=32 || map.energy().size()!=5 ||
+            map.rescues().size()!=2 || !map.exit()) return false;
+        for (int col=40;col<58;++col) if (!map.solid(col,26)) return false;
+        for (int col=67;col<91;++col) if (!map.solid(col,22)) return false;
         if (map.rescues()[0].y!=21*32 || map.exit()->y!=25*32) return false;
         const int floors[]{21,23,25,27};
         for (int row:floors) {
@@ -151,7 +143,7 @@ bool test(const std::string& name,const char* const* paths) {
         const auto result=traverse(mission,input);
         return result.reached && result.ground && result.middle && result.upper && result.framed &&
             !result.penetrated && !result.unsafeEnemy && allCollected(mission.world()) &&
-            mission.world().rescued()==1 && mission.world().health()>0;
+            mission.world().rescued()==2 && mission.world().health()>0;
     }
     if (name=="multifloor_jump_budget") {
         mission.start(input);
@@ -196,7 +188,7 @@ bool test(const std::string& name,const char* const* paths) {
             }
             const auto result=traverse(mission,input);
             if (!result.reached || result.penetrated || result.unsafeEnemy ||
-                mission.world().rescued()!=level+1 || !allCollected(mission.world()) ||
+                mission.world().rescued()!=mission.world().map().rescues().size() || !allCollected(mission.world()) ||
                 mission.world().health()<=0) return false;
             if (name=="level1_route" && level==0) return mission.state()==MissionState::Complete;
             if (name=="level2_route" && level==1) return mission.state()==MissionState::Complete;

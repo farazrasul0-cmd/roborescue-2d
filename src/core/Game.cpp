@@ -168,7 +168,6 @@ void Game::handleEvents() {
                 session_.state() == MissionState::Menu) window_.close();
             if (session_.state() != MissionState::Playing) continue;
             if (event.key.code == sf::Keyboard::Space) input_.setJump(pressed);
-            if (event.key.code == sf::Keyboard::E) input_.setInteract(pressed);
             MoveKey mapped{};
             if (movementKey(event.key.code, mapped)) input_.set(mapped, pressed);
         }

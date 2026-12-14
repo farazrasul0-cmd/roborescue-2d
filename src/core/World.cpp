@@ -6,10 +6,10 @@
 #include <utility>
 
 namespace roborescue {
-World::World(TileMap map,bool interactiveRescue)
+World::World(TileMap map,bool smartHounds)
     : map_(std::move(map)), active_(map_.energy().size(), true),
       rescueActive_(map_.rescues().size(), true),
-      survivors_(map_.rescues().size()),interactiveRescue_(interactiveRescue) {
+      survivors_(map_.rescues().size()),smartHounds_(smartHounds) {
     InputState initial;
     restart(initial);
 }
@@ -30,11 +30,11 @@ void World::restart(InputState& input) {
         while (first > 0 && map_.solid(first - 1, row)) --first;
         while (last + 1 < map_.width() && map_.solid(last + 1, row)) ++last;
         patrols_.push_back({marker.x, marker.y + 4.0f,
-                            interactiveRescue_ ? std::max(first*config::tileSize*1.0f,
-                                                          marker.x-5*config::tileSize) :
+                            smartHounds_ ? std::max(first*config::tileSize*1.0f,
+                                                          marker.x-2*config::tileSize) :
                                                  first*config::tileSize*1.0f,
-                            interactiveRescue_ ? std::min((last+1)*config::tileSize-24.0f,
-                                                          marker.x+5*config::tileSize) :
+                            smartHounds_ ? std::min((last+1)*config::tileSize-24.0f,
+                                                          marker.x+2*config::tileSize) :
                                                  (last+1)*config::tileSize-24.0f, 1.0f,
                             marker.x,marker.x,0.0f,HoundState::Patrol});
     }
@@ -50,7 +50,6 @@ void World::step(InputState& input, float dt) noexcept {
     const Rect bounds = player_.bounds();
     if (bounds.y > map_.pixelHeight()) { health_ = 0; return; }
 
-    const int previousHealth=health_;
     for (const Point& hazard : map_.hazards()) {
         if (intersects(bounds, {hazard.x, hazard.y, config::tileSize * 1.0f,
                                 config::tileSize * 1.0f}) && invulnerability_ <= 0.0f) {
@@ -60,7 +59,7 @@ void World::step(InputState& input, float dt) noexcept {
         }
     }
     for (Patrol& enemy : patrols_) {
-        if (interactiveRescue_) advanceHound(enemy,dt);
+        if (smartHounds_) advanceHound(enemy,dt);
         else {
             enemy.x += enemy.direction * 70.0f * dt;
             if (enemy.x >= enemy.right) { enemy.x = enemy.right; enemy.direction = -1.0f; }
@@ -80,28 +79,13 @@ void World::step(InputState& input, float dt) noexcept {
             active_[i] = false;
         }
     }
-    if (interactiveRescue_) {
-        if (input.consumeInteract()) {
-            const auto nearest=nearbyCaptive();
-            if (nearest) survivors_[*nearest].begin();
-        }
-        for(std::size_t i=0;i<survivors_.size();++i) {
-            if(survivors_[i].state()==SurvivorState::BeingRescued &&
-               (health_<previousHealth ||
-                !survivorInRange(map_,bounds,map_.rescues()[i])))
-                survivors_[i].interrupt();
-            if(survivors_[i].step(dt)) {
-                rescueActive_[i]=false;++rescued_;
-            }
-        }
-    } else {
-        (void)input.consumeInteract();
-        for (std::size_t i = 0; i < rescueActive_.size(); ++i) {
-            const Point target = map_.rescues()[i];
-            if (rescueActive_[i] && intersects(bounds, {target.x, target.y, 32.0f, 32.0f})) {
-                rescueActive_[i] = false;
-                ++rescued_;
-            }
+    for (std::size_t i = 0; i < survivors_.size(); ++i) {
+        Survivor& survivor = survivors_[i];
+        survivor.step(dt);
+        const Point target = map_.rescues()[i];
+        if (intersects(bounds, {target.x, target.y, 32, 32}) && survivor.begin()) {
+            rescueActive_[i] = false;
+            ++rescued_;
         }
     }
     if (map_.exit() && rescued_ == rescueActive_.size() &&
@@ -148,11 +132,6 @@ void World::advanceHound(Patrol& hound,float dt) noexcept {
     if (hound.x>=hound.right && hound.direction>0) hound.direction=-1.0f;
     if (hound.x<=hound.left && hound.direction<0) hound.direction=1.0f;
 }
-std::optional<std::size_t> World::nearbyCaptive() const noexcept {
-    if (!interactiveRescue_) return std::nullopt;
-    return nearestCaptive(map_,player_.bounds(),survivors_);
-}
-
 std::vector<World::EnemyView> World::enemies() const {
     std::vector<EnemyView> result;
     result.reserve(patrols_.size());

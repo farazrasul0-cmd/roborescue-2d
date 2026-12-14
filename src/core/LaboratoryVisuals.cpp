@@ -183,10 +183,6 @@ void LaboratoryVisuals::background(sf::RenderTarget& target,float cameraX,float 
 void LaboratoryVisuals::actor(sf::RenderTarget& target,const World& world,bool facingLeft) const {
     const Player& p=world.player();
     unsigned index=animation_.frame();
-    for(std::size_t i=0;i<world.map().rescues().size();++i)
-        if(world.survivorState(i)==SurvivorState::BeingRescued &&
-           survivorInRange(world.map(),p.bounds(),world.map().rescues()[i]))
-            index=3; // Existing crouch pose aligns the rescue tool with the lock.
     const SpriteFrame& source=laboratoryPlayerFrames[index];
     const sf::IntRect rect{source.left,source.top,source.width,source.height};
     const float x=p.x()+28,y=p.y()+72;
@@ -225,25 +221,24 @@ void LaboratoryVisuals::objects(sf::RenderTarget& target,const World& world) con
     for (std::size_t i=0;i<map.rescues().size();++i) {
         const Point& p=map.rescues()[i];
         const SurvivorState state=world.survivorState(i);
-        unsigned frame=0;
-        if (state==SurvivorState::Captive) frame=static_cast<unsigned>(seconds_)%4==3 ? 1 : 0;
-        if (state==SurvivorState::BeingRescued)
-            frame=world.survivorElapsed(i)<0.5f ? 1 : 2;
-        if (state==SurvivorState::Recovering)
-            frame=world.survivorElapsed(i)<0.4f ? 3 : 4;
-        if (state==SurvivorState::Rescued) frame=5;
+        if (state==SurvivorState::Rescued) continue;
+        const float t=world.survivorElapsed(i);
+        const unsigned frame=state==SurvivorState::Captive ? (static_cast<unsigned>(seconds_)%4==3 ? 1 : 0)
+            : t<0.18f ? 1 : t<0.4f ? 2 : t<0.56f ? 3 : t<0.74f ? 4 : 5;
         if (scene_.bloom() && scene_.quality()!=GraphicsQuality::Low)
             halo(target,p.x+16,p.y+14,25,
-                 state==SurvivorState::Rescued?sf::Color(95,216,195):sf::Color(233,75,68),28);
+                 state!=SurvivorState::Captive?sf::Color(95,216,195):sf::Color(233,75,68),28);
         anchored(target,restrained_,{static_cast<int>(frame%3)*512,
                  static_cast<int>(frame/3)*512,512,512},p.x+16,p.y+32,0.125f);
-        if (state==SurvivorState::Captive && world.nearbyCaptive()==i)
-            label(target,"[E] RELEASE RESTRAINTS",p.x-104,p.y-87,14,
-                  sf::Color(228,231,216),true);
-        if (state==SurvivorState::BeingRescued)
-            label(target,"RELEASING...",p.x-44,p.y-87,14,sf::Color(238,177,146),true);
-        if (state==SurvivorState::Recovering)
-            label(target,"MOBILITY RESTORED",p.x-77,p.y-87,14,sf::Color(159,239,219),true);
+        if (state!=SurvivorState::Captive) {
+            label(target,"RESCUED +500",p.x-36,p.y-82,14,sf::Color(157,247,217),true);
+            if (t>0.55f) {
+                const float width=4+48*(1-t)/0.45f;
+                panel(target,{p.x+16-width/2,p.y-58,width,90},
+                      sf::Color(91,226,209,77),sf::Color(155,242,227,175));
+                panel(target,{p.x-10,p.y+30-180*(t-0.55f),52,2},sf::Color(193,255,245));
+            }
+        }
     }
     for (const World::EnemyView e:world.enemies()) {
         anchored(target,enemy_,enemyFrame,e.x+12,e.y+28,0.039f,e.direction<0);
@@ -312,9 +307,9 @@ void LaboratoryVisuals::hud(sf::RenderWindow& window,const MissionSession& sessi
     label(window,std::to_string(w.energy())+"%",850,42,15,sf::Color(236,211,156),true);
     panel(window,{982,10,284,66},sf::Color(12,20,25,224),sf::Color(80,101,106,175));
     label(window,"RESCUE",997,14,14,sf::Color(183,198,197));
-    label(window,std::to_string(w.rescued())+" / 1",997,38,22,sf::Color(223,231,223),true);
-    label(window,w.rescued()==1?"EXIT READY":"SIGNAL ACTIVE",1092,40,14,
-          w.rescued()==1?sf::Color(122,205,168):sf::Color(228,164,145));
+    label(window,std::to_string(w.rescued())+" / "+std::to_string(w.map().rescues().size()),997,38,22,sf::Color(223,231,223),true);
+    label(window,w.rescued()==w.map().rescues().size()?"EXIT READY":"SIGNAL ACTIVE",1092,40,14,
+          w.rescued()==w.map().rescues().size()?sf::Color(122,205,168):sf::Color(228,164,145));
     label(window,scene_.quality()==GraphicsQuality::High?"HIGH":
           scene_.quality()==GraphicsQuality::Medium?"MED":"LOW",1160,79,12,
           sf::Color(159,169,169));
@@ -340,9 +335,9 @@ void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& se
     } else if (state==MissionState::Instructions) {
         label(window,"MISSION BRIEFING",250,210,44,sf::Color(233,239,234),true);
         label(window,"A / D  MOVE     SPACE  JUMP     P  PAUSE",255,308,20,sf::Color(193,211,210));
-        label(window,"E  RELEASE RESTRAINTS NEAR THE CAPTIVE",255,355,18,
+        label(window,"TOUCH EACH CAPTIVE TO EVACUATE AUTOMATICALLY",255,355,18,
               sf::Color(193,211,210));
-        label(window,"RESCUE THE UNIT. REACH THE EXIT.",255,397,18,
+        label(window,"RESCUE ALL UNITS. REACH THE EXIT.",255,397,18,
               sf::Color(193,211,210));
         label(window,"ENTER  DEPLOY     BACKSPACE  MENU     F2  REDUCED MOTION",255,437,17,sf::Color(238,184,174));
     } else {

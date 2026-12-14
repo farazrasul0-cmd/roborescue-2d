@@ -10,7 +10,7 @@ struct LevelDefinition {
     std::string name;
     TileMap map;
     std::size_t requiredRescues;
-    bool interactiveRescue=false;
+    bool smartHounds=false;
 };
 
 class MissionSession {

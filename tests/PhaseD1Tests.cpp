@@ -9,27 +9,6 @@
 using namespace roborescue;
 namespace {
 void check(bool condition,const char* message) { if(!condition) throw std::runtime_error(message); }
-MissionSession laboratory(const char* mapPath) {
-    return MissionSession(std::vector<LevelDefinition>{{"LAB",TileMap::fromFile(mapPath),1,true}});
-}
-void approach(MissionSession& mission,InputState& input) {
-    mission.start(input);input.set(MoveKey::D,true);
-    const float jumps[]{135,420,1025,1270,1500};std::size_t next=0;
-    for(int frame=0;frame<900;++frame) {
-        const World& world=mission.world();
-        if(world.nearbyCaptive()) {input.set(MoveKey::D,false);return;}
-        const bool jump=next<5 && world.player().grounded() && world.player().x()>=jumps[next];
-        input.setJump(jump);if(jump)++next;
-        mission.step(input,config::fixedStepSeconds);
-        check(!world.map().intersectsSolid(world.player().bounds()),"route penetration");
-        check(mission.state()==MissionState::Playing,"route failed");
-    }
-    throw std::runtime_error("No legitimate route to captive");
-}
-void begin(MissionSession& mission,InputState& input) {
-    input.setInteract(true);mission.step(input,config::fixedStepSeconds);
-    input.setInteract(false);
-}
 void run(MissionSession& mission,InputState& input,int frames) {
     for(int i=0;i<frames;++i)mission.step(input,config::fixedStepSeconds);
 }
@@ -37,21 +16,17 @@ void test(const std::string& name,const char* mapPath) {
     if(name=="state_machine") {
         Survivor s;check(s.state()==SurvivorState::Captive,"captive");
         check(s.begin()&&!s.begin(),"one start");
-        for(int i=0;i<61;++i)check(!s.step(config::fixedStepSeconds),"no early count");
+        for(int i=0;i<30;++i)s.step(config::fixedStepSeconds);
         check(s.state()==SurvivorState::Recovering,"locks release");
-        bool finished=false;for(int i=0;i<50;++i)finished|=s.step(config::fixedStepSeconds);
-        check(finished&&s.state()==SurvivorState::Rescued,"recovery completes");
-        check(!s.step(10)&&!s.begin(),"no duplicate completion");
+        for(int i=0;i<30;++i)s.step(config::fixedStepSeconds);
+        check(s.state()==SurvivorState::Rescued&&!s.begin(),"evacuates once");
         s.reset();check(s.state()==SurvivorState::Captive,"restart");return;
     }
-    if(name=="nearest_and_blocked") {
+    if(name=="blocked_contact") {
         const TileMap map=TileMap::fromText("........\n........\nP..#R...\n########\n");
-        check(!unobstructed(map,{80,80},{144,80}),"wall blocks ray");
-        check(!survivorInRange(map,{40,44,56,72},map.rescues()[0]),"no through-wall rescue");
-        const TileMap multiple=TileMap::fromText("........\n........\nR.R...P.\n########\n");
-        const std::vector<Survivor> candidates(multiple.rescues().size());
-        check(nearestCaptive(multiple,{0,24,56,72},candidates)==0,"deterministic first nearest");
-        return;
+        World w(map,true);InputState in;in.set(MoveKey::D,true);
+        for(int i=0;i<90;++i)w.step(in,config::fixedStepSeconds);
+        check(!w.rescued() && w.player().x()==40,"wall blocks contact");return;
     }
     if(name=="hound_sight") {
         const TileMap map=TileMap::fromText("........\n........\nP..#....\n########\n");
@@ -84,46 +59,48 @@ void test(const std::string& name,const char* mapPath) {
         check(world.enemies()[0].state==HoundState::Patrol ||
               world.enemies()[0].state==HoundState::Return,"lost target return");return;
     }
-    MissionSession mission=laboratory(mapPath);InputState input;
+    MissionSession mission(std::vector<LevelDefinition>{{"LAB",TileMap::fromFile(mapPath),2,true}});
+    InputState input;
+    mission.start(input);
     if(name=="outside_range") {
-        mission.start(input);input.setInteract(true);run(mission,input,180);
-        check(mission.world().rescued()==0 &&
-              mission.world().survivorState(0)==SurvivorState::Captive,"remote E ignored");return;
+        run(mission,input,180);
+        check(!mission.world().rescued(),"no remote rescue");return;
     }
-    approach(mission,input);
-    check(mission.world().rescued()==0,"contact must not rescue");
-    if(name=="contact_not_rescue") return;
-    if(name=="rescue_sequence" || name=="duplicate_count") {
-        begin(mission,input);
-        check(mission.world().survivorState(0)==SurvivorState::BeingRescued,"release started");
-        run(mission,input,65);
-        check(mission.world().survivorState(0)==SurvivorState::Recovering &&
-              mission.world().rescued()==0,"recovery before count");
-        run(mission,input,55);
-        check(mission.world().survivorState(0)==SurvivorState::Rescued &&
-              mission.world().rescued()==1,"one confirmed rescue");
-        if(name=="duplicate_count") {input.setInteract(true);run(mission,input,120);
-            check(mission.world().rescued()==1,"repeat E cannot duplicate");}
-        return;
+    input.set(MoveKey::D,true);
+    const auto& w=mission.world();
+    const float jumps[]={550,903,1188,1350};
+    int j=0;
+    for(int i=0;i<700 && !w.rescued();++i) {
+        const bool jump=j<4 && w.player().grounded() && w.player().x()>=jumps[j];
+        if(jump)++j;
+        input.setJump(jump);
+        run(mission,input,1);
     }
-    if(name=="interruption") {
-        begin(mission,input);run(mission,input,15);
-        input.set(MoveKey::A,true);run(mission,input,20);
-        check(mission.world().survivorState(0)==SurvivorState::Captive &&
-              mission.world().rescued()==0,"move away cancels release");return;
+    check(w.rescued()==1 && !w.rescueActive(1) && w.rescueActive(0) && !w.complete(),"middle contact");
+    if(name=="contact_rescue") {
+        check(w.survivorElapsed(1)==0 && w.survivorState(1)==SurvivorState::BeingRescued,"atomic");return;
     }
-    if(name=="pause_timer") {
-        begin(mission,input);const float elapsed=mission.world().survivorElapsed(0);
-        mission.pause(input);run(mission,input,180);
-        check(mission.world().survivorElapsed(0)==elapsed &&
-              mission.world().survivorState(0)==SurvivorState::BeingRescued,"pause freezes");
-        mission.resume(input);run(mission,input,120);
-        check(mission.world().rescued()==1,"resume completes");return;
+    if(name=="keep_moving") {
+        const float x=w.player().x();run(mission,input,65);
+        check(w.player().x()>x+150 && w.survivorState(1)==SurvivorState::Rescued,"free movement");return;
+    }
+    input.set(MoveKey::D,false);
+    if(name=="duplicate_count") {
+        run(mission,input,180);check(w.rescued()==1,"contact cannot repeat");return;
     }
     if(name=="restart_captive") {
-        begin(mission,input);run(mission,input,80);mission.restart(input);
-        check(mission.world().survivorState(0)==SurvivorState::Captive &&
-              mission.world().rescued()==0 && !mission.world().nearbyCaptive(),"restart restores");return;
+        mission.restart(input);check(w.rescued()==0 && w.rescueActive(1) && w.rescueActive(0),"reset");return;
+    }
+    if(name=="pause_timer" || name=="rescue_sequence") {
+        run(mission,input,30);
+        check(w.survivorState(1)==SurvivorState::Recovering,"recovery");
+        if(name=="pause_timer") {
+            const float t=w.survivorElapsed(1);
+            mission.pause(input);run(mission,input,90);
+            check(w.survivorElapsed(1)==t,"paused");mission.resume(input);
+        }
+        run(mission,input,30);
+        check(w.survivorState(1)==SurvivorState::Rescued && !w.rescueActive(1),"removed");return;
     }
     throw std::runtime_error("unknown case");
 }

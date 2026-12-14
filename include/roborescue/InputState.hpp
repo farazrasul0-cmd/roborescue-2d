@@ -10,8 +10,6 @@ public:
     void gainFocus() noexcept;
     void setJump(bool pressed) noexcept;
     [[nodiscard]] bool consumeJump() noexcept;
-    void setInteract(bool pressed) noexcept;
-    [[nodiscard]] bool consumeInteract() noexcept;
     void reset() noexcept;
     [[nodiscard]] int horizontalAxis() const noexcept;
 
@@ -23,7 +21,5 @@ private:
     bool right_ = false;
     bool jumpHeld_ = false;
     bool jumpPending_ = false;
-    bool interactHeld_ = false;
-    bool interactPending_ = false;
 };
 } // namespace roborescue

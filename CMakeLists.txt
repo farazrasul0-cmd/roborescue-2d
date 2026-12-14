@@ -84,9 +84,9 @@ if(BUILD_TESTING)
     add_executable(roborescue_d1_tests tests/PhaseD1Tests.cpp)
     target_link_libraries(roborescue_d1_tests PRIVATE roborescue_sim)
     roborescue_warnings(roborescue_d1_tests)
-    foreach(case IN ITEMS state_machine nearest_and_blocked hound_sight
+    foreach(case IN ITEMS state_machine blocked_contact hound_sight
             hound_fsm hound_platform hound_reset outside_range
-            contact_not_rescue rescue_sequence duplicate_count interruption
+            contact_rescue rescue_sequence duplicate_count keep_moving
             pause_timer restart_captive)
         add_test(NAME d1_${case} COMMAND roborescue_d1_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level1_laboratory.txt")

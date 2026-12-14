@@ -9,7 +9,7 @@ namespace roborescue {
 enum class HoundState { Patrol, Suspicious, Pursue, Search, Return };
 class World {
 public:
-    explicit World(TileMap map,bool interactiveRescue=false);
+    explicit World(TileMap map,bool smartHounds=false);
     void step(InputState& input, float dt) noexcept;
     void restart(InputState& input);
     [[nodiscard]] const TileMap& map() const noexcept { return map_; }
@@ -19,14 +19,12 @@ public:
     [[nodiscard]] bool failed() const noexcept { return health_ == 0; }
     [[nodiscard]] bool pickupActive(std::size_t index) const noexcept { return active_[index]; }
     [[nodiscard]] bool rescueActive(std::size_t index) const noexcept { return rescueActive_[index]; }
-    [[nodiscard]] bool interactiveRescue() const noexcept { return interactiveRescue_; }
     [[nodiscard]] SurvivorState survivorState(std::size_t index) const noexcept {
         return survivors_[index].state();
     }
     [[nodiscard]] float survivorElapsed(std::size_t index) const noexcept {
         return survivors_[index].elapsed();
     }
-    [[nodiscard]] std::optional<std::size_t> nearbyCaptive() const noexcept;
     [[nodiscard]] std::size_t rescued() const noexcept { return rescued_; }
     [[nodiscard]] bool complete() const noexcept { return complete_; }
     struct EnemyView { float x, y, direction; HoundState state; };
@@ -39,7 +37,7 @@ private:
     std::vector<bool> active_;
     std::vector<bool> rescueActive_;
     std::vector<Survivor> survivors_;
-    bool interactiveRescue_ = false;
+    bool smartHounds_ = false;
     struct Patrol {
         float x, y, left, right, direction;
         float home=0.0f, lastKnownX=0.0f, timer=0.0f;

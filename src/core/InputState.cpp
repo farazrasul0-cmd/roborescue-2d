@@ -15,7 +15,6 @@ void InputState::loseFocus() noexcept {
     focused_ = false;
     a_ = left_ = d_ = right_ = false;
     jumpHeld_ = jumpPending_ = false;
-    interactHeld_ = interactPending_ = false;
 }
 
 void InputState::gainFocus() noexcept { focused_ = true; }
@@ -31,20 +30,8 @@ bool InputState::consumeJump() noexcept {
     jumpPending_ = false;
     return pending;
 }
-void InputState::setInteract(bool pressed) noexcept {
-    if (!focused_) return;
-    if (pressed && !interactHeld_) interactPending_ = true;
-    interactHeld_ = pressed;
-}
-bool InputState::consumeInteract() noexcept {
-    const bool pending=focused_ && interactPending_;
-    interactPending_=false;
-    return pending;
-}
-
 void InputState::reset() noexcept {
     a_ = left_ = d_ = right_ = jumpHeld_ = jumpPending_ = false;
-    interactHeld_ = interactPending_ = false;
 }
 
 int InputState::horizontalAxis() const noexcept {
