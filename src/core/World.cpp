@@ -6,8 +6,9 @@
 #include <utility>
 
 namespace roborescue {
-World::World(TileMap map,bool smartHounds)
-    : map_(std::move(map)), machines_(map_), active_(map_.energy().size(), true),
+World::World(TileMap map,bool smartHounds,int startingEnergy)
+    : map_(std::move(map)), machines_(map_),
+      startingEnergy_(std::clamp(startingEnergy,0,config::maximumEnergy)), active_(map_.energy().size(), true),
       rescueActive_(map_.rescues().size(), true),
       survivors_(map_.rescues().size()),smartHounds_(smartHounds) {
     InputState initial;
@@ -41,17 +42,56 @@ void World::restart(InputState& input) {
                             marker.x,marker.x,0.0f,HoundState::Patrol});
     }
     health_ = config::initialHealth;
-    energy_ = config::initialEnergy;
+    energy_ = startingEnergy_;
+    abilities_={};
     invulnerability_ = 0.0f;
+}
+
+void World::useAbilities(InputState& input) noexcept {
+    auto& a=abilities_;
+    if (a.dashCooldown) --a.dashCooldown;
+    if (a.pulseCooldown) --a.pulseCooldown;
+    if (a.dashTicks) --a.dashTicks;
+    if (a.denied) --a.denied;
+    if (input.horizontalAxis()) a.facing=input.horizontalAxis();
+    const bool dash=input.consumeDash(),pulse=input.consumePulse();
+    if (!smartHounds_) return;
+    if (dash && !a.dashCooldown) {
+        if (energy_<20) a.denied=45;
+        else {
+            energy_-=20;
+            a.direction=a.facing;
+            a.dashTicks=9;
+            a.dashCooldown=48;
+        }
+    }
+    if (pulse && !a.pulseCooldown) {
+        if (energy_<25) a.denied=45;
+        else {
+            energy_-=25;
+            a.pulseCooldown=300;
+            a.origin={player_.x()+28,player_.y()+36};
+            for (auto& enemy:patrols_) {
+                const Point center{enemy.x+12,enemy.y+14};
+                if (std::hypot(center.x-a.origin.x,center.y-a.origin.y)<=140 &&
+                    unobstructed(map_,a.origin,center)) {
+                    enemy.state=HoundState::Disabled;
+                    enemy.timer=3.0f;
+                }
+            }
+        }
+    }
 }
 
 void World::step(InputState& input, float dt) noexcept {
     if (dt <= 0.0f || failed() || complete_) return;
     invulnerability_ = std::max(0.0f, invulnerability_ - dt);
+    useAbilities(input);
     const auto& deck=machines_.platform;
     const float previousX=deck ? deck->box.x : 0;
     machines_.advance(dt);
-    player_.step(input,map_,dt,deck ? &deck->box : nullptr,deck ? deck->box.x-previousX : 0);
+    player_.step(input,map_,dt,deck ? &deck->box : nullptr,deck ? deck->box.x-previousX : 0,
+                 abilities_.dashTicks ? abilities_.direction : 0);
     const Rect bounds = player_.bounds();
     if (bounds.y > map_.pixelHeight()) { health_ = 0; return; }
 
@@ -74,7 +114,7 @@ void World::step(InputState& input, float dt) noexcept {
             if (enemy.x >= enemy.right) { enemy.x = enemy.right; enemy.direction = -1.0f; }
             if (enemy.x <= enemy.left) { enemy.x = enemy.left; enemy.direction = 1.0f; }
         }
-        if (invulnerability_ <= 0.0f && intersects(bounds, {enemy.x, enemy.y, 24.0f, 28.0f})) {
+        if (enemy.state!=HoundState::Disabled && invulnerability_ <= 0.0f && intersects(bounds, {enemy.x, enemy.y, 24.0f, 28.0f})) {
             --health_;
             invulnerability_ = config::invulnerabilitySeconds;
         }
@@ -108,11 +148,17 @@ void World::step(InputState& input, float dt) noexcept {
         intersects(bounds, {map_.exit()->x, map_.exit()->y, 32.0f, 32.0f})) complete_ = true;
 }
 void World::advanceHound(Patrol& hound,float dt) noexcept {
+    if (hound.state==HoundState::Disabled) {
+        hound.timer-=dt;
+        if (hound.timer<0.00001f) { hound.state=HoundState::Return; hound.timer=0; }
+        return;
+    }
     const Point sensor{hound.x+12.0f,hound.y+11.0f};
     const Point target{player_.x()+28.0f,player_.y()+36.0f};
     const bool sees=houndCanSee(map_,sensor,hound.direction,target);
     if (sees) hound.lastKnownX=target.x;
     switch(hound.state) {
+    case HoundState::Disabled: return;
     case HoundState::Patrol:
         if (sees) { hound.state=HoundState::Suspicious;hound.timer=0.0f; }
         break;

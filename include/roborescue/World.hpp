@@ -7,13 +7,19 @@
 #include <vector>
 
 namespace roborescue {
-enum class HoundState { Patrol, Suspicious, Pursue, Search, Return };
+enum class HoundState { Patrol, Suspicious, Pursue, Search, Return, Disabled };
+struct Abilities {
+    int dashTicks=0, dashCooldown=0, pulseCooldown=0, denied=0;
+    int facing=1, direction=1;
+    Point origin{};
+};
 class World {
 public:
-    explicit World(TileMap map,bool smartHounds=false);
+    explicit World(TileMap map,bool smartHounds=false, int startingEnergy=config::initialEnergy);
     void step(InputState& input, float dt) noexcept;
     const Machinery& machines() const noexcept { return machines_; }
     bool repairActive(std::size_t i) const noexcept { return repairs_[i]; }
+    const Abilities& abilities() const noexcept { return abilities_; }
     void restart(InputState& input);
     [[nodiscard]] const TileMap& map() const noexcept { return map_; }
     [[nodiscard]] const Player& player() const noexcept { return player_; }
@@ -38,6 +44,9 @@ private:
     TileMap map_;
     Machinery machines_;
     std::vector<bool> repairs_;
+    int startingEnergy_;
+    Abilities abilities_;
+    void useAbilities(InputState& input) noexcept;
     Player player_;
     std::vector<bool> active_;
     std::vector<bool> rescueActive_;

@@ -94,7 +94,9 @@ if(BUILD_TESTING)
     add_executable(roborescue_d2_tests tests/PhaseD2Tests.cpp)
     target_link_libraries(roborescue_d2_tests PRIVATE roborescue_sim)
     roborescue_warnings(roborescue_d2_tests)
-    foreach(case IN ITEMS barrier rail seed invalid_path repair carry reset_routes)
+    foreach(case IN ITEMS barrier rail seed invalid_path repair carry reset_routes
+            dash dash_wall cooldown insufficient emp emp_wall enemy_edges
+            pause_skills basic_route tactical_route)
         add_test(NAME d2_${case} COMMAND roborescue_d2_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level1_laboratory.txt")
     endforeach()

@@ -19,7 +19,7 @@ void Player::reset(float x, float y) noexcept {
     grounded_ = false;
 }
 
-void Player::step(InputState& input, const TileMap& map, float dt, const Rect* deck, float carry) noexcept {
+void Player::step(InputState& input, const TileMap& map, float dt, const Rect* deck, float carry, int dashDirection) noexcept {
     if (dt <= 0.0f) return;
     const bool jump = input.consumeJump();
     if (jump && grounded_) {
@@ -30,7 +30,8 @@ void Player::step(InputState& input, const TileMap& map, float dt, const Rect* d
     const float previousFeet = y_ + config::playerHeight;
     const bool riding = grounded_ && deck && std::abs(previousFeet-deck->y)<0.001f &&
         x_ < deck->x-carry+deck->width && x_+config::playerWidth > deck->x-carry;
-    const float dx = (riding ? carry : 0.0f) + static_cast<float>(input.horizontalAxis()) * config::playerSpeed * dt;
+    const float speed = dashDirection ? dashDirection*450.0f : input.horizontalAxis()*config::playerSpeed;
+    const float dx = (riding ? carry : 0.0f) + speed*dt;
     x_ += dx;
     const Rect horizontal = bounds();
     const int left = static_cast<int>(std::floor(horizontal.x / config::tileSize));

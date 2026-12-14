@@ -10,10 +10,20 @@ public:
     void gainFocus() noexcept;
     void setJump(bool pressed) noexcept;
     [[nodiscard]] bool consumeJump() noexcept;
+    void setDash(bool down) noexcept { if (focused_) dash_.set(down); }
+    void setPulse(bool down) noexcept { if (focused_) pulse_.set(down); }
+    bool consumeDash() noexcept { return dash_.consume(); }
+    bool consumePulse() noexcept { return pulse_.consume(); }
     void reset() noexcept;
     [[nodiscard]] int horizontalAxis() const noexcept;
 
 private:
+    struct Button {
+        bool down=false, pending=false;
+        void set(bool pressed) noexcept { pending |= pressed && !down; down=pressed; }
+        bool consume() noexcept { const bool p=pending; pending=false; return p; }
+    };
+    Button dash_, pulse_;
     bool focused_ = true;
     bool a_ = false;
     bool left_ = false;

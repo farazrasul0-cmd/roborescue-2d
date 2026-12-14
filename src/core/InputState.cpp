@@ -13,8 +13,7 @@ void InputState::set(MoveKey key, bool pressed) noexcept {
 
 void InputState::loseFocus() noexcept {
     focused_ = false;
-    a_ = left_ = d_ = right_ = false;
-    jumpHeld_ = jumpPending_ = false;
+    reset();
 }
 
 void InputState::gainFocus() noexcept { focused_ = true; }
@@ -31,6 +30,7 @@ bool InputState::consumeJump() noexcept {
     return pending;
 }
 void InputState::reset() noexcept {
+    dash_={}; pulse_={};
     a_ = left_ = d_ = right_ = jumpHeld_ = jumpPending_ = false;
 }
 
