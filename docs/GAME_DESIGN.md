@@ -22,7 +22,7 @@ These values are implemented in Phase 2; their play balance still awaits graphic
 
 | Level | Theme | Mechanics introduced | Completion |
 | --- | --- | --- | --- |
-| 1 — Laboratory | Damaged lab | Movement, jump, fixed platforms, one rescue | Rescue target then reach exit. |
+| 1 — Laboratory | Damaged lab | Movement, jump, fixed platforms, two rescues | Rescue both then reach exit. |
 | 2 — Factory | Industrial machinery | Moving platform, hazard tile, patrolling enemy, two rescues | Rescue both then reach exit. |
 | 3 — Control center | Underground facility | Pursuing enemy and more complex platform layout, three rescues | Rescue all, avoid guardian or complete a simple encounter, reach exit. |
 
@@ -60,6 +60,12 @@ The Level 1 approval candidate now uses six side-view player poses, a dark quadr
 
 Level 1 adds a long middle walkway and upper gallery, joined by accessible 64-pixel steps and descending exits. Four energy cells occupy different elevations; the rescue target sits on the upper gallery. A vertical 1.17× camera follows the fixed-step movement without affecting collision. The background lighting is separate from full-contrast terrain/actor rendering. Visual acceptance on the revised Windows executable is pending.
 
-## Phase 4.1D rescue premise and first interaction
+## D1 historical interaction (superseded)
 
 A malfunctioning facility security network has detained ordinary service robots. A specialized rescue unit enters the laboratory, finds one restrained robot on the upper walkway and presses E at a clear-range prompt to release it. The mechanical lock opens over 1.0 s; the unit then recovers over 0.8 s, stands and remains visible before its rescue count updates. Leaving the interaction range or taking damage while unlocking restarts the attempt; recovery itself is committed. The laboratory hound guards the approach with forward tile-occluded sight and warning/pursuit states. Levels 2/3 still use contact rescue until separately approved. Later distinct rescues, tactical abilities and guardian are design intentions only.
+
+## Current D2 rules
+
+Touch any captive to receive 500 points immediately. The laboratory shows a one-second extraction, with no E press, wait or follower. Rescue 2, 2 and 3 units in order. Cells grant 25 power and 50 points. A repair grants one HP up to three and 25 points even when full. Each exit grants 1,000 once. No obstacle bonus. Restart discards that level’s statistics. Menu and replay reset the campaign.
+
+Lab controls are Shift for a 9-tick dash at 450 px/s (20 power, 48-tick cooldown) and F for a 140 px pulse (25 power, 300-tick cooldown). Disabled hounds cannot damage for 180 ticks. Dash gives no immunity. Starting power is 50, capped at 100. The shuttle crosses above the motor. Only LIVE damages at the timed gate. See the D2 launch guide for the full controls.

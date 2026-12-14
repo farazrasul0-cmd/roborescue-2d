@@ -1,6 +1,7 @@
 #pragma once
 
 #include "roborescue/InputState.hpp"
+#include "roborescue/Audio.hpp"
 #include "roborescue/Player.hpp"
 #include "roborescue/MissionSession.hpp"
 #include "roborescue/Animation.hpp"
@@ -25,6 +26,7 @@ private:
     MissionSession session_;
     Art art_;
     LaboratoryVisuals laboratory_;
+    Audio audio_;
     Animation animation_;
     bool faceLeft_ = false;
 };

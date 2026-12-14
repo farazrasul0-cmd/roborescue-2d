@@ -38,6 +38,15 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
             $PackageName -notlike '*Phase4.1D*') {
             $visualDirectories += 'effects'
         }
+        if ($PackageName -like '*Phase4.1D2*') {
+            $visualDirectories += 'audio'
+            Copy-Item -LiteralPath 'build/bin/Release/openal32.dll','build/bin/Release/SFML-LICENSE.md','docs/OpenAL-LGPL-2.1.txt' -Destination $package
+            foreach ($cue in @('jump','land','energy','rescue','damage','warning','dash','emp','complete','repair','laboratory')) {
+                if ((Get-Item "build/bin/Release/assets/audio/$cue.wav").Length -le 44) {
+                    throw "Empty audio file: $cue"
+                }
+            }
+        }
         foreach ($directory in $visualDirectories) {
             $source = Join-Path 'build/bin/Release/assets' $directory
             if (-not (Test-Path -LiteralPath $source -PathType Container)) {
@@ -125,6 +134,8 @@ $audit = @(
     "Source commit: $sha"
     'Target: Windows x64 Release, SFML 2.6.0 statically linked'
     "VC runtime source: $crt"
+    'D2 uses the replaceable OpenAL Soft DLL from the pinned SFML x64 distribution.'
+
     'Direct executable imports (dumpbin /dependents):'
     $imports
     'System DLLs and Universal CRT are supplied by a supported Windows installation.'

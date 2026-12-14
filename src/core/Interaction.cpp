@@ -1,18 +1,26 @@
 #include "roborescue/Interaction.hpp"
 #include "roborescue/Config.hpp"
-#include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace roborescue {
+// Walk cell crossings in ray order so even a thin corner blocks sight.
 bool unobstructed(const TileMap& map,Point from,Point to) noexcept {
-    const float dx=to.x-from.x,dy=to.y-from.y;
-    const int steps=std::max(1,static_cast<int>(std::ceil(std::hypot(dx,dy)/8.0f)));
-    for(int n=1;n<steps;++n) {
-        const float t=static_cast<float>(n)/steps;
-        const int col=static_cast<int>(std::floor((from.x+dx*t)/config::tileSize));
-        const int row=static_cast<int>(std::floor((from.y+dy*t)/config::tileSize));
-        if(map.solid(col,row)) return false;
+    constexpr float tile=config::tileSize;
+    auto cell=[](float v) { return static_cast<int>(std::floor(v/config::tileSize)); };
+    int x=cell(from.x),y=cell(from.y);
+    const int endX=cell(to.x),endY=cell(to.y);
+    const int sx=to.x>from.x?1:-1, sy=to.y>from.y?1:-1;
+    const float inf=std::numeric_limits<float>::infinity();
+    const float dx=to.x==from.x?inf:tile/std::abs(to.x-from.x);
+    const float dy=to.y==from.y?inf:tile/std::abs(to.y-from.y);
+    float tx=x==endX?inf:std::abs((x+(sx>0))-from.x/tile)*dx;
+    float ty=y==endY?inf:std::abs((y+(sy>0))-from.y/tile)*dy;
+    while (!map.solid(x,y)) {
+        if (x==endX && y==endY) return true;
+        if (tx<ty) { x+=sx; tx=x==endX?inf:tx+dx; }
+        else { y+=sy; ty=y==endY?inf:ty+dy; }
     }
-    return true;
+    return false;
 }
 }

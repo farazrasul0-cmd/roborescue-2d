@@ -117,7 +117,7 @@ void drawText(sf::RenderWindow& window, const std::string& text, float x, float 
 Game::Game(std::vector<LevelDefinition> levels, const std::filesystem::path& assets)
     : window_(sf::VideoMode(config::windowWidth, config::windowHeight), title,
               sf::Style::Titlebar | sf::Style::Close),
-      session_(std::move(levels)), laboratory_(assets) {
+      session_(std::move(levels)), laboratory_(assets), audio_(assets) {
     window_.setVerticalSyncEnabled(true);
     window_.setKeyRepeatEnabled(false);
     laboratory_.prepare(session_.world().map());
@@ -163,6 +163,10 @@ void Game::handleEvents() {
             if (pressed && event.key.code == sf::Keyboard::F4) laboratory_.adjustBrightness(1);
             if (pressed && event.key.code == sf::Keyboard::F5) laboratory_.adjustAmbient(-1);
             if (pressed && event.key.code == sf::Keyboard::F6) laboratory_.adjustAmbient(1);
+            if (pressed && event.key.code == sf::Keyboard::F9) audio_.adjust(0);
+            if (pressed && event.key.code == sf::Keyboard::F10) audio_.adjust(-10);
+            if (pressed && event.key.code == sf::Keyboard::F11) audio_.adjust(10);
+            if (pressed && event.key.code == sf::Keyboard::F8) laboratory_.toggleDebug();
             if (pressed && event.key.code == sf::Keyboard::F7) laboratory_.toggleBloom();
             if (pressed && event.key.code == sf::Keyboard::Q &&
                 session_.state() == MissionState::Menu) window_.close();
@@ -184,6 +188,7 @@ void Game::run() {
         const float elapsed = clock.restart().asSeconds();
         handleEvents();
         if (!window_.isOpen()) break;
+        audio_.music(window_.hasFocus() && session_.levelIndex()==0 && session_.state()==MissionState::Playing);
         if (!window_.hasFocus()) {
             accumulator = 0.0f;
             sf::sleep(sf::milliseconds(16));
@@ -193,7 +198,10 @@ void Game::run() {
         accumulator += std::min(elapsed, config::maxFrameSeconds);
         while (accumulator >= config::fixedStepSeconds) {
             const bool playing = session_.state() == MissionState::Playing;
+            const auto before=session_.world().stats();
+            const bool grounded=session_.world().player().grounded();
             session_.step(input_, config::fixedStepSeconds);
+            if (playing) audio_.update(session_.world(),before,grounded);
             if (playing && session_.state() == MissionState::Playing) {
                 if (input_.horizontalAxis() != 0) faceLeft_ = input_.horizontalAxis() < 0;
                 const Player& player = session_.world().player();
@@ -284,7 +292,7 @@ void Game::render() {
     drawText(window_, "RESCUES " + std::to_string(session_.world().rescued()) + "/" +
              std::to_string(map.rescues().size()), 24.0f, 120.0f, 2.0f, sf::Color::White);
     if (session_.state() != MissionState::Playing) {
-        sf::RectangleShape overlay({820.0f, 125.0f});
+        sf::RectangleShape overlay({820.0f, 205.0f});
         overlay.setPosition(230.0f, 270.0f);
         overlay.setFillColor(sf::Color(55, 18, 25, 230));
         window_.draw(overlay);
@@ -293,11 +301,17 @@ void Game::render() {
                  state == MissionState::Failed ? "MISSION FAILED" :
                  state == MissionState::Victory ? "RESCUE MISSION COMPLETE" : "MISSION COMPLETE",
                  260.0f, 295.0f, 3.0f, sf::Color::White);
+        const Statistics stats=session_.totals();
+        drawText(window_,"SCORE "+std::to_string(stats.score())+"  TIME "+std::to_string(stats.ticks/60)+
+                 " S  RESCUES "+std::to_string(stats.rescues)+"  CELLS "+std::to_string(stats.cells),
+                 270,335,2,sf::Color::White);
+        drawText(window_,"DAMAGE "+std::to_string(stats.damage)+"  DASH "+std::to_string(stats.dashes)+
+                 "  EMP "+std::to_string(stats.pulses),270,370,2,sf::Color::White);
         drawText(window_, state == MissionState::Paused ? "P RESUME  R RESTART  M MENU" :
                  state == MissionState::Failed ? "R RESTART  M MENU" :
                  state == MissionState::Victory ? "ALL 3 LEVELS DONE  ENTER REPLAY  M MENU" :
                  "ENTER NEXT LEVEL  R RESTART  M MENU",
-                 270.0f, 355.0f, 2.0f, sf::Color::White);
+                 270.0f, 425.0f, 2.0f, sf::Color::White);
     }
     window_.display();
 }

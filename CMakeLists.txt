@@ -96,7 +96,7 @@ if(BUILD_TESTING)
     roborescue_warnings(roborescue_d2_tests)
     foreach(case IN ITEMS barrier rail seed invalid_path repair carry reset_routes
             dash dash_wall cooldown insufficient emp emp_wall enemy_edges
-            pause_skills basic_route tactical_route)
+            pause_skills basic_route tactical_route statistics no_farming)
         add_test(NAME d2_${case} COMMAND roborescue_d2_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level1_laboratory.txt")
     endforeach()
@@ -107,7 +107,8 @@ option(ROBORESCUE_BUILD_GAME "Fetch SFML 2.6.0 and build the graphical prototype
 if(ROBORESCUE_BUILD_GAME)
     include(FetchContent)
     set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build SFML as static libraries" FORCE)
-    set(SFML_BUILD_AUDIO OFF CACHE BOOL "No audio in Phase 1" FORCE)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    set(SFML_BUILD_AUDIO ON CACHE BOOL "Use SFML audio" FORCE)
     set(SFML_BUILD_NETWORK OFF CACHE BOOL "No networking" FORCE)
     set(SFML_BUILD_EXAMPLES OFF CACHE BOOL "No SFML examples" FORCE)
     set(SFML_BUILD_TEST_SUITE OFF CACHE BOOL "No upstream tests" FORCE)
@@ -118,14 +119,25 @@ if(ROBORESCUE_BUILD_GAME)
     )
     FetchContent_MakeAvailable(sfml)
 
-    add_executable(roborescue src/main.cpp src/core/Game.cpp src/core/Art.cpp
+    add_executable(roborescue src/main.cpp src/core/Audio.cpp src/core/Game.cpp src/core/Art.cpp
         src/core/LaboratoryVisuals.cpp src/core/SceneRenderer.cpp)
     set_target_properties(roborescue PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-    target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics)
+    target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics sfml-audio)
     target_compile_features(roborescue PRIVATE cxx_std_17)
     roborescue_warnings(roborescue)
     add_custom_command(TARGET roborescue POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:roborescue>/assets"
-        COMMENT "Copy map assets beside the executable")
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/synthesize.py"
+            "$<TARGET_FILE_DIR:roborescue>/assets/audio"
+        COMMENT "Copy game assets and synthesize original audio" VERBATIM)
+    if(WIN32)
+        add_custom_command(TARGET roborescue POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${sfml_SOURCE_DIR}/extlibs/bin/x64/openal32.dll"
+                "$<TARGET_FILE_DIR:roborescue>/openal32.dll"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${sfml_SOURCE_DIR}/license.md" "$<TARGET_FILE_DIR:roborescue>/SFML-LICENSE.md"
+            VERBATIM)
+    endif()
 endif()

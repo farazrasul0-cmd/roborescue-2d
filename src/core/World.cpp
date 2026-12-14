@@ -23,15 +23,16 @@ void World::restart(InputState& input) {
     std::fill(active_.begin(), active_.end(), true);
     std::fill(rescueActive_.begin(), rescueActive_.end(), true);
     for(Survivor& survivor:survivors_) survivor.reset();
-    rescued_ = 0;
+    stats_={};
+    repairFlash_=0;
     complete_ = false;
     patrols_.clear();
     for (const Point& marker : map_.enemies()) {
         const int row = static_cast<int>(marker.y / config::tileSize) + 1;
         const int column = static_cast<int>(marker.x / config::tileSize);
         int first = column, last = column;
-        while (first > 0 && map_.solid(first - 1, row)) --first;
-        while (last + 1 < map_.width() && map_.solid(last + 1, row)) ++last;
+        while (first > 0 && map_.solid(first - 1, row) && !map_.solid(first-1,row-1)) --first;
+        while (last + 1 < map_.width() && map_.solid(last + 1, row) && !map_.solid(last+1,row-1)) ++last;
         patrols_.push_back({marker.x, marker.y + 4.0f,
                             smartHounds_ ? std::max(first*config::tileSize*1.0f,
                                                           marker.x-2*config::tileSize) :
@@ -60,6 +61,7 @@ void World::useAbilities(InputState& input) noexcept {
         if (energy_<20) a.denied=45;
         else {
             energy_-=20;
+            ++stats_.dashes;
             a.direction=a.facing;
             a.dashTicks=9;
             a.dashCooldown=48;
@@ -69,6 +71,7 @@ void World::useAbilities(InputState& input) noexcept {
         if (energy_<25) a.denied=45;
         else {
             energy_-=25;
+            ++stats_.pulses;
             a.pulseCooldown=300;
             a.origin={player_.x()+28,player_.y()+36};
             for (auto& enemy:patrols_) {
@@ -76,7 +79,7 @@ void World::useAbilities(InputState& input) noexcept {
                 if (std::hypot(center.x-a.origin.x,center.y-a.origin.y)<=140 &&
                     unobstructed(map_,a.origin,center)) {
                     enemy.state=HoundState::Disabled;
-                    enemy.timer=3.0f;
+                    enemy.timer=3.0f+config::fixedStepSeconds; // Activation tick also calls advanceHound.
                 }
             }
         }
@@ -86,6 +89,8 @@ void World::useAbilities(InputState& input) noexcept {
 void World::step(InputState& input, float dt) noexcept {
     if (dt <= 0.0f || failed() || complete_) return;
     invulnerability_ = std::max(0.0f, invulnerability_ - dt);
+    ++stats_.ticks;
+    if (repairFlash_) --repairFlash_;
     useAbilities(input);
     const auto& deck=machines_.platform;
     const float previousX=deck ? deck->box.x : 0;
@@ -93,16 +98,16 @@ void World::step(InputState& input, float dt) noexcept {
     player_.step(input,map_,dt,deck ? &deck->box : nullptr,deck ? deck->box.x-previousX : 0,
                  abilities_.dashTicks ? abilities_.direction : 0);
     const Rect bounds = player_.bounds();
-    if (bounds.y > map_.pixelHeight()) { health_ = 0; return; }
+    if (bounds.y > map_.pixelHeight()) { stats_.damage+=health_; health_ = 0; return; }
 
     if (invulnerability_<=0 && machines_.dangerous(bounds)) {
-        --health_;
+        --health_; ++stats_.damage;
         invulnerability_=config::invulnerabilitySeconds;
     }
     for (const Point& hazard : map_.hazards()) {
         if (intersects(bounds, {hazard.x, hazard.y, config::tileSize * 1.0f,
                                 config::tileSize * 1.0f}) && invulnerability_ <= 0.0f) {
-            --health_;
+            --health_; ++stats_.damage;
             invulnerability_ = config::invulnerabilitySeconds;
             break;
         }
@@ -115,7 +120,7 @@ void World::step(InputState& input, float dt) noexcept {
             if (enemy.x <= enemy.left) { enemy.x = enemy.left; enemy.direction = 1.0f; }
         }
         if (enemy.state!=HoundState::Disabled && invulnerability_ <= 0.0f && intersects(bounds, {enemy.x, enemy.y, 24.0f, 28.0f})) {
-            --health_;
+            --health_; ++stats_.damage;
             invulnerability_ = config::invulnerabilitySeconds;
         }
     }
@@ -125,6 +130,8 @@ void World::step(InputState& input, float dt) noexcept {
         if (repairs_[i] && intersects(bounds,{p.x,p.y,32,32})) {
             health_=std::min(config::initialHealth,health_+1);
             repairs_[i]=false;
+            ++stats_.repairs;
+            repairFlash_=50;
         }
     }
     for (std::size_t i = 0; i < active_.size(); ++i) {
@@ -133,6 +140,7 @@ void World::step(InputState& input, float dt) noexcept {
                                               config::tileSize * 1.0f})) {
             energy_ = std::min(config::maximumEnergy, energy_ + config::pickupEnergy);
             active_[i] = false;
+            ++stats_.cells;
         }
     }
     for (std::size_t i = 0; i < survivors_.size(); ++i) {
@@ -141,11 +149,14 @@ void World::step(InputState& input, float dt) noexcept {
         const Point target = map_.rescues()[i];
         if (intersects(bounds, {target.x, target.y, 32, 32}) && survivor.begin()) {
             rescueActive_[i] = false;
-            ++rescued_;
+            ++stats_.rescues;
         }
     }
-    if (map_.exit() && rescued_ == rescueActive_.size() &&
-        intersects(bounds, {map_.exit()->x, map_.exit()->y, 32.0f, 32.0f})) complete_ = true;
+    if (map_.exit() && rescued() == rescueActive_.size() &&
+        intersects(bounds, {map_.exit()->x, map_.exit()->y, 32.0f, 32.0f})) {
+        complete_=true;
+        ++stats_.levels;
+    }
 }
 void World::advanceHound(Patrol& hound,float dt) noexcept {
     if (hound.state==HoundState::Disabled) {

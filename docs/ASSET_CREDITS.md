@@ -20,3 +20,7 @@ The midground, foreground, player, sentry, survivor, props and terrain were newl
 ## Phase 4.1D captive survivor
 
 `assets/sprites/rescue/restrained_survivor.png` is a new AI-assisted original RGBA output made for this project using OpenAI image generation from a project-specific prompt on 2026-12-11 (Asia/Shanghai). It is 1536 × 1024 with six 512 × 512 cells in 3 × 2 order: captive slumped, chained/straining, tool unlocking, visor waking with chains detached, rising and free standing. `assets/sprites/rescue/RESTRAINT_FRAMES.txt` records cell rectangles, scale 0.125 and the center-bottom foot anchor. The output is copied as generated; the SFML renderer selects source rectangles without image modification. Applicable rights follow the OpenAI output terms. This is AI-assisted artwork, not a hand-painted student illustration. The earlier `survivor_v2.png` remains packaged for provenance and later-level design; the laboratory uses the restrained sheet. No external audio was added.
+
+## D2 sound and runtime
+
+RoboRescue project, AI-assisted code and sound design. scripts/synthesize.py creates all ten original cues and the eight-second laboratory loop using sine waves, envelopes and harmonics. No samples or third-party recordings. These files may be used and redistributed with the project. D2 reuses the credited D1 sheet. The Windows package includes SFML-LICENSE.md and the unmodified replaceable OpenAL Soft DLL from SFML 2.6.0 extlibs/bin/x64 (LGPL 2.1, see OpenAL-LGPL-2.1.txt and https://github.com/kcat/openal-soft). Keep notices with the package.

@@ -16,13 +16,16 @@ public:
     void reset(const World& world);
     void step(const World& world, bool moving, bool facingLeft, float dt);
     void render(sf::RenderWindow& window, const MissionSession& session, bool facingLeft);
+    void toggleDebug() noexcept { debug_=!debug_; }
     void nextQuality() noexcept { scene_.nextQuality(); }
     void toggleReducedMotion() noexcept { reducedMotion_ = !reducedMotion_; }
     void adjustBrightness(int direction) noexcept { scene_.adjustBrightness(direction); }
     void adjustAmbient(int direction) noexcept { scene_.adjustAmbient(direction); }
     void toggleBloom() noexcept { scene_.toggleBloom(); }
 private:
+    bool debug_=false;
     SceneRenderer scene_;
+    void equipment(sf::RenderTarget&,const World&) const;
     sf::Texture plate_, machinery_, foreground_, terrain_, player_, rescue_, restrained_, enemy_, objects_;
     sf::Font font_;
     sf::VertexArray terrainVertices_{sf::Quads};

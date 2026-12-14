@@ -28,6 +28,7 @@ MissionSession::MissionSession(std::vector<LevelDefinition> levels)
 
 void MissionSession::advance(InputState& input) {
     if (state_ != MissionState::Complete || levelIndex_ + 1 >= levels_.size()) return;
+    banked_=totals();
     ++levelIndex_;
     world_ = World(levels_[levelIndex_].map,levels_[levelIndex_].smartHounds);
     input.reset();
@@ -60,6 +61,7 @@ void MissionSession::restart(InputState& input) {
     state_ = MissionState::Playing;
 }
 void MissionSession::returnToMenu(InputState& input) {
+    banked_={};
     levelIndex_ = 0;
     world_ = World(levels_.front().map,levels_.front().smartHounds);
     input.reset();

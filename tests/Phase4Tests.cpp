@@ -187,6 +187,8 @@ bool test(const std::string& name,const char* const* paths) {
                     mission.world().rescued()==0 && mission.world().energy()==50;
             }
             const auto result=traverse(mission,input);
+            if (mission.totals().levels!=level+1 || mission.totals().rescues!=
+                (level==0 ? 2u : level==1 ? 4u : 7u)) return false;
             if (!result.reached || result.penetrated || result.unsafeEnemy ||
                 mission.world().rescued()!=mission.world().map().rescues().size() || !allCollected(mission.world()) ||
                 mission.world().health()<=0) return false;
@@ -207,7 +209,7 @@ bool test(const std::string& name,const char* const* paths) {
         if (name=="victory_replay") {
             mission.start(input);
             return mission.levelIndex()==0 && mission.state()==MissionState::Playing &&
-                mission.world().rescued()==0;
+                mission.world().rescued()==0 && mission.totals().score()==0;
         }
         return mission.state()==MissionState::Victory && mission.levelIndex()==2;
     }

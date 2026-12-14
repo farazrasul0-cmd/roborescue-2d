@@ -84,3 +84,7 @@ Operator feedback on Phase 4.1B requested brighter gameplay elements and meaning
 ### Phase 4.1D D1 gate
 
 After the operator-reported Phase 4.1C HIGH/LOW and floor approval, build and review the laboratory E-key captive release, timed survivor state machine and bounded hound intelligence. Keep Factory/Control Center rescue contracts unchanged for this D1 slice. The next gates are D2 tactical abilities and enemy systems after D1 graphical approval, then campaign expansion and final acceptance. Do not infer approval from automated tests or extend the new rescue art to Levels 2/3 prematurely.
+
+## Phase 4.1D2 checkpoint
+
+D1 feedback supersedes the E gate. D2 implements automatic extraction, a harder laboratory, energy abilities, score, sound and course examples. Review the packaged build before 4.1E. Factory elevators, new enemy classes and Control Center redesign remain future work. No Phase 5 or submission approval.

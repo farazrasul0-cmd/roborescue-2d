@@ -13,6 +13,24 @@ void run(World& w,InputState& in,int ticks) {
 void test(std::string name,const TileMap& map) {
     InputState in;
     World w(map,true);
+    if (name=="statistics") {
+        MissionSession s(std::vector<LevelDefinition>{{"LAB",map,2,true}});
+        s.step(in,dt);require(s.totals().ticks==0,"menu");
+        s.start(in);in.set(MoveKey::D,true);
+        for(int i=0;i<50;++i)s.step(in,dt);
+        require(s.totals().damage==1 && s.totals().score()==50,"damage and cell");
+        s.pause(in);s.step(in,dt);require(s.totals().ticks==50,"paused time");
+        s.restart(in);require(!s.totals().score() && !s.totals().ticks,"restart");return;
+    }
+    if (name=="no_farming") {
+        World b(TileMap::fromText("..........\n..........\nP.ERH...X.\n##########\n"));
+        for (int pass=0;pass<4;++pass) {
+            in.reset();in.set(pass%2 ? MoveKey::A : MoveKey::D,true);run(b,in,42);
+            require(b.stats().score()==575 && b.health()==3,"one payment per object");
+        }
+        in.reset();in.set(MoveKey::D,true);run(b,in,150);
+        require(b.stats().score()==1575 && b.complete(),"single exit payment");return;
+    }
     if (name=="barrier") {
         Machinery m(map);
         for (int i=0;i<240;++i) {
@@ -119,9 +137,9 @@ void test(std::string name,const TileMap& map) {
         require(b.enemies()[0].state==HoundState::Disabled &&
                 b.enemies()[1].state==HoundState::Patrol && b.energy()==25,"pulse radius");
         in.setPulse(false);in.setPulse(true);
-        in.set(MoveKey::D,true);run(b,in,25);in.reset();run(b,in,153);
+        in.set(MoveKey::D,true);run(b,in,25);in.reset();run(b,in,154);
         require(b.enemies()[0].x==96 && b.health()==3 && b.energy()==25,"safe inactive contact");
-        run(b,in,2);require(b.enemies()[0].state!=HoundState::Disabled && b.health()==2,"recovery");
+        run(b,in,1);require(b.enemies()[0].state!=HoundState::Disabled && b.health()==2,"recovery");
         if(name=="enemy_edges") {
             b.restart(in);
             for(int i=0;i<480;++i) {
@@ -162,7 +180,11 @@ void test(std::string name,const TileMap& map) {
         }
         require(b.complete() && b.rescued()==2 && !b.repairActive(0),"exit with both rescues");
         for(std::size_t i=0;i<map.energy().size();++i)require(!b.pickupActive(i),"missed cell");
-        require(disabled==tactical,"ability route");return;
+        require(disabled==tactical && b.stats().dashes==unsigned(tactical) &&
+                b.stats().pulses==unsigned(tactical),"ability route");
+        require(b.stats().score()==2275 && b.stats().levels==1,"all rewards");
+        std::cout<<"ticks "<<b.stats().ticks<<" damage "<<b.stats().damage<<" score "<<b.stats().score()<<'\n';
+        return;
     }
     throw std::runtime_error("unknown case");
 }

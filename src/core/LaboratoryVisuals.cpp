@@ -198,6 +198,86 @@ void LaboratoryVisuals::actor(sf::RenderTarget& target,const World& world,bool f
     visor.setPosition(x+(facingLeft?-7.0f:5.0f),y-54);
     target.draw(visor,sf::BlendAdd);
 }
+void LaboratoryVisuals::equipment(sf::RenderTarget& target,const World& world) const {
+    const auto& m=world.machines();
+    const sf::Color steel(46,61,68), edge(170,208,213), mint(116,247,203);
+    if (m.platform) {
+        const auto& d=m.platform->box;
+        panel(target,{d.x,d.y,d.width,d.height},steel,edge);
+        for(int i=0;i<3;++i) {
+            anchored(target,terrain_,terrainFrame(1),d.x+16+32*i,d.y+12,0.06f);
+            panel(target,{d.x+5+32*i,d.y,22,2},mint);
+        }
+    }
+    if (m.obstacle) {
+        const auto& r=*m.obstacle;
+        const auto& b=r.box;
+        panel(target,{r.left,b.y+29,r.right-r.left+b.width,3},steel,edge);
+        panel(target,{b.x,b.y,b.width,b.height},sf::Color(93,36,32),sf::Color(255,96,65));
+        anchored(target,objects_,propFrames[1],b.x+12,b.y+30,0.034f,r.speed<0);
+        label(target,r.speed>0?">>":"<<",b.x+3,b.y,13,sf::Color(255,201,116),true);
+    }
+    if (m.barrier) {
+        const auto& b=*m.barrier;
+        const bool active=m.phase()==Phase::Active, warning=m.phase()==Phase::Warning;
+        const auto color=active?sf::Color(255,77,64):warning?sf::Color(255,195,72):mint;
+        panel(target,{b.x,b.y,b.width,b.height},sf::Color(color.r,color.g,color.b,active?90:12),color);
+        for(float y:{b.y,b.y+88}) {
+            panel(target,{b.x,y,32,8},steel,edge);
+            panel(target,{b.x+5,y+2,22,4},color);
+        }
+        if(active || warning) {
+            sf::VertexArray arc(sf::LineStrip,11);
+            for(int i=0;i<11;++i) {
+                arc[i].position={b.x+16+(i%2?8.f:-8.f),b.y+8+i*8.f};
+                arc[i].color=color;
+            }
+            target.draw(arc);
+        }
+        label(target,active?"LIVE":warning?"! WAIT":m.phase()==Phase::Cooling?"COOL":"PASS",
+              b.x-4,b.y-23,13,color,true);
+    }
+    for(std::size_t i=0;i<world.map().repairs().size();++i) {
+        if(!world.repairActive(i)) continue;
+        const auto p=world.map().repairs()[i];
+        panel(target,{p.x+9,p.y+3,14,8},steel,edge);
+        panel(target,{p.x,p.y+8,32,23},steel,mint);
+        panel(target,{p.x+7,p.y+17,18,5},mint);
+        panel(target,{p.x+14,p.y+11,5,17},mint);
+    }
+    const auto& a=world.abilities();
+    if(a.pulseCooldown>270) {
+        const float radius=reducedMotion_?140.f:(301-a.pulseCooldown)*140.f/30;
+        sf::CircleShape ring(radius,72);
+        ring.setPosition(a.origin.x-radius,a.origin.y-radius);
+        ring.setFillColor(sf::Color(99,206,255,20));
+        ring.setOutlineThickness(2);
+        ring.setOutlineColor(sf::Color(140,222,255,205));
+        target.draw(ring);
+    }
+    const auto& p=world.player();
+    if(a.dashTicks && !reducedMotion_) {
+        for(int i=1;i<=3;++i)
+            panel(target,{p.x()+28+(a.direction<0?0.f:-18.f*i),p.y()+17+8.f*i,18.f*i,2},
+                  sf::Color(146,221,255,195));
+    }
+    if(debug_) {
+        auto bounds=[&](Rect b) {
+            panel(target,{b.x,b.y,b.width,b.height},sf::Color::Transparent,sf::Color::Yellow);
+        };
+        bounds(p.bounds());
+        for(auto h:world.map().hazards()) bounds({h.x,h.y,32,32});
+        if(m.obstacle) bounds(m.obstacle->box);
+        if(m.platform) bounds(m.platform->box);
+        if(m.barrier) bounds(*m.barrier);
+        for(auto e:world.enemies()) {
+            bounds({e.x,e.y,24,28});
+            bounds({e.x+12-(e.direction<0?185.f:0.f),e.y+11-78,185,156});
+            static constexpr const char* names[]={"PATROL","ALERT","PURSUE","SEARCH","RETURN","OFF"};
+            label(target,names[static_cast<int>(e.state)],e.x-18,e.y-55,13,mint,true);
+        }
+    }
+}
 void LaboratoryVisuals::objects(sf::RenderTarget& target,const World& world) const {
     const TileMap& map=world.map();
     for (const Point& p:map.hazards()) {
@@ -242,6 +322,11 @@ void LaboratoryVisuals::objects(sf::RenderTarget& target,const World& world) con
     }
     for (const World::EnemyView e:world.enemies()) {
         anchored(target,enemy_,enemyFrame,e.x+12,e.y+28,0.039f,e.direction<0);
+        if(e.state==HoundState::Disabled) {
+            panel(target,{e.x-2,e.y+6,28,5},sf::Color(129,212,247));
+            label(target,"OFFLINE",e.x-17,e.y-23,12,sf::Color(158,223,255),true);
+            continue;
+        }
         const float sensorX=e.x+(e.direction<0 ? 5.0f : 23.0f);
         const bool alert=e.state==HoundState::Pursue;
         const bool investigate=e.state==HoundState::Suspicious || e.state==HoundState::Search;
@@ -291,9 +376,21 @@ void LaboratoryVisuals::hud(sf::RenderWindow& window,const MissionSession& sessi
     panel(window,{12,10,404,66},sf::Color(12,20,25,224),sf::Color(80,101,106,175));
     panel(window,{12,10,4,66},sf::Color(169,65,70));
     label(window,"01  /  LABORATORY",28,14,21,sf::Color(231,236,231),true);
-    label(window,"RECOVER THE STRANDED UNIT",29,45,14,sf::Color(161,183,185));
+    label(window,"RESCUE ALL UNITS   /   "+std::to_string(session.totals().score())+" PTS",29,45,14,sf::Color(161,183,185));
     panel(window,{490,10,418,66},sf::Color(12,20,25,224),sf::Color(80,101,106,175));
     const World& w=session.world();
+    const auto& a=w.abilities();
+    auto ready=[](int ticks) { return ticks ? std::to_string((ticks+59)/60)+"s" : std::string("READY"); };
+    label(window,"SHIFT  "+ready(a.dashCooldown)+"       F  "+ready(a.pulseCooldown),530,83,14,sf::Color(190,226,240),true);
+    if (a.denied || w.repairFlash())
+        label(window,a.denied?"LOW ENERGY":"REPAIR KIT  +25",550,111,16,sf::Color(255,222,158),true);
+    if (debug_) {
+        label(window,"60 Hz   SEED "+std::to_string(w.machines().seed)+"   XY "+
+              std::to_string(int(w.player().x()))+","+std::to_string(int(w.player().y()))+
+              "   VY "+std::to_string(int(w.player().velocityY()))+"   CAMERA "+
+              std::to_string(int(camera_.position()))+","+std::to_string(int(verticalCamera_.position())),
+              24,130,15,sf::Color::Yellow,true);
+    }
     label(window,"HULL",505,15,14,sf::Color(179,190,189));
     for (int i=0;i<3;++i) {
         const float x=548.0f+i*27.0f;
@@ -331,19 +428,25 @@ void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& se
         label(window,"SECURITY NETWORK DETAINED THE SERVICE UNITS",255,333,16,
               sf::Color(190,201,202));
         label(window,"ENTER  DEPLOY",255,382,26,sf::Color(238,184,174),true);
-        label(window,"I  BRIEFING         Q  EXIT         F1  GRAPHICS",255,439,17,sf::Color(170,192,192));
+        label(window,"I  BRIEFING     Q  EXIT     F1  GRAPHICS     F9  MUTE     F10/11  VOLUME",255,439,17,sf::Color(170,192,192));
     } else if (state==MissionState::Instructions) {
         label(window,"MISSION BRIEFING",250,210,44,sf::Color(233,239,234),true);
         label(window,"A / D  MOVE     SPACE  JUMP     P  PAUSE",255,308,20,sf::Color(193,211,210));
         label(window,"TOUCH EACH CAPTIVE TO EVACUATE AUTOMATICALLY",255,355,18,
               sf::Color(193,211,210));
-        label(window,"RESCUE ALL UNITS. REACH THE EXIT.",255,397,18,
+        label(window,"LAB   SHIFT  DASH (20)     F  EMP (25)     F8  DIAGNOSTICS",255,397,18,
               sf::Color(193,211,210));
         label(window,"ENTER  DEPLOY     BACKSPACE  MENU     F2  REDUCED MOTION",255,437,17,sf::Color(238,184,174));
     } else {
         label(window,state==MissionState::Paused?"MISSION PAUSED":
               state==MissionState::Failed?"SIGNAL LOST":"SECTOR SECURED",250,220,44,
               sf::Color(232,238,233),true);
+        const auto stats=session.totals();
+        label(window,"SCORE "+std::to_string(stats.score())+"    TIME "+std::to_string(stats.ticks/60)+
+            "s    RESCUES "+std::to_string(stats.rescues)+"    CELLS "+std::to_string(stats.cells),
+            255,310,19,sf::Color(201,229,220));
+        label(window,"DAMAGE "+std::to_string(stats.damage)+"    DASH "+std::to_string(stats.dashes)+
+            "    EMP "+std::to_string(stats.pulses),255,346,18,sf::Color(197,218,231));
         label(window,state==MissionState::Paused?"P  RESUME      R  RESTART      M  MENU":
               state==MissionState::Failed?"R  RESTART      M  MENU":
               "ENTER  NEXT SECTOR      R  RESTART",255,405,20,sf::Color(238,184,174));
@@ -372,6 +475,7 @@ void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& se
         lights.push_back({at.x,at.y,65,0.18f,sf::Color(240,75,72)});
     }
     for (const World::EnemyView e:session.world().enemies()) {
+        if(e.state==HoundState::Disabled) continue;
         const auto at=screenPoint(e.x+12,e.y+9);
         lights.push_back({at.x,at.y,65,0.20f,sf::Color(255,62,60)});
     }
@@ -388,6 +492,7 @@ void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& se
         window.draw(supportVertices_);
         window.draw(terrainVertices_,tiles);
         window.draw(terrainHighlights_);
+        equipment(window,session.world());
         objects(window,session.world());
         actor(window,session.world(),facingLeft);
         particles(window);

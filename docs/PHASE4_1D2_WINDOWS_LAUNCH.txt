@@ -1,0 +1,42 @@
+RoboRescue | Phase 4.1D2 | Windows 10/11 x64
+
+Extract everything into a fresh folder. Keep openal32.dll, VC runtime DLLs
+and assets beside roborescue.exe. Check BUILD-COMMIT.txt. Launch the EXE.
+No development tools or Python are needed for this package.
+
+Enter starts or advances. A/D or arrows move. Tap Space to jump.
+Touch both captive units. Keep moving as each is extracted. E is unused.
+P pauses, R retries the level, M returns to menu, Escape exits.
+Lab only: Shift dashes (20), F pulses (25), F8 shows bounds and XY.
+F1 cycles quality, F2 reduces motion, F3/F4 adjust brightness, F5/F6 ambient,
+F7 glow. F9 mutes, F10/F11 decrease/increase volume.
+
+First run
+1. Go right past the amber cell. Jump the red circuit. Land ON the moving
+   deck above the sliding motor. Ride it or keep moving. Jump the hound
+   as it approaches. Watch its amber ? and red !. You can pulse it instead.
+2. Climb two steps to the middle floor. Jump the circuit and touch the first
+   chained robot. Check immediate 1/2 and +500. Keep moving. It should
+   release, stand briefly, then vanish in a beam in about one second.
+3. Stop short of the tall gate if it says WAIT or LIVE. Cross at PASS.
+   Only LIVE hurts. Climb two more steps. Jump the first upper circuit and
+   evade the second hound. Take the amber cell and green repair kit.
+4. Touch the second captive. Verify 2/2, then jump the last circuit and
+   walk down the two steps to the right exit. Review results. Enter
+   continues to Factory. The campaign needs 2 + 2 + 3 rescues.
+
+F8 route reference (left edge of player in pixels, approximate)
+From a fresh start the automated route holds right and taps Space near
+142, 315, 555, 903, 1188, 1326, 1793, 2038, 2190, 2380, 2700.
+Human timing changes the hound and gate phases. Wait for a safe opening.
+Captives x=1504 and 2688, gate 1728, repair 2656, exit 3264.
+Try F near x=540 and Shift near x=750 on a second run.
+
+Acceptance (report PASS, FAIL or NOT RUN per group)
+1. Touch, keep moving, extraction, single score and locked/ready exit.
+2. Platform carrying, moving machinery, warning/live gate, HP and repair.
+3. F disables one nearby hound without damage, then it wakes after 3 s.
+   Shift stops at walls. Check power and cooldowns.
+4. Pause mid-extraction, resume, restart. Verify two captives and 0 points.
+5. HIGH and LOW readability, audio, mute/volume, results and replay.
+Report Windows version and any issues. Screenshots are useful if available.

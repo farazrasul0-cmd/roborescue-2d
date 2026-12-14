@@ -8,6 +8,14 @@
 
 namespace roborescue {
 enum class HoundState { Patrol, Suspicious, Pursue, Search, Return, Disabled };
+struct Statistics {
+    unsigned ticks=0, rescues=0, cells=0, repairs=0, damage=0, dashes=0, pulses=0, levels=0;
+    unsigned score() const noexcept { return 500*rescues+50*cells+25*repairs+1000*levels; }
+    Statistics operator+(const Statistics& s) const noexcept {
+        return {ticks+s.ticks,rescues+s.rescues,cells+s.cells,repairs+s.repairs,
+                damage+s.damage,dashes+s.dashes,pulses+s.pulses,levels+s.levels};
+    }
+};
 struct Abilities {
     int dashTicks=0, dashCooldown=0, pulseCooldown=0, denied=0;
     int facing=1, direction=1;
@@ -19,6 +27,8 @@ public:
     void step(InputState& input, float dt) noexcept;
     const Machinery& machines() const noexcept { return machines_; }
     bool repairActive(std::size_t i) const noexcept { return repairs_[i]; }
+    const Statistics& stats() const noexcept { return stats_; }
+    int repairFlash() const noexcept { return repairFlash_; }
     const Abilities& abilities() const noexcept { return abilities_; }
     void restart(InputState& input);
     [[nodiscard]] const TileMap& map() const noexcept { return map_; }
@@ -34,7 +44,7 @@ public:
     [[nodiscard]] float survivorElapsed(std::size_t index) const noexcept {
         return survivors_[index].elapsed();
     }
-    [[nodiscard]] std::size_t rescued() const noexcept { return rescued_; }
+    [[nodiscard]] std::size_t rescued() const noexcept { return stats_.rescues; }
     [[nodiscard]] bool complete() const noexcept { return complete_; }
     struct EnemyView { float x, y, direction; HoundState state; };
     [[nodiscard]] std::vector<EnemyView> enemies() const;
@@ -45,6 +55,8 @@ private:
     Machinery machines_;
     std::vector<bool> repairs_;
     int startingEnergy_;
+    Statistics stats_;
+    int repairFlash_=0;
     Abilities abilities_;
     void useAbilities(InputState& input) noexcept;
     Player player_;
@@ -58,7 +70,6 @@ private:
         HoundState state=HoundState::Patrol;
     };
     std::vector<Patrol> patrols_;
-    std::size_t rescued_ = 0;
     bool complete_ = false;
     int health_ = config::initialHealth;
     int energy_ = config::initialEnergy;
