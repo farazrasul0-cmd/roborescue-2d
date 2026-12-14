@@ -68,10 +68,10 @@ void test(const std::string& name,const char* mapPath) {
     }
     input.set(MoveKey::D,true);
     const auto& w=mission.world();
-    const float jumps[]={550,903,1188,1350};
+    const float jumps[]={142,315,555,903,1188,1326,1793,2038,2190,2380,2700};
     int j=0;
     for(int i=0;i<700 && !w.rescued();++i) {
-        const bool jump=j<4 && w.player().grounded() && w.player().x()>=jumps[j];
+        const bool jump=j<11 && w.player().grounded() && w.player().x()>=jumps[j];
         if(jump)++j;
         input.setJump(jump);
         run(mission,input,1);

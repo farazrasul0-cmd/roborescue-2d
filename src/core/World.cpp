@@ -7,7 +7,7 @@
 
 namespace roborescue {
 World::World(TileMap map,bool smartHounds)
-    : map_(std::move(map)), active_(map_.energy().size(), true),
+    : map_(std::move(map)), machines_(map_), active_(map_.energy().size(), true),
       rescueActive_(map_.rescues().size(), true),
       survivors_(map_.rescues().size()),smartHounds_(smartHounds) {
     InputState initial;
@@ -16,6 +16,8 @@ World::World(TileMap map,bool smartHounds)
 
 void World::restart(InputState& input) {
     input.reset();
+    machines_=Machinery(map_);
+    repairs_.assign(map_.repairs().size(),true);
     player_.reset(map_.spawn().x, map_.spawn().y);
     std::fill(active_.begin(), active_.end(), true);
     std::fill(rescueActive_.begin(), rescueActive_.end(), true);
@@ -46,10 +48,17 @@ void World::restart(InputState& input) {
 void World::step(InputState& input, float dt) noexcept {
     if (dt <= 0.0f || failed() || complete_) return;
     invulnerability_ = std::max(0.0f, invulnerability_ - dt);
-    player_.step(input, map_, dt);
+    const auto& deck=machines_.platform;
+    const float previousX=deck ? deck->box.x : 0;
+    machines_.advance(dt);
+    player_.step(input,map_,dt,deck ? &deck->box : nullptr,deck ? deck->box.x-previousX : 0);
     const Rect bounds = player_.bounds();
     if (bounds.y > map_.pixelHeight()) { health_ = 0; return; }
 
+    if (invulnerability_<=0 && machines_.dangerous(bounds)) {
+        --health_;
+        invulnerability_=config::invulnerabilitySeconds;
+    }
     for (const Point& hazard : map_.hazards()) {
         if (intersects(bounds, {hazard.x, hazard.y, config::tileSize * 1.0f,
                                 config::tileSize * 1.0f}) && invulnerability_ <= 0.0f) {
@@ -71,6 +80,13 @@ void World::step(InputState& input, float dt) noexcept {
         }
     }
     if (failed()) return;
+    for (std::size_t i=0;i<repairs_.size();++i) {
+        const auto p=map_.repairs()[i];
+        if (repairs_[i] && intersects(bounds,{p.x,p.y,32,32})) {
+            health_=std::min(config::initialHealth,health_+1);
+            repairs_[i]=false;
+        }
+    }
     for (std::size_t i = 0; i < active_.size(); ++i) {
         const Point pickup = map_.energy()[i];
         if (active_[i] && intersects(bounds, {pickup.x, pickup.y, config::tileSize * 1.0f,

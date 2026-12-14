@@ -42,6 +42,13 @@ TileMap TileMap::fromText(const std::string& text) {
                 if (map.exit_) throw std::runtime_error("Map has multiple exits");
                 map.exit_ = {px, py};
                 break;
+            case 'H': map.repairs_.push_back({px,py}); break;
+            case 'O': case 'L': case 'B': {
+                auto& slot = symbol=='O' ? map.obstacle_ : symbol=='L' ? map.platform_ : map.barrier_;
+                if (slot) throw std::runtime_error("Duplicate machine marker");
+                slot = {px,py};
+                break;
+            }
             case 'R': map.rescues_.push_back({px, py}); break;
             case 'M': map.enemies_.push_back({px, py}); break;
             case 'P': map.spawn_ = {px, py + config::tileSize - config::playerHeight}; ++spawns; break;

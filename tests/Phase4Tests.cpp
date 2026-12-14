@@ -19,7 +19,7 @@ MissionSession session(const char* const* paths) {
 }
 const std::vector<float>& jumps(std::size_t level) {
     static const std::vector<float> routes[] = {
-        {550,903,1188,1793,2038,2268},
+        {142,315,555,903,1188,1326,1793,2038,2190,2380,2700},
         {120,200,355,500,700,785,940,1120,1300,1400},
         {120,200,355,500,760,890,940,1120,1300,1530,1660,1870}
     };

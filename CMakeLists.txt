@@ -15,7 +15,7 @@ endfunction()
 
 # The simulation is independent of SFML so tests can run without a display.
 add_library(roborescue_sim STATIC src/entities/Player.cpp src/core/InputState.cpp
-    src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp src/core/Animation.cpp
+    src/core/Machinery.cpp src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp src/core/Animation.cpp
     src/core/TerrainTopology.cpp src/core/VisualDynamics.cpp
     src/core/Survivor.cpp src/core/Interaction.cpp src/core/EnemyPerception.cpp)
 target_include_directories(roborescue_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -89,6 +89,13 @@ if(BUILD_TESTING)
             contact_rescue rescue_sequence duplicate_count keep_moving
             pause_timer restart_captive)
         add_test(NAME d1_${case} COMMAND roborescue_d1_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level1_laboratory.txt")
+    endforeach()
+    add_executable(roborescue_d2_tests tests/PhaseD2Tests.cpp)
+    target_link_libraries(roborescue_d2_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_d2_tests)
+    foreach(case IN ITEMS barrier rail seed invalid_path repair carry reset_routes)
+        add_test(NAME d2_${case} COMMAND roborescue_d2_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level1_laboratory.txt")
     endforeach()
 endif()

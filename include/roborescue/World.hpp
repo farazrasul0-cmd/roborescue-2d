@@ -1,5 +1,6 @@
 #pragma once
 #include "roborescue/Player.hpp"
+#include "roborescue/Machinery.hpp"
 #include "roborescue/TileMap.hpp"
 #include "roborescue/Survivor.hpp"
 #include <optional>
@@ -11,6 +12,8 @@ class World {
 public:
     explicit World(TileMap map,bool smartHounds=false);
     void step(InputState& input, float dt) noexcept;
+    const Machinery& machines() const noexcept { return machines_; }
+    bool repairActive(std::size_t i) const noexcept { return repairs_[i]; }
     void restart(InputState& input);
     [[nodiscard]] const TileMap& map() const noexcept { return map_; }
     [[nodiscard]] const Player& player() const noexcept { return player_; }
@@ -33,6 +36,8 @@ public:
 
 private:
     TileMap map_;
+    Machinery machines_;
+    std::vector<bool> repairs_;
     Player player_;
     std::vector<bool> active_;
     std::vector<bool> rescueActive_;

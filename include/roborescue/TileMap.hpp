@@ -23,6 +23,10 @@ public:
     [[nodiscard]] const std::vector<Point>& energy() const noexcept { return energy_; }
     [[nodiscard]] const std::vector<Point>& rescues() const noexcept { return rescues_; }
     [[nodiscard]] const std::vector<Point>& enemies() const noexcept { return enemies_; }
+    const std::vector<Point>& repairs() const noexcept { return repairs_; }
+    const std::optional<Point>& barrier() const noexcept { return barrier_; }
+    const std::optional<Point>& obstacle() const noexcept { return obstacle_; }
+    const std::optional<Point>& platform() const noexcept { return platform_; }
     [[nodiscard]] const std::optional<Point>& exit() const noexcept { return exit_; }
 
 private:
@@ -33,7 +37,8 @@ private:
     std::vector<Point> energy_;
     std::vector<Point> rescues_;
     std::vector<Point> enemies_;
-    std::optional<Point> exit_;
+    std::vector<Point> repairs_;
+    std::optional<Point> barrier_, obstacle_, platform_, exit_;
 };
 [[nodiscard]] bool intersects(const Rect& a, const Rect& b) noexcept;
 } // namespace roborescue
