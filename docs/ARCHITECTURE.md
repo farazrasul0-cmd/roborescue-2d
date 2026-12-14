@@ -75,3 +75,9 @@ The Level 1 scene target contains the three background planes. `SceneRenderer` c
 ## D2 architecture
 
 InputState consumes fresh dash and pulse presses. World advances abilities, rails, player, damage and pickups at 60 Hz. Survivor::begin commits contact once and step advances only the visual timeline. MissionSession banks completed statistics on advance. World restart discards that attempt. Game compares statistics across ticks for cached Audio playback. LaboratoryVisuals reads mechanics and draws foreground after SceneRenderer finishes lighting the background. F8 never changes simulation. TileMap adds H repair, B timed gate, O motor and L shuttle. Machinery validates full swept paths against tiles and spawn before play. See COURSE_KNOWLEDGE_MAPPING.md for algorithms.
+
+## Phase 4.1E campaign update
+
+LevelDefinition carries sector identity. A zero rescue override selects the map count. MissionSession owns progression and banks completed results. World owns live terminal flags, guardian, patrols and Machinery. TileMap resolves security door solidity from the unlock flag. Restart reconstructs sector state from the original definition. InputState records terminal presses separately from contact rescue.
+
+Game selects the sector on transitions. LaboratoryVisuals now serves every sector using shared cached art and a sector-specific background and props. SceneRenderer shades the backdrop before foreground composition. Audio selects a synthesized loop and reacts to state changes. The C++ simulation has no graphics dependency. See the [algorithm index](PHASE4_1E_TECHNICAL_REPORT.md).

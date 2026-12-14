@@ -47,3 +47,11 @@ The operator reported Phase 4.1C HIGH/LOW visibility and all three Level 1 floor
 ## D2 follow-up
 
 On D1 134cdc19540b766c6af20978429e54d19b4e033d the operator saw chains release and a standing unit remain. No full D1 acceptance was reported. The teacher requested “Try using what we have learned throughout the semester to create the game.” D2 restores automatic rescue, adds a shuttle, active hazards, skills, score and sound, and maps exercises to code. Local GCC 14.2 passed 150 cases. Both ordinary and tactical routes reached both targets, all five cells and the kit without damage. Python validated three maps. Windows run evidence belongs to PR #6. D2 screenshots, listening, balance and operator approval remain pending before 4.1E.
+
+## Phase 4.1E campaign update
+
+The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea1550a251470ad831f452609b8d9a7. [Previous Windows package](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49291078842/artifacts/16752013046). No per-check results, screenshots, OS version or measurements were supplied. Integrated E acceptance remains pending.
+
+The goal was to bring both remaining sectors up to the laboratory standard. Shared physics and presentation now serve all three. A 128 px rise exceeds the 74 px jump, so the new sectors use moving lifts with safe low boarding stops. Timed vents, surveillance and console-controlled access add difficulty without requiring energy. The old fixed objective totals would have allowed premature exits. Map counts and security state now determine clearance.
+
+Local GCC simulation runs passed 165 cases, including complete play and replay. Python accepted three maps and rejected 13 invalid examples. See the [technical report](../PHASE4_1E_TECHNICAL_REPORT.md) for routes and the Windows workflow for build evidence. Audio quality, visual legibility and difficulty await operator feedback. No E gameplay captures or performance measurements are available.

@@ -24,3 +24,9 @@ The midground, foreground, player, sentry, survivor, props and terrain were newl
 ## D2 sound and runtime
 
 RoboRescue project, AI-assisted code and sound design. scripts/synthesize.py creates all ten original cues and the eight-second laboratory loop using sine waves, envelopes and harmonics. No samples or third-party recordings. These files may be used and redistributed with the project. D2 reuses the credited D1 sheet. The Windows package includes SFML-LICENSE.md and the unmodified replaceable OpenAL Soft DLL from SFML 2.6.0 extlibs/bin/x64 (LGPL 2.1, see OpenAL-LGPL-2.1.txt and https://github.com/kcat/openal-soft). Keep notices with the package.
+
+## Phase 4.1E campaign update
+
+The project used OpenAI image generation with Codex assistance for original factory.png and control.png in assets/backgrounds and assets/sprites/enemies/security.png. These are project-generated outputs under applicable OpenAI terms, with no separate third-party stock license claimed. No external game sprites were sourced. The large plates are scaled and scrolled at runtime. SECURITY.txt gives the transparent atlas regions. Runtime processing removes faint alpha, mirrors facing and animates motion and warning lights. Shared laboratory art and font retain their existing credits.
+
+scripts/synthesize.py generates project-original PCM sector loops and effects, including terminal and shutdown cues, without external samples. No separate music license is required. Codex assisted with programming, tests, documentation, audio synthesis and art direction. Generated art is illustrative game content, never acceptance evidence.

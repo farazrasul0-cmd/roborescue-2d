@@ -1,26 +1,28 @@
 # RoboRescue 2D
 
-**Status:** Accepted Phase 4 gameplay baseline; Phase 4.1D2 laboratory candidate awaiting operator graphical approval. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. The new Level 1 visual slice has no manual acceptance result yet.**
+**Status:** Accepted Phase 4 gameplay baseline; Phase 4.1E integrated campaign ready for Windows review. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. Historical results apply only to the named builds.**
 
-## Review the D2 laboratory
+## Review the three-sector campaign
 
-Download **RoboRescue-Phase4.1D2-AdvancedGameplay-Windows-x64** from a successful Windows D2 run on [draft PR #6](https://github.com/farazrasul0-cmd/roborescue-2d/pull/6). Extract the entire ZIP and run roborescue.exe with assets, OpenAL and VC runtime DLLs beside it. Windows 10/11 x64 supplies system DLLs and Universal CRT. Python, SFML and Visual Studio are unnecessary for the prebuilt package. Check BUILD-COMMIT.txt before reporting results.
+Download **RoboRescue-Phase4.1E-CompleteCampaign-Windows-x64** from a successful Windows Phase 4.1E run on [draft PR #6](https://github.com/farazrasul0-cmd/roborescue-2d/pull/6). Extract the entire ZIP and run roborescue.exe with assets, OpenAL and VC runtime DLLs beside it. Windows 10/11 x64 supplies system DLLs and Universal CRT. Python, SFML and Visual Studio are unnecessary for the prebuilt package. Check BUILD-COMMIT.txt before reporting results.
 
-[Walkthrough](docs/PHASE4_1D2_WINDOWS_LAUNCH.txt) · [Engineering report](docs/PHASE4_1D2_TECHNICAL_REPORT.md) · [Lecture examples](docs/COURSE_KNOWLEDGE_MAPPING.md)
+[Walkthrough](docs/PHASE4_1E_WINDOWS_LAUNCH.txt) · [Engineering report](docs/PHASE4_1E_TECHNICAL_REPORT.md) · [Lecture examples](docs/COURSE_KNOWLEDGE_MAPPING.md)
 
 Phase 4.1C HIGH/LOW and all three floors passed operator checks at 8a76f9928101a8b2184341ab046827e87b759ff0. On D1 (134cdc19540b766c6af20978429e54d19b4e033d), the operator confirmed that E freed the chains and the unit stood in place. Other D1 checks were unreported. D2 restores contact rescue and adds automatic extraction.
 
-## Accepted Phase 4 package
+The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea1550a251470ad831f452609b8d9a7. [Previous Windows package](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49291078842/artifacts/16752013046). No per-check results, screenshots, OS version or measurements were supplied. Integrated E acceptance remains pending.
+
+## Historical Phase 4 package
 
 Open the [Phase 4 draft PR](https://github.com/farazrasul0-cmd/roborescue-2d/pulls), select its latest successful **Windows Phase 4** check, and download `RoboRescue-Phase4-Windows-x64` from **Artifacts**. Extract the whole ZIP, read `BUILD-COMMIT.txt`, then double-click `roborescue.exe` on Windows 10/11 x64. Keep all DLLs and `assets/maps/` in their extracted layout. `LAUNCH.txt` gives the three routes and P4-01–P4-25 manual checks. No Visual Studio or SFML installation is needed to run the prebuilt ZIP; Windows supplies system DLLs and Universal CRT. Downloading it does not reproduce a clean local source build. The CI artifact is retained for 30 days.
 
 ## Current gameplay
 
-Start from the menu and rescue every stranded robot before touching each level's exit. The order is **LABORATORY → FACTORY → CONTROL CENTER → Victory**. The levels require two, two and three rescues, respectively. The local exit unlocks when its rescue count is complete. All levels use contact rescue. Level 1 plays a cosmetic one-second evacuation while you move. Five, four and four yellow energy cells are available across the levels; each adds 25, capped at 100, and disappears when collected. Red hazards and patrolling enemies remove health with a one-second damage protection interval. The HUD displays the active level, HP, energy and rescues. Zero HP freezes the mission until restart or return to menu.
+Start from the menu and rescue every stranded robot before touching each level's exit. The order is **LABORATORY → FACTORY → CONTROL CENTER → Victory**. Touch 2, 3 and 4 captives respectively. Credit is immediate and the one-second extraction continues as you move. Press E at the Factory console and both Control Center consoles. Each exit checks every rescue and console in that map. Collect 5, 7 and 9 amber cells (+25 energy up to 100) and 1, 2 and 2 repair kits. Damage grants one second of protection. Zero HP stops play.
 
 Entering a new level restores HP 3 and energy 50 while retaining mission progression. Restart restores the **current** level's initial state, pickups, rescues and patrols. Returning to menu resets progression to Level 1. The original 64 × 23 `laboratory.txt` and Phase 3 `mission_lab.txt` remain regression resources; the executable loads `level1_laboratory.txt`, `level2_factory.txt` and `level3_control.txt`.
 
-For Levels 2/3, the original player, rescue, patrol, energy, hazard and door pixel sprites share a runtime-generated SFML texture atlas. Fixed-step animation selects idle, running, jump, fall and damage frames. Each level has a distinct procedural background with two parallax layers at 0.2× and 0.5× camera speed. The 56 × 72 px player collision box remains independent of sprite dimensions. The Level 1 revision loads PNG assets and a bundled OFL font, with optional shader lighting. No audio is required. See [asset credits](docs/ASSET_CREDITS.md). The lab has a moving shuttle, an electrical gate, a sliding motor, a repair kit and two pursuing hounds. Later levels retain their earlier patrols.
+All sectors use the same 56 × 72 collision box, animated PNGs, metallic autotiles, scrolling layers, foreground highlights and optional background shader. Watch for hounds in the lab, guards and drones in the Factory and scanning turrets plus a guardian in Control. Jump onto each lift during its low stop. See [asset credits](docs/ASSET_CREDITS.md).
 
 | Input | Action |
 | --- | --- |
@@ -28,16 +30,17 @@ For Levels 2/3, the original player, rescue, patrol, energy, hazard and door pix
 | I / Backspace | Show instructions / return to menu |
 | A or Left / D or Right | Move left / right |
 | Space | Jump once per fresh press while grounded |
-| Shift / F (Level 1) | Dash for 20 energy / disable nearby visible machines for 25 |
-| F8 (Level 1) | Toggle bounds, AI state, camera and seed |
+| Shift / F | Dash for 20 energy / disable nearby visible machines for 25 |
+| F8 | Toggle bounds, AI state, camera and seed |
 | F9 / F10 / F11 | Mute / volume down / volume up |
+| E | Activate a nearby visible security console |
 | P | Pause / resume |
 | R | Restart current level |
 | M | Return to main menu and reset progression |
-| F1 / F2 (Level 1) | Cycle High/Medium/Low / reduce particles and pickup motion |
-| F3 / F4 (Level 1) | Lower / raise brightness (80–120%; default 100%) |
-| F5 / F6 (Level 1) | Lower / raise background ambient (55–100%; default 86%) |
-| F7 (Level 1) | Toggle optional local glow |
+| F1 / F2 | Cycle High/Medium/Low / reduce particles and pickup motion |
+| F3 / F4 | Lower / raise brightness (80–120%; default 100%) |
+| F5 / F6 | Lower / raise background ambient (55–100%; default 86%) |
+| F7 | Toggle optional local glow |
 | Q (menu) / Escape / window close | Exit |
 
 ## Source build and tests on Windows x64
@@ -46,6 +49,7 @@ Install Visual Studio 2022 with **Desktop development with C++**, Windows SDK, C
 
 ```powershell
 python scripts/validate_maps.py
+python scripts/test_validate_maps.py
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON
 cmake --build build --config Debug --parallel
 ctest --test-dir build -C Debug --output-on-failure
@@ -59,6 +63,6 @@ CMake copies all required assets beside both executable configurations. Simulati
 
 ## Acceptance and limits
 
-The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **Phase 4.1C visibility/floor checks were operator-reported PASS on its own commit; D2 gameplay, sound and moving-platform acceptance are pending.** No revised-build screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. Phase 5 audio polish and final submission packaging have not begun.
+The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **Phase 4.1C visibility/floor checks were operator-reported PASS on its own commit; D2 approval is recorded above. E is awaiting review.** No revised-build screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. Phase 5 audio polish and final submission packaging have not begun.
 
 [Proposal](docs/PROJECT_PROPOSAL.md) · [Game design](docs/GAME_DESIGN.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Week 14](docs/weekly_reports/WEEK_14.md) · [Contributor guidance](AGENTS.md).

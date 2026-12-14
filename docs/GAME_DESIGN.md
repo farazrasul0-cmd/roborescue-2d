@@ -69,3 +69,9 @@ A malfunctioning facility security network has detained ordinary service robots.
 Touch any captive to receive 500 points immediately. The laboratory shows a one-second extraction, with no E press, wait or follower. Rescue 2, 2 and 3 units in order. Cells grant 25 power and 50 points. A repair grants one HP up to three and 25 points even when full. Each exit grants 1,000 once. No obstacle bonus. Restart discards that level’s statistics. Menu and replay reset the campaign.
 
 Lab controls are Shift for a 9-tick dash at 450 px/s (20 power, 48-tick cooldown) and F for a 140 px pulse (25 power, 300-tick cooldown). Disabled hounds cannot damage for 180 ticks. Dash gives no immunity. Starting power is 50, capped at 100. The shuttle crosses above the motor. Only LIVE damages at the timed gate. See the D2 launch guide for the full controls.
+
+## Phase 4.1E campaign update
+
+The player recovers research units in the laboratory, restores access through the assembly line and shuts down central security to reach the last captive. All sectors retain touch rescue, 20-power dash and 25-power EMP. Neither ability is required. E operates a visible terminal within 74 px. The first link removes the electrical barrier. The last opens the door and in Control shuts the guardian down. Completion needs all links and captives. Score = 500 per rescue + 50 per cell + 25 per kit + 1000 per sector. Maximum 8675.
+
+Map additions include V for a vertical lift, S for steam, D for drone, A for armored guard, U for scanner, T for terminal, | for a security door and G for the guardian. The [guide](PHASE4_1E_WINDOWS_LAUNCH.txt) describes safe crossings.

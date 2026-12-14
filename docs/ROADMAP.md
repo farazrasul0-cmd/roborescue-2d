@@ -88,3 +88,9 @@ After the operator-reported Phase 4.1C HIGH/LOW and floor approval, build and re
 ## Phase 4.1D2 checkpoint
 
 D1 feedback supersedes the E gate. D2 implements automatic extraction, a harder laboratory, energy abilities, score, sound and course examples. Review the packaged build before 4.1E. Factory elevators, new enemy classes and Control Center redesign remain future work. No Phase 5 or submission approval.
+
+## Phase 4.1E campaign update
+
+The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea1550a251470ad831f452609b8d9a7. [Previous Windows package](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49291078842/artifacts/16752013046). No per-check results, screenshots, OS version or measurements were supplied. Integrated E acceptance remains pending.
+
+E1 unified gameplay and rendering. E2 added the Factory. E3 added the Control Center. E4 integrated scoring, transition tests and packaging. Stop for the [campaign review](PHASE4_1E_WINDOWS_LAUNCH.txt) before Phase 5.

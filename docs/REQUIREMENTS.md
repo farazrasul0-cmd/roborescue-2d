@@ -137,3 +137,18 @@ The operator reported HIGH/LOW visibility and all three Level 1 floors PASS on P
 D1 commit 134cdc19540b766c6af20978429e54d19b4e033d has partial operator evidence only. E released chains, the survivor stood and stayed there. The operator requested simpler rescue and a harder laboratory. D2 replaces the E contract.
 
 F01–F10 now require immediate once-only contact credit, 2/2/3 rescue gates, health capped at three, repair, mission totals and reset. F11 covers independent bounded hounds and temporary EMP shutdown in Level 1. F12 includes ten cues, music and automatic evacuation. F13 includes a horizontal one-way shuttle, timed barrier and moving motor. F14 remains deferred. Q01/Q03 require the final Windows run and package check. Q02 is unmeasured. Q04/Q05 evidence is in the credits and course mapping. Run the [D2 checks](PHASE4_1D2_WINDOWS_LAUNCH.txt) for manual acceptance. All D2 graphical and listening results remain NOT RUN.
+
+## Phase 4.1E campaign update
+
+The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea1550a251470ad831f452609b8d9a7. [Previous Windows package](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49291078842/artifacts/16752013046). No per-check results, screenshots, OS version or measurements were supplied. Integrated E acceptance remains pending.
+
+| IDs | Integrated implementation | Evidence still needed |
+| --- | --- | --- |
+| F01, F09, F10 | Sector briefing, pause, retry, HUD, camera and replay | Windows controls, transitions and legibility |
+| F02–F05, F13 | Fixed physics, boarding and carrying, timed hazards and pickups | Human timing and feedback |
+| F06, F07 | 2/3/4 contact rescues and 0/1/2 security links gate exits | Integrated playthrough |
+| F08, F11 | Patrol, perception, vertical drones and directional scanners | Visual warnings |
+| F12 | Three backgrounds, animations, sector loops and effects | Playback and shader fallback review |
+| F14 | Guardian shutdown only | Encounter review. No A*, editor or saved highscores |
+
+See [automated coverage](PHASE4_1E_TECHNICAL_REPORT.md). Performance and independent source reproduction remain unverified.

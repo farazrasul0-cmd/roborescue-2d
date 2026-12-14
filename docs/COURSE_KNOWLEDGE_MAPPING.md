@@ -25,3 +25,12 @@ Paths below are relative to src/core unless specified. Test references are CTest
 | SFML basics, window and input | Events and rendering | Keyboard, lighting | Game.cpp handleEvents, SceneRenderer.cpp finish, LaboratoryVisuals.cpp render | Shade scenery first then draw actors at original contrast | F1 HIGH and LOW | visual_shader_fallback | GLSL is a project extension, D2 visual pending |
 
 The exercises motivate the design. Shader lighting, tile ray traversal, fixed-step scheduling, dash, EMP, state machines and automated route replay are independent adaptations. The course example of randomly generated consecutive platforms is not claimed here. Required geometry stays authored for reproducible accessibility.
+
+## Phase 4.1E campaign update
+
+The teacher’s instruction was “Try using what we have learned throughout the semester to create the game.”
+
+- Lectures 1–4 and SFML basics. Toggle F8, jump against the Factory step and watch vertical speed, coordinate changes and rectangle contact. Restart to show repeatable motor speed from seed 4102. Explain the map as rows of characters and enemies as independently updated objects.
+- Lectures 5–7. Show the three scrolling backgrounds, transparent robot animation, sector loops and separate foreground. Ride a Factory lift and cross a scanner in Control. Relate consecutive reachable landings, enemies, collectibles and three different scenes to Lecture 7’s Adventure of Match Man exercise.
+- Lecture 8. Run python scripts/validate_maps.py and python scripts/test_validate_maps.py to demonstrate parsing, sets, iteration and invalid cases.
+- Independent extensions include the shader passes, perception state machine, occlusion, dash, EMP, security sequence and automated input routes. The [algorithm index](PHASE4_1E_TECHNICAL_REPORT.md) connects these to source, demonstrations, tests and limits. No course credit or instructor approval is inferred.
