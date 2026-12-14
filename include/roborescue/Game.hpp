@@ -5,7 +5,6 @@
 #include "roborescue/Player.hpp"
 #include "roborescue/MissionSession.hpp"
 #include "roborescue/Animation.hpp"
-#include "roborescue/Art.hpp"
 #include "roborescue/LaboratoryVisuals.hpp"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <filesystem>
@@ -24,10 +23,9 @@ private:
     sf::RenderWindow window_;
     InputState input_;
     MissionSession session_;
-    Art art_;
-    LaboratoryVisuals laboratory_;
+    LaboratoryVisuals visuals_;
     Audio audio_;
-    Animation animation_;
+    void resetView();
     bool faceLeft_ = false;
 };
 } // namespace roborescue

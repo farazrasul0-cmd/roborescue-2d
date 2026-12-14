@@ -30,7 +30,7 @@ bool InputState::consumeJump() noexcept {
     return pending;
 }
 void InputState::reset() noexcept {
-    dash_={}; pulse_={};
+    dash_={}; pulse_={}; terminal_={};
     a_ = left_ = d_ = right_ = jumpHeld_ = jumpPending_ = false;
 }
 

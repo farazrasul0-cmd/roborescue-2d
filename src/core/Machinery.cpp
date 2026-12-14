@@ -1,5 +1,6 @@
 #include "roborescue/Machinery.hpp"
 #include <random>
+#include <algorithm>
 #include <stdexcept>
 
 namespace roborescue {
@@ -17,6 +18,14 @@ Rail makeRail(const TileMap& map, Point p, float width, float height, float trav
 
 Machinery::Machinery(const TileMap& map, std::uint32_t value) : seed(value) {
     std::mt19937 random(seed);
+    for (const Point p:map.lifts()) {
+        validate(map,{p.x,p.y-128,96,140});
+        lifts.push_back({{p.x,p.y,96,12},p.y-128,p.y});
+    }
+    if (map.steam()) {
+        steam=Rect{map.steam()->x,map.steam()->y-64,32,96};
+        validate(map,*steam);
+    }
     if (map.barrier()) {
         barrier = Rect{map.barrier()->x,map.barrier()->y-64,32,96};
         validate(map,*barrier);
@@ -27,6 +36,20 @@ Machinery::Machinery(const TileMap& map, std::uint32_t value) : seed(value) {
         obstacle = makeRail(map,*map.obstacle(),24,32,48,speed);
     }
     if (map.platform()) platform = makeRail(map,*map.platform(),96,12,64,48);
+}
+
+void Lift::step(float dt,const TileMap& map,Rect rider,bool standing) noexcept {
+    if (wait>0) { --wait; return; }
+    const float next=std::clamp(box.y+speed*dt,top,bottom);
+    rider.y+=next-box.y;
+    // Reverse before a carried player could enter a ceiling or wall.
+    if (standing && map.intersectsSolid(rider)) {
+        speed=-speed;
+        wait=30;
+        return;
+    }
+    box.y=next;
+    if (next==top || next==bottom) { speed=-speed; wait=60; }
 }
 
 float Rail::advance(float dt) noexcept {
@@ -48,8 +71,14 @@ Phase Machinery::phase() const noexcept {
     if (cycle<225) return Phase::Active;
     return Phase::Cooling;
 }
+Phase Machinery::steamPhase() const noexcept {
+    const int tick=(cycle+90)%240;
+    return tick<100 ? Phase::Inactive : tick<160 ? Phase::Warning :
+           tick<220 ? Phase::Active : Phase::Cooling;
+}
 bool Machinery::dangerous(Rect bounds) const noexcept {
-    return (barrier && phase()==Phase::Active && intersects(bounds,*barrier)) ||
+    return (steam && steamPhase()==Phase::Active && intersects(bounds,*steam)) ||
+           (barrier && phase()==Phase::Active && intersects(bounds,*barrier)) ||
            (obstacle && intersects(bounds,obstacle->box));
 }
 }

@@ -12,7 +12,7 @@ namespace roborescue {
 class LaboratoryVisuals {
 public:
     explicit LaboratoryVisuals(const std::filesystem::path& assetRoot);
-    void prepare(const TileMap& map);
+    void prepare(const TileMap& map,Sector sector);
     void reset(const World& world);
     void step(const World& world, bool moving, bool facingLeft, float dt);
     void render(sf::RenderWindow& window, const MissionSession& session, bool facingLeft);
@@ -25,6 +25,9 @@ public:
 private:
     bool debug_=false;
     SceneRenderer scene_;
+    Sector sector_=Sector::Laboratory;
+    sf::Texture factory_,control_,security_;
+    void devices(sf::RenderTarget&,const World&) const;
     void equipment(sf::RenderTarget&,const World&) const;
     sf::Texture plate_, machinery_, foreground_, terrain_, player_, rescue_, restrained_, enemy_, objects_;
     sf::Font font_;

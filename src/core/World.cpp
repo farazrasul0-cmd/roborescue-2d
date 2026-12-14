@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <utility>
+#include <stdexcept>
 
 namespace roborescue {
 World::World(TileMap map,bool smartHounds,int startingEnergy)
@@ -17,6 +18,9 @@ World::World(TileMap map,bool smartHounds,int startingEnergy)
 
 void World::restart(InputState& input) {
     input.reset();
+    map_.unlock(map_.terminals().empty());
+    switches_.assign(map_.terminals().size(),false);
+    coreTick_=-1;
     machines_=Machinery(map_);
     repairs_.assign(map_.repairs().size(),true);
     player_.reset(map_.spawn().x, map_.spawn().y);
@@ -30,6 +34,8 @@ void World::restart(InputState& input) {
     for (const Point& marker : map_.enemies()) {
         const int row = static_cast<int>(marker.y / config::tileSize) + 1;
         const int column = static_cast<int>(marker.x / config::tileSize);
+        const char kind=map_.at(column,row-1);
+        const float width=kind=='A'?32.f:24.f;
         int first = column, last = column;
         while (first > 0 && map_.solid(first - 1, row) && !map_.solid(first-1,row-1)) --first;
         while (last + 1 < map_.width() && map_.solid(last + 1, row) && !map_.solid(last+1,row-1)) ++last;
@@ -37,15 +43,58 @@ void World::restart(InputState& input) {
                             smartHounds_ ? std::max(first*config::tileSize*1.0f,
                                                           marker.x-2*config::tileSize) :
                                                  first*config::tileSize*1.0f,
-                            smartHounds_ ? std::min((last+1)*config::tileSize-24.0f,
+                            smartHounds_ ? std::min((last+1)*config::tileSize-width,
                                                           marker.x+2*config::tileSize) :
-                                                 (last+1)*config::tileSize-24.0f, 1.0f,
-                            marker.x,marker.x,0.0f,HoundState::Patrol});
+                                                 (last+1)*config::tileSize-width, 1.0f,
+                            marker.x,marker.x,0.0f,HoundState::Patrol,kind,marker.y});
+        auto& enemy=patrols_.back();
+        if(kind=='A') enemy.y=marker.y-4;
+        if(kind=='D') enemy.y=marker.y-108;
+        if(kind=='U') enemy.direction=-1;
+        if(map_.intersectsSolid(enemy.body())) throw std::runtime_error("Invalid enemy clearance");
     }
     health_ = config::initialHealth;
     energy_ = startingEnergy_;
     abilities_={};
     invulnerability_ = 0.0f;
+}
+
+unsigned World::online() const noexcept {
+    return static_cast<unsigned>(std::count(switches_.begin(),switches_.end(),true));
+}
+std::optional<std::size_t> World::nearbyTerminal() const noexcept {
+    const Point center{player_.x()+28,player_.y()+36};
+    for(std::size_t i=0;i<switches_.size();++i) {
+        const auto p=map_.terminals()[i];
+        const Point key{p.x+16,p.y};
+        if (!switches_[i] && std::hypot(center.x-key.x,center.y-key.y)<=74 &&
+            unobstructed(map_,center,key)) return i;
+    }
+    return std::nullopt;
+}
+CoreState World::coreState() const noexcept {
+    if (!map_.core() || coreTick_<0) return CoreState::Dormant;
+    if (map_.unlocked()) return CoreState::Disabled;
+    if (coreTick_<75) return CoreState::Warning;
+    if (coreTick_<135) return CoreState::Active;
+    return CoreState::Cooling;
+}
+Rect World::coreField() const noexcept {
+    if (!map_.core()) return {};
+    const auto p=*map_.core();
+    return {p.x-16,p.y-64,64,96};
+}
+void World::security(InputState& input) noexcept {
+    if (map_.core() && !map_.unlocked() &&
+        (coreTick_>=0 || player_.x()>map_.core()->x-350))
+        coreTick_=(coreTick_+1)%300;
+    if (input.consumeTerminal()) {
+        if (const auto index=nearbyTerminal()) {
+            switches_[*index]=true;
+            machines_.barrier.reset();
+            map_.unlock(online()==switches_.size());
+        }
+    }
 }
 
 void World::useAbilities(InputState& input) noexcept {
@@ -95,12 +144,27 @@ void World::step(InputState& input, float dt) noexcept {
     const auto& deck=machines_.platform;
     const float previousX=deck ? deck->box.x : 0;
     machines_.advance(dt);
-    player_.step(input,map_,dt,deck ? &deck->box : nullptr,deck ? deck->box.x-previousX : 0,
-                 abilities_.dashTicks ? abilities_.direction : 0);
+    const Rect* support=deck ? &deck->box : nullptr;
+    float dx=deck ? deck->box.x-previousX : 0, dy=0;
+    const Rect rider=player_.bounds();
+    for(auto& lift:machines_.lifts) {
+        const float old=lift.box.y;
+        const bool riding=player_.grounded() && std::abs(rider.y+rider.height-old)<0.001f &&
+            rider.x<lift.box.x+lift.box.width && rider.x+rider.width>lift.box.x;
+        lift.step(dt,map_,rider,riding);
+        if (rider.x+64>lift.box.x && rider.x<lift.box.x+lift.box.width+8) {
+            support=&lift.box;
+            dx=0;
+            dy=lift.box.y-old;
+        }
+    }
+    player_.step(input,map_,dt,support,dx,abilities_.dashTicks ? abilities_.direction : 0,dy);
+    security(input);
     const Rect bounds = player_.bounds();
     if (bounds.y > map_.pixelHeight()) { stats_.damage+=health_; health_ = 0; return; }
 
-    if (invulnerability_<=0 && machines_.dangerous(bounds)) {
+    if (invulnerability_<=0 && (machines_.dangerous(bounds) ||
+        (coreState()==CoreState::Active && intersects(bounds,coreField())))) {
         --health_; ++stats_.damage;
         invulnerability_=config::invulnerabilitySeconds;
     }
@@ -119,7 +183,10 @@ void World::step(InputState& input, float dt) noexcept {
             if (enemy.x >= enemy.right) { enemy.x = enemy.right; enemy.direction = -1.0f; }
             if (enemy.x <= enemy.left) { enemy.x = enemy.left; enemy.direction = 1.0f; }
         }
-        if (enemy.state!=HoundState::Disabled && invulnerability_ <= 0.0f && intersects(bounds, {enemy.x, enemy.y, 24.0f, 28.0f})) {
+        const bool hit=enemy.kind=='U' ?
+            enemy.state==HoundState::Pursue && intersects(bounds,enemy.field()) :
+            enemy.state!=HoundState::Disabled && intersects(bounds,enemy.body());
+        if (hit && invulnerability_<=0) {
             --health_; ++stats_.damage;
             invulnerability_ = config::invulnerabilitySeconds;
         }
@@ -152,7 +219,7 @@ void World::step(InputState& input, float dt) noexcept {
             ++stats_.rescues;
         }
     }
-    if (map_.exit() && rescued() == rescueActive_.size() &&
+    if (map_.exit() && ready() &&
         intersects(bounds, {map_.exit()->x, map_.exit()->y, 32.0f, 32.0f})) {
         complete_=true;
         ++stats_.levels;
@@ -166,7 +233,26 @@ void World::advanceHound(Patrol& hound,float dt) noexcept {
     }
     const Point sensor{hound.x+12.0f,hound.y+11.0f};
     const Point target{player_.x()+28.0f,player_.y()+36.0f};
-    const bool sees=houndCanSee(map_,sensor,hound.direction,target);
+    const bool aerial=hound.kind=='D';
+    const bool sees=aerial ?
+        std::abs(sensor.x-target.x)<=215 && std::abs(sensor.y-target.y)<=158 &&
+        unobstructed(map_,sensor,target) : houndCanSee(map_,sensor,hound.direction,target);
+    if (hound.kind=='U') {
+        // Turret uses suspicion as its warning, pursuit as discharge and search as cooldown.
+        hound.timer+=dt;
+        if (hound.state==HoundState::Return) hound.state=HoundState::Patrol;
+        if (hound.state==HoundState::Patrol) {
+            if (sees) { hound.state=HoundState::Suspicious; hound.timer=0; }
+            else if (hound.timer>=2) { hound.direction=-hound.direction; hound.timer=0; }
+        } else if (hound.state==HoundState::Suspicious && hound.timer>=1.25f) {
+            hound.state=HoundState::Pursue; hound.timer=0;
+        } else if (hound.state==HoundState::Pursue && hound.timer>=0.75f) {
+            hound.state=HoundState::Search; hound.timer=0;
+        } else if (hound.state==HoundState::Search && hound.timer>=3) {
+            hound.state=HoundState::Patrol; hound.timer=0;
+        }
+        return;
+    }
     if (sees) hound.lastKnownX=target.x;
     switch(hound.state) {
     case HoundState::Disabled: return;
@@ -201,7 +287,17 @@ void World::advanceHound(Patrol& hound,float dt) noexcept {
     }
     if (hound.state==HoundState::Return)
         hound.direction=hound.home>=hound.x ? 1.0f:-1.0f;
+    if (hound.kind=='A') speed*=0.72f;
+    const float oldX=hound.x;
     hound.x=std::clamp(hound.x+hound.direction*speed*dt,hound.left,hound.right);
+    if (map_.intersectsSolid(hound.body())) { hound.x=oldX; hound.direction=-hound.direction; }
+    if (aerial) {
+        const float oldY=hound.y;
+        const float destination=hound.baseY+(hound.state==HoundState::Pursue ?
+            -76.f : -108.f+14.f*std::sin(stats_.ticks*0.04f));
+        hound.y+=std::clamp(destination-hound.y,-48*dt,48*dt);
+        if (map_.intersectsSolid(hound.body())) hound.y=oldY;
+    }
     if (hound.x>=hound.right && hound.direction>0) hound.direction=-1.0f;
     if (hound.x<=hound.left && hound.direction<0) hound.direction=1.0f;
 }
@@ -209,7 +305,7 @@ std::vector<World::EnemyView> World::enemies() const {
     std::vector<EnemyView> result;
     result.reserve(patrols_.size());
     for (const Patrol& patrol : patrols_)
-        result.push_back({patrol.x, patrol.y, patrol.direction,patrol.state});
+        result.push_back({patrol.x, patrol.y, patrol.direction,patrol.state,patrol.kind,patrol.body(),patrol.field()});
     return result;
 }
 

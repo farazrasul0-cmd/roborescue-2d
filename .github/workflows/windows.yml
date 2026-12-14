@@ -1,4 +1,4 @@
-name: Windows Phase 4.1D2 Advanced Gameplay
+name: Windows Phase 4.1E Complete Campaign
 on:
   push:
     branches: [main, docs/pre-phase-1-planning, feat/phase-1-playable-foundation, feat/phase-2-platform-physics, feat/phase-3-complete-mission, feat/phase-4-levels-and-visuals, feat/phase-4.1-advanced-gameplay-visual-overhaul]
@@ -13,7 +13,10 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Validate production maps
-        run: python scripts/validate_maps.py
+        run: |
+          python scripts/validate_maps.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python scripts/test_validate_maps.py
       - name: Configure
         run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON
       - name: Build Debug
@@ -26,11 +29,11 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure
       - name: Package Release and audit dependencies
         shell: pwsh
-        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-Phase4.1D2-AdvancedGameplay-Windows-x64 -LaunchGuide docs/PHASE4_1D2_WINDOWS_LAUNCH.txt
+        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-Phase4.1E-CompleteCampaign-Windows-x64 -LaunchGuide docs/PHASE4_1E_WINDOWS_LAUNCH.txt
       - name: Upload Windows x64 prototype
         uses: actions/upload-artifact@v4
         with:
-          name: RoboRescue-Phase4.1D2-AdvancedGameplay-Windows-x64
-          path: package/RoboRescue-Phase4.1D2-AdvancedGameplay-Windows-x64/**
+          name: RoboRescue-Phase4.1E-CompleteCampaign-Windows-x64
+          path: package/RoboRescue-Phase4.1E-CompleteCampaign-Windows-x64/**
           if-no-files-found: error
           retention-days: 30

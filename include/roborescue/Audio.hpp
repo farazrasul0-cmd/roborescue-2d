@@ -8,11 +8,11 @@ namespace roborescue {
 class Audio {
 public:
     explicit Audio(const std::filesystem::path& root);
-    void update(const World& world, Statistics before, bool grounded);
-    void music(bool playing);
+    void update(const World& world, Statistics before, bool grounded,unsigned terminals,CoreState core);
+    void music(bool playing,int sector);
     void adjust(int change);
 private:
-    enum Cue { Jump, Land, Energy, Rescue, Damage, Warning, Dash, Pulse, Complete, Repair, Lab, Count };
+    enum Cue { Jump, Land, Energy, Rescue, Damage, Warning, Dash, Pulse, Complete, Repair, Terminal, Shutdown, Lab, Factory, Control, Count };
     std::array<sf::SoundBuffer,Count> buffers_;
     std::array<sf::Sound,Count> sounds_;
     void applyVolume();

@@ -7,21 +7,21 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "CampaignRoute.hpp"
 using namespace roborescue;
 namespace {
 bool near(float a,float b) { return std::fabs(a-b)<0.04f; }
 MissionSession session(const char* const* paths) {
     std::vector<LevelDefinition> levels;
     levels.push_back({"LABORATORY",TileMap::fromFile(paths[0]),2,true});
-    levels.push_back({"FACTORY",TileMap::fromFile(paths[1]),2});
-    levels.push_back({"CONTROL CENTER",TileMap::fromFile(paths[2]),3});
+    levels.push_back({"FACTORY",TileMap::fromFile(paths[1]),3,true,Sector::Factory});
+    levels.push_back({"CONTROL CENTER",TileMap::fromFile(paths[2]),4,true,Sector::Control});
     return MissionSession(std::move(levels));
 }
 const std::vector<float>& jumps(std::size_t level) {
     static const std::vector<float> routes[] = {
         {142,315,555,903,1188,1326,1793,2038,2190,2380,2700},
-        {120,200,355,500,700,785,940,1120,1300,1400},
-        {120,200,355,500,760,890,940,1120,1300,1530,1660,1870}
+        {}, {}
     };
     return routes[level];
 }
@@ -40,14 +40,15 @@ RouteResult traverse(MissionSession& mission,InputState& input) {
     CameraController horizontal,vertical;
     vertical.reset(std::clamp(mission.world().player().y()+36.0f-viewHeight*0.55f,
                    0.0f,std::max(0.0f,mission.world().map().pixelHeight()-viewHeight)));
-    for (int frame=0;frame<1500;++frame) {
+    for (int frame=0;frame<3500;++frame) {
         const World& world=mission.world();
-        const bool jump=next<points.size() && world.player().grounded() &&
+        const bool jump=mission.levelIndex()==0 && next<points.size() && world.player().grounded() &&
                         world.player().x()>=points[next];
-        input.setJump(jump);
+        if (!mission.levelIndex()) input.setJump(jump);
         if (jump) ++next;
+        if (mission.levelIndex()>0) routeInput(world,input,false);
         mission.step(input,config::fixedStepSeconds);
-        if (mission.levelIndex()==0) {
+        {
             const Player& player=world.player();
             horizontal.step(player.x()+28+75-viewWidth/2,
                             world.map().pixelWidth()-viewWidth,config::fixedStepSeconds);
@@ -66,7 +67,7 @@ RouteResult traverse(MissionSession& mission,InputState& input) {
             result.upper |= near(feet,704.0f);
         }
         for (const auto enemy:world.enemies())
-            result.unsafeEnemy |= world.map().intersectsSolid({enemy.x,enemy.y,24,28});
+            result.unsafeEnemy |= world.map().intersectsSolid(enemy.body);
         if (mission.state()!=MissionState::Playing) break;
     }
     result.reached=mission.state()==MissionState::Complete || mission.state()==MissionState::Victory;
@@ -105,13 +106,13 @@ bool test(const std::string& name,const char* const* paths) {
     if (name=="level_maps") {
         return mission.levelCount()==3 && mission.levelIndex()==0 &&
             mission.world().map().rescues().size()==2 &&
-            TileMap::fromFile(paths[1]).rescues().size()==2 &&
-            TileMap::fromFile(paths[2]).rescues().size()==3 &&
+            TileMap::fromFile(paths[1]).rescues().size()==3 &&
+            TileMap::fromFile(paths[2]).rescues().size()==4 &&
             TileMap::fromFile(paths[2]).exit().has_value();
     }
     if (name=="invalid_counts") {
         try {
-            std::vector<LevelDefinition> invalid{{"BAD",TileMap::fromFile(paths[1]),3}};
+            std::vector<LevelDefinition> invalid{{"BAD",TileMap::fromFile(paths[1]),2}};
             (void)MissionSession(std::move(invalid));return false;
         } catch (const std::runtime_error&) {return true;}
     }
@@ -188,8 +189,8 @@ bool test(const std::string& name,const char* const* paths) {
             }
             const auto result=traverse(mission,input);
             if (mission.totals().levels!=level+1 || mission.totals().rescues!=
-                (level==0 ? 2u : level==1 ? 4u : 7u)) return false;
-            if (!result.reached || result.penetrated || result.unsafeEnemy ||
+                (level==0 ? 2u : level==1 ? 5u : 9u)) return false;
+            if (!result.framed || !result.reached || result.penetrated || result.unsafeEnemy ||
                 mission.world().rescued()!=mission.world().map().rescues().size() || !allCollected(mission.world()) ||
                 mission.world().health()<=0) return false;
             if (name=="level1_route" && level==0) return mission.state()==MissionState::Complete;
@@ -206,6 +207,8 @@ bool test(const std::string& name,const char* const* paths) {
                     mission.world().rescued()!=0) return false;
             }
         }
+        if (mission.totals().score()!=8675 || mission.totals().repairs!=5 ||
+            mission.totals().cells!=21 || mission.totals().damage!=0) return false;
         if (name=="victory_replay") {
             mission.start(input);
             return mission.levelIndex()==0 && mission.state()==MissionState::Playing &&

@@ -7,6 +7,7 @@
 #include <vector>
 
 namespace roborescue {
+enum class CoreState { Dormant, Warning, Active, Cooling, Disabled };
 enum class HoundState { Patrol, Suspicious, Pursue, Search, Return, Disabled };
 struct Statistics {
     unsigned ticks=0, rescues=0, cells=0, repairs=0, damage=0, dashes=0, pulses=0, levels=0;
@@ -46,12 +47,26 @@ public:
     }
     [[nodiscard]] std::size_t rescued() const noexcept { return stats_.rescues; }
     [[nodiscard]] bool complete() const noexcept { return complete_; }
-    struct EnemyView { float x, y, direction; HoundState state; };
+    struct EnemyView {
+        float x, y, direction;
+        HoundState state;
+        char kind;
+        Rect body, field;
+    };
+    std::optional<std::size_t> nearbyTerminal() const noexcept;
+    bool activated(std::size_t i) const noexcept { return switches_[i]; }
+    unsigned online() const noexcept;
+    CoreState coreState() const noexcept;
+    Rect coreField() const noexcept;
+    bool ready() const noexcept { return rescued()==map_.rescues().size() && map_.unlocked(); }
     [[nodiscard]] std::vector<EnemyView> enemies() const;
     [[nodiscard]] float invulnerability() const noexcept { return invulnerability_; }
 
 private:
     TileMap map_;
+    std::vector<bool> switches_;
+    int coreTick_=-1;
+    void security(InputState& input) noexcept;
     Machinery machines_;
     std::vector<bool> repairs_;
     int startingEnergy_;
@@ -68,6 +83,13 @@ private:
         float x, y, left, right, direction;
         float home=0.0f, lastKnownX=0.0f, timer=0.0f;
         HoundState state=HoundState::Patrol;
+        char kind='M';
+        float baseY=0;
+        Rect body() const noexcept {
+            if(kind=='A') return {x,y,30,36};
+            return {x,y,24,28};
+        }
+        Rect field() const noexcept { return {x-36,y-36,96,64}; }
     };
     std::vector<Patrol> patrols_;
     bool complete_ = false;

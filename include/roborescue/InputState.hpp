@@ -10,6 +10,8 @@ public:
     void gainFocus() noexcept;
     void setJump(bool pressed) noexcept;
     [[nodiscard]] bool consumeJump() noexcept;
+    void setTerminal(bool down) noexcept { if (focused_) terminal_.set(down); }
+    bool consumeTerminal() noexcept { return terminal_.consume(); }
     void setDash(bool down) noexcept { if (focused_) dash_.set(down); }
     void setPulse(bool down) noexcept { if (focused_) pulse_.set(down); }
     bool consumeDash() noexcept { return dash_.consume(); }
@@ -23,7 +25,7 @@ private:
         void set(bool pressed) noexcept { pending |= pressed && !down; down=pressed; }
         bool consume() noexcept { const bool p=pending; pending=false; return p; }
     };
-    Button dash_, pulse_;
+    Button dash_, pulse_, terminal_;
     bool focused_ = true;
     bool a_ = false;
     bool left_ = false;

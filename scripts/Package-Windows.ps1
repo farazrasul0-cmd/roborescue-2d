@@ -35,13 +35,13 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
     if ($PackageName -like 'RoboRescue-Phase4.1*-Windows-x64') {
         $visualDirectories = @('backgrounds', 'fonts', 'sprites', 'tilesets', 'shaders')
         if ($PackageName -notlike '*Phase4.1B*' -and $PackageName -notlike '*Phase4.1C*' -and
-            $PackageName -notlike '*Phase4.1D*') {
+            $PackageName -notlike '*Phase4.1E*') {
             $visualDirectories += 'effects'
         }
-        if ($PackageName -like '*Phase4.1D2*') {
+        if ($PackageName -like '*Phase4.1E*') {
             $visualDirectories += 'audio'
             Copy-Item -LiteralPath 'build/bin/Release/openal32.dll','build/bin/Release/SFML-LICENSE.md','docs/OpenAL-LGPL-2.1.txt' -Destination $package
-            foreach ($cue in @('jump','land','energy','rescue','damage','warning','dash','emp','complete','repair','laboratory')) {
+            foreach ($cue in @('jump','land','energy','rescue','damage','warning','dash','emp','complete','repair','laboratory','factory','control','terminal','shutdown')) {
                 if ((Get-Item "build/bin/Release/assets/audio/$cue.wav").Length -le 44) {
                     throw "Empty audio file: $cue"
                 }
@@ -56,7 +56,7 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
         }
         $requiredAssets = if ($PackageName -like '*Phase4.1B*' -or
                               $PackageName -like '*Phase4.1C*' -or
-                              $PackageName -like '*Phase4.1D*') {
+                              $PackageName -like '*Phase4.1E*') {
             @('backgrounds/laboratory_plate.png', 'backgrounds/laboratory_machinery_v2.png',
               'sprites/player/rescue_unit_v2.png', 'sprites/player/FRAMES.txt',
               'tilesets/laboratory_terrain_v2.png', 'shaders/laboratory_composite.frag',
@@ -70,8 +70,9 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
                 throw "Required Level 1 visual asset missing: $required"
             }
         }
-        if ($PackageName -like '*Phase4.1D*') {
-            foreach ($required in @('sprites/rescue/restrained_survivor.png',
+        if ($PackageName -like '*Phase4.1E*') {
+            foreach ($required in @('backgrounds/factory.png','backgrounds/control.png','sprites/enemies/security.png',
+                                   'sprites/enemies/SECURITY.txt','sprites/rescue/restrained_survivor.png',
                                    'sprites/rescue/RESTRAINT_FRAMES.txt')) {
                 if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $package 'assets') $required) -PathType Leaf)) {
                     throw "Required interactive rescue asset missing: $required"
@@ -134,7 +135,7 @@ $audit = @(
     "Source commit: $sha"
     'Target: Windows x64 Release, SFML 2.6.0 statically linked'
     "VC runtime source: $crt"
-    'D2 uses the replaceable OpenAL Soft DLL from the pinned SFML x64 distribution.'
+    'Campaign uses the replaceable OpenAL Soft DLL from the pinned SFML x64 distribution.'
 
     'Direct executable imports (dumpbin /dependents):'
     $imports

@@ -5,14 +5,14 @@
 namespace roborescue {
 Audio::Audio(const std::filesystem::path& root) {
     const char* names[Count]={"jump","land","energy","rescue","damage","warning",
-                              "dash","emp","complete","repair","laboratory"};
+                              "dash","emp","complete","repair","terminal","shutdown","laboratory","factory","control"};
     for (int i=0;i<Count;++i) {
         const auto path=root/"audio"/(std::string(names[i])+".wav");
         std::error_code error;
         if (std::filesystem::is_regular_file(path,error) && buffers_[i].loadFromFile(path.string()))
             sounds_[i].setBuffer(buffers_[i]);
     }
-    sounds_[Lab].setLoop(true);
+    for(int i=Lab;i<Count;++i) sounds_[i].setLoop(true);
     applyVolume();
 }
 void Audio::adjust(int change) {
@@ -22,17 +22,25 @@ void Audio::adjust(int change) {
 }
 void Audio::applyVolume() {
     for (int i=0;i<Count;++i)
-        sounds_[i].setVolume(muted_ ? 0.f : volume_*(i==Lab ? 0.24f : 1.f));
+        sounds_[i].setVolume(muted_ ? 0.f : volume_*(i>=Lab ? 0.24f : 1.f));
 }
 void Audio::play(Cue cue) {
     if (sounds_[cue].getBuffer()) sounds_[cue].play();
 }
-void Audio::music(bool playing) {
-    if (!sounds_[Lab].getBuffer()) return;
-    if (playing && sounds_[Lab].getStatus()!=sf::Sound::Playing) play(Lab);
-    if (!playing && sounds_[Lab].getStatus()==sf::Sound::Playing) sounds_[Lab].pause();
+void Audio::music(bool playing,int sector) {
+    for(int i=Lab;i<Count;++i) {
+        if (!sounds_[i].getBuffer()) continue;
+        const bool wanted=playing && i==Lab+sector;
+        if (wanted && sounds_[i].getStatus()!=sf::Sound::Playing) sounds_[i].play();
+        if (!wanted && sounds_[i].getStatus()==sf::Sound::Playing) sounds_[i].pause();
+    }
 }
-void Audio::update(const World& w, Statistics before, bool grounded) {
+void Audio::update(const World& w,Statistics before,bool grounded,unsigned terminals,CoreState core) {
+    if (terminals!=w.online()) play(Terminal);
+    if (core!=w.coreState() && w.coreState()==CoreState::Disabled) play(Shutdown);
+    if (core!=w.coreState() && w.coreState()==CoreState::Warning) play(Warning);
+    if (w.machines().steam && w.machines().cycle==10 &&
+        std::abs(w.player().x()-w.machines().steam->x)<450) play(Warning);
     const auto& s=w.stats();
     if (grounded && w.player().velocityY()<0) play(Jump);
     if (!grounded && w.player().grounded() && before.ticks) play(Land);

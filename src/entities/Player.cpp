@@ -19,7 +19,7 @@ void Player::reset(float x, float y) noexcept {
     grounded_ = false;
 }
 
-void Player::step(InputState& input, const TileMap& map, float dt, const Rect* deck, float carry, int dashDirection) noexcept {
+void Player::step(InputState& input, const TileMap& map, float dt, const Rect* deck, float carry, int dashDirection, float verticalCarry) noexcept {
     if (dt <= 0.0f) return;
     const bool jump = input.consumeJump();
     if (jump && grounded_) {
@@ -27,6 +27,9 @@ void Player::step(InputState& input, const TileMap& map, float dt, const Rect* d
         grounded_ = false;
     }
 
+    const float oldFeet=y_+config::playerHeight;
+    if (deck && grounded_ && std::abs(oldFeet-(deck->y-verticalCarry))<0.001f &&
+        x_<deck->x+deck->width && x_+config::playerWidth>deck->x) y_+=verticalCarry;
     const float previousFeet = y_ + config::playerHeight;
     const bool riding = grounded_ && deck && std::abs(previousFeet-deck->y)<0.001f &&
         x_ < deck->x-carry+deck->width && x_+config::playerWidth > deck->x-carry;
@@ -52,7 +55,7 @@ void Player::step(InputState& input, const TileMap& map, float dt, const Rect* d
     grounded_ = false;
     const Rect vertical = bounds();
     // A one-way deck catches a descending foot crossing, never pushes from below.
-    if (deck && previousFeet<=deck->y && vertical.y+vertical.height>=deck->y &&
+    if (deck && oldFeet<=deck->y-verticalCarry+0.001f && vertical.y+vertical.height>=deck->y &&
         velocityY_>=0 && x_<deck->x+deck->width && x_+config::playerWidth>deck->x &&
         !map.intersectsSolid({x_,deck->y-config::playerHeight,config::playerWidth,config::playerHeight})) {
         y_=deck->y-config::playerHeight;
