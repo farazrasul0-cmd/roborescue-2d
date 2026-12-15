@@ -9,6 +9,11 @@
 #include <vector>
 
 namespace roborescue {
+// Keep the source coordinate system even on small software OpenGL implementations.
+struct Artwork {
+    sf::Texture texture;
+    sf::Vector2f ratio{1.f,1.f};
+};
 // Campaign presentation owns only SFML resources and deterministic visual effects.
 class LaboratoryVisuals {
 public:
@@ -31,10 +36,10 @@ private:
     bool debug_=false;
     SceneRenderer scene_;
     Sector sector_=Sector::Laboratory;
-    sf::Texture factory_,control_,security_;
+    Artwork factory_,control_,security_;
     void devices(sf::RenderTarget&,const World&) const;
     void equipment(sf::RenderTarget&,const World&) const;
-    sf::Texture plate_, machinery_, foreground_, terrain_, player_, restrained_, enemy_, objects_;
+    Artwork plate_, machinery_, foreground_, terrain_, player_, restrained_, enemy_, objects_;
     sf::Font font_;
     sf::VertexArray terrainVertices_{sf::Quads};
     sf::VertexArray supportVertices_{sf::Quads};

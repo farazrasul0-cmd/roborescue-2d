@@ -1,4 +1,8 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include "roborescue/Game.hpp"
+#include <SFML/OpenGL.hpp>
 #include "roborescue/Config.hpp"
 #include <SFML/Graphics.hpp>
 #include <SFML/System/Sleep.hpp>
@@ -106,14 +110,19 @@ void Game::handleEvents() {
 
 // Optional CI exercise. Capture actual rendered frames in the caller's working directory.
 void Game::smokeTest() {
-    sf::Texture capture;
-    if (!window_.isOpen() || !capture.create(config::windowWidth,config::windowHeight))
-        throw std::runtime_error("Cannot capture window");
+    if (!window_.isOpen() || !window_.setActive()) throw std::runtime_error("Cannot capture window");
+    const auto size=window_.getSize();
+    std::vector<sf::Uint8> pixels(size.x*size.y*4);
+    std::cout<<"Texture limit "<<sf::Texture::getMaximumSize()<<std::endl;
     auto draw=[&](const char* path) {
         visuals_.render(window_,session_,false);
-        capture.update(window_);
+        // Read the back buffer directly. A full-window texture may exceed the driver limit.
+        glReadPixels(0,0,size.x,size.y,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
+        sf::Image image;
+        image.create(size.x,size.y,pixels.data());
+        image.flipVertically();
         window_.display();
-        if (!capture.copyToImage().saveToFile(path)) throw std::runtime_error("Frame capture failed");
+        if (!image.saveToFile(path)) throw std::runtime_error("Frame capture failed");
         std::cout<<path<<" shader="<<visuals_.compositing()<<std::endl;
     };
     draw("menu.png");

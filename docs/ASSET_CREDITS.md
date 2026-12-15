@@ -40,3 +40,7 @@ The sweep, lock and discharge PCM cues are original AI-assisted synthesis in scr
 ## Phase 5 RC1
 
 The runtime package uses five background PNGs, one metallic tileset, the player, two enemy sheets, the restrained unit and the object sheet. The earlier survivor and two historical test maps stay in source. UI panels and lights are drawn by project C++ code. laboratory_composite.frag is project GLSL for background light and vignette. The three loop tracks and 20 cues include new pursuit, barrier and guardian events. All 23 WAV files come from AI-assisted scripts/synthesize.py. No external samples. Preserve the SFML and OpenAL notices and Liberation font license. VC runtime libraries come from the Visual Studio redistributable directory. Distribution beyond course review requires the operator to confirm applicable redistribution terms.
+
+## Limited graphics drivers
+
+The initial Windows runner exposed a 1024 px texture limit. Larger uploads prevented startup even in fallback mode. RC1 now caps each uploaded dimension to the driver limit and remaps atlas coordinates and background scaling. Files, world dimensions and physics are unchanged. Very limited drivers can show reduced detail, direct rendering and no vertical sync. The hosted graphics check uses framebuffer readback and null audio.

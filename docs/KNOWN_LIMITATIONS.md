@@ -6,3 +6,7 @@
 - Settings and scores last for the session. No saved game or persistent leaderboard. Missed objectives require backtracking or restarting the current sector. Automated routes cannot exhaust all player inputs.
 - Use Windows 10/11 x64 with working graphics drivers and audio output. Keep the full extracted folder together. If narrow-path asset loading fails, retry in a short ASCII path. CI uses a developer image. Independent clean-machine launch, sound quality and operator performance remain pending.
 - This is a release candidate under review. No final academic submission or publication is implied.
+
+## Limited graphics drivers
+
+The initial Windows runner exposed a 1024 px texture limit. Larger uploads prevented startup even in fallback mode. RC1 now caps each uploaded dimension to the driver limit and remaps atlas coordinates and background scaling. Files, world dimensions and physics are unchanged. Very limited drivers can show reduced detail, direct rendering and no vertical sync. The hosted graphics check uses framebuffer readback and null audio.

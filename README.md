@@ -84,3 +84,7 @@ Extract to a writable local folder. Keep assets and DLLs together. To diagnose l
 The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **Phase 4.1C visibility/floor checks were operator-reported PASS on its own commit; D2 approval is recorded above. E passed with the reported lag. See the jump retest in LAUNCH.txt.** No revised-build screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. RC1 is a review build. Final release and submission are pending.
 
 [Proposal](docs/PROJECT_PROPOSAL.md) · [Game design](docs/GAME_DESIGN.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Week 14](docs/weekly_reports/WEEK_14.md) · [Contributor guidance](AGENTS.md).
+
+## Limited graphics drivers
+
+The initial Windows runner exposed a 1024 px texture limit. Larger uploads prevented startup even in fallback mode. RC1 now caps each uploaded dimension to the driver limit and remaps atlas coordinates and background scaling. Files, world dimensions and physics are unchanged. Very limited drivers can show reduced detail, direct rendering and no vertical sync. The hosted graphics check uses framebuffer readback and null audio.

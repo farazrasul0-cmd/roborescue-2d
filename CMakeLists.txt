@@ -138,7 +138,8 @@ if(ROBORESCUE_BUILD_GAME)
     add_executable(roborescue src/main.cpp src/core/Audio.cpp src/core/Game.cpp
         src/core/LaboratoryVisuals.cpp src/core/SceneRenderer.cpp)
     set_target_properties(roborescue PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-    target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics sfml-audio)
+    find_package(OpenGL REQUIRED)
+    target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics sfml-audio OpenGL::GL)
     target_compile_features(roborescue PRIVATE cxx_std_17)
     roborescue_warnings(roborescue)
     add_custom_command(TARGET roborescue POST_BUILD

@@ -6,7 +6,8 @@
 
 namespace roborescue {
 SceneRenderer::SceneRenderer(const std::filesystem::path& root) {
-    targetsReady_ = scene_.create(config::windowWidth,config::windowHeight) &&
+    targetsReady_ = sf::Texture::getMaximumSize()>=config::windowWidth &&
+                    scene_.create(config::windowWidth,config::windowHeight) &&
                     lightMap_.create(config::windowWidth,config::windowHeight);
     shadersReady_ = targetsReady_ && sf::Shader::isAvailable() &&
         composite_.loadFromFile((root/"shaders/laboratory_composite.frag").string(),

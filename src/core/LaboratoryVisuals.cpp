@@ -25,10 +25,34 @@ void halo(sf::RenderTarget& target,float x,float y,float radius,sf::Color color,
     }
     target.draw(fan.data(),fan.size(),sf::TriangleFan,sf::BlendAdd);
 }
-void load(sf::Texture& texture, const std::filesystem::path& path) {
-    if (!texture.loadFromFile(path.string()))
-        throw std::runtime_error("Missing visual asset: " + path.string());
-    texture.setSmooth(true);
+void upload(Artwork& art,const sf::Image& source) {
+    const auto size=source.getSize();
+    const auto limit=sf::Texture::getMaximumSize();
+    if (!limit || !size.x || !size.y) throw std::runtime_error("Invalid graphics context or image");
+    const sf::Vector2u dest{std::min(size.x,limit),std::min(size.y,limit)};
+    sf::Image reduced;
+    if (dest!=size) {
+        // Resize only the upload. Source PNGs, sprite anchors and collision stay unchanged.
+        reduced.create(dest.x,dest.y);
+        for(unsigned y=0;y<dest.y;++y)
+            for(unsigned x=0;x<dest.x;++x)
+                reduced.setPixel(x,y,source.getPixel(x*size.x/dest.x,y*size.y/dest.y));
+    }
+    art.ratio={float(dest.x)/size.x,float(dest.y)/size.y};
+    if (!art.texture.loadFromImage(dest==size ? source : reduced))
+        throw std::runtime_error("Texture upload failed");
+    art.texture.setSmooth(true);
+}
+void load(Artwork& art,const std::filesystem::path& path) {
+    sf::Image image;
+    if (!image.loadFromFile(path.string()))
+        throw std::runtime_error("Missing visual asset: "+path.string());
+    upload(art,image);
+}
+sf::Sprite layer(const Artwork& art,float scale) {
+    sf::Sprite sprite(art.texture);
+    sprite.setScale(scale/art.ratio.x,scale/art.ratio.y);
+    return sprite;
 }
 void panel(sf::RenderTarget& target, sf::FloatRect box, sf::Color fill,
            sf::Color outline=sf::Color::Transparent) {
@@ -38,13 +62,17 @@ void panel(sf::RenderTarget& target, sf::FloatRect box, sf::Color fill,
     if (outline.a) shape.setOutlineThickness(1.0f);
     target.draw(shape);
 }
-void anchored(sf::RenderTarget& target, const sf::Texture& texture, sf::IntRect rect,
+void anchored(sf::RenderTarget& target, const Artwork& art, sf::IntRect rect,
               float centerX,float bottomY,float scale,bool flip=false,
               sf::Color tint=sf::Color::White) {
-    sf::Sprite sprite(texture,rect);
-    sprite.setOrigin(rect.width/2.0f,static_cast<float>(rect.height));
+    const auto uv=art.ratio;
+    const int x=int(std::round(rect.left*uv.x)), y=int(std::round(rect.top*uv.y));
+    const int w=std::max(1,int(std::round((rect.left+rect.width)*uv.x))-x);
+    const int h=std::max(1,int(std::round((rect.top+rect.height)*uv.y))-y);
+    sf::Sprite sprite(art.texture,{x,y,w,h});
+    sprite.setOrigin(w/2.0f,static_cast<float>(h));
     sprite.setPosition(centerX,bottomY);
-    sprite.setScale(flip?-scale:scale,scale);
+    sprite.setScale((flip?-scale:scale)*rect.width/w,scale*rect.height/h);
     sprite.setColor(tint);
     target.draw(sprite);
 }
@@ -83,9 +111,8 @@ LaboratoryVisuals::LaboratoryVisuals(const std::filesystem::path& root) : scene_
     for(unsigned y=0;y<atlas.getSize().y;++y)
         for(unsigned x=0;x<atlas.getSize().x;++x)
             if(atlas.getPixel(x,y).a<115) atlas.setPixel(x,y,sf::Color::Transparent);
-    if(!security_.loadFromImage(atlas)) throw std::runtime_error("Cannot upload security sprites");
-    security_.setSmooth(true);
-    security_.generateMipmap();
+    upload(security_,atlas);
+    if (sf::Texture::getMaximumSize()>=2048) security_.texture.generateMipmap();
     load(terrain_,root/"tilesets/laboratory_terrain_v2.png");
     load(player_,root/"sprites/player/rescue_unit_v2.png");
     load(restrained_,root/"sprites/rescue/restrained_survivor.png");
@@ -109,7 +136,7 @@ void LaboratoryVisuals::prepare(const TileMap& map,Sector sector) {
                 {static_cast<float>(src.left+src.width),static_cast<float>(src.top+src.height)},
                 {static_cast<float>(src.left),static_cast<float>(src.top+src.height)}
             }};
-            for (std::size_t i=0;i<4;++i) terrainVertices_.append(sf::Vertex(pos[i],uv[i]));
+            for (std::size_t i=0;i<4;++i) terrainVertices_.append(sf::Vertex(pos[i],sf::Vector2f{uv[i].x*terrain_.ratio.x,uv[i].y*terrain_.ratio.y}));
             if (!map.solid(col,row-1)) {
                 // Adjacent segments join into one continuous metallic platform lip.
                 terrainHighlights_.append(sf::Vertex({x,y+1},sf::Color(190,213,215,230)));
@@ -194,8 +221,7 @@ void LaboratoryVisuals::background(sf::RenderTarget& target,float cameraX,float 
     target.setView(target.getDefaultView());
     if (sector_!=Sector::Laboratory) {
         const bool factory=sector_==Sector::Factory;
-        sf::Sprite backdrop(factory?factory_:control_);
-        backdrop.setScale(1.08f,1.08f);
+        auto backdrop=layer(factory?factory_:control_,1.08f);
         backdrop.setColor(sf::Color(177,184,194));
         backdrop.setPosition(-cameraX*0.105f,-75-cameraY*0.30f);
         target.draw(backdrop);
@@ -207,19 +233,16 @@ void LaboratoryVisuals::background(sf::RenderTarget& target,float cameraX,float 
         }
         return;
     }
-    sf::Sprite plate(plate_);
-    plate.setScale(0.85f,0.85f);
+    auto plate=layer(plate_,0.85f);
     const float plateTravel=std::max(0.0f,plate.getGlobalBounds().width-config::windowWidth);
     plate.setPosition(-std::min(cameraX*0.24f,plateTravel),-39.0f-cameraY*0.03f);
     target.draw(plate);
-    sf::Sprite machine(machinery_);
-    machine.setScale(0.86f,0.86f);
+    auto machine=layer(machinery_,0.86f);
     const float machineTravel=std::max(0.0f,machine.getGlobalBounds().width-config::windowWidth);
     machine.setPosition(-std::min(cameraX*0.31f,machineTravel),-78.0f-cameraY*0.06f);
     machine.setColor(sf::Color(225,229,228,162));
     target.draw(machine);
-    sf::Sprite frame(foreground_);
-    frame.setScale(0.85f,0.85f);
+    auto frame=layer(foreground_,0.85f);
     const float frameTravel=std::max(0.0f,frame.getGlobalBounds().width-config::windowWidth);
     frame.setPosition(-std::min(cameraX*0.48f,frameTravel),-14.0f-cameraY*0.04f);
     frame.setColor(sf::Color(210,220,220,125));
@@ -756,7 +779,7 @@ void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& se
     scene_.finish(window,lights);
     if (session.state()==MissionState::Playing) {
         window.setView(sf::View(sf::FloatRect(cameraX,cameraY,viewWidth,viewHeight)));
-        sf::RenderStates tiles;tiles.texture=&terrain_;
+        sf::RenderStates tiles;tiles.texture=&terrain_.texture;
         window.draw(supportVertices_);
         window.draw(terrainVertices_,tiles);
         window.draw(terrainHighlights_);

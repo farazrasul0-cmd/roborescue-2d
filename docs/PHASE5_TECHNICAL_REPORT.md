@@ -34,3 +34,7 @@ GCC passed 180 distinct cases with warnings treated as errors and again with Add
 ## Deployment
 
 Windows RC1 builds the feature head with pinned SFML 2.6.0 on VS 2022 and runs CTest twice. The workflow checks imports, executable-relative PNG and map loading from a path with spaces, and failure on a missing map. A separate hosted graphics probe attempts menu and two gameplay frames using null audio. Inspect the actual workflow log for outcomes. This runner has development tools. Use FINAL_ACCEPTANCE_CHECKLIST.md for real-device verification. Optional persistent scores and settings remain deferred.
+
+## Limited graphics drivers
+
+The initial Windows runner exposed a 1024 px texture limit. Larger uploads prevented startup even in fallback mode. RC1 now caps each uploaded dimension to the driver limit and remaps atlas coordinates and background scaling. Files, world dimensions and physics are unchanged. Very limited drivers can show reduced detail, direct rendering and no vertical sync. The hosted graphics check uses framebuffer readback and null audio.
