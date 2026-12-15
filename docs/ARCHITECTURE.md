@@ -89,3 +89,7 @@ TileMap reads W for longer lifts. Machinery validates a 96 px wide sweep and mov
 ## Interface and upper-floor revision
 
 World emits ScanEvent for one tick on a nearby scanner direction change, detection or discharge. Audio maps these to preloaded buffers. Machinery computes a staggered 240-tick phase for each Z field. Drawing and collision use the same 32 by 96 rectangle and phase. LaboratoryVisuals::screen shares one frame across nonplaying states.
+
+## Phase 5 RC1
+
+Game::run processes input before a capped 60 Hz accumulator. Scene changes, pause and focus boundaries discard elapsed debt. LaboratoryVisuals builds one enemy snapshot into reusable storage, culls distant effects and draws the HUD only during play. SceneRenderer bypasses off-screen composition on LOW or unsupported hardware. FrameStats holds 240 rows. F12 explicitly writes a snapshot. Audio switches loops on state changes and keeps one preloaded channel per cue. The renderer and audio never determine simulation state.

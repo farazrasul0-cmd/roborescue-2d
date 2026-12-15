@@ -166,3 +166,7 @@ F06, F07 and F13 now require two additional lifts in each later sector. F10 and 
 ## Interface and upper-floor revision
 
 F01/F09/F10 share the results layout for every full-screen state. F12 adds scanner sound transitions. F13 adds timed electrical gates and two jump strips per upper walkway. Graphical, audio and frame-time acceptance remain pending.
+
+## Phase 5 RC1
+
+F01–F13 retain campaign behavior under automated regression. F14 covers only the guardian. Q01 and Q03 have CI and package checks, with external machine reproduction still pending. Q02 remains unverified until measured on the intended Windows PC. Q04 and Q05 evidence includes credits, mapping and the demonstration guide. See [P5 checks](FINAL_ACCEPTANCE_CHECKLIST.md) for remaining operator evidence.

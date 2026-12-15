@@ -15,11 +15,11 @@ The Phase 4.1B artwork was generated for this project using OpenAI image generat
 
 The midground, foreground, player, sentry, survivor, props and terrain were newly generated for the Phase 4.1B iteration. Earlier small vector PNGs and diagrammatic parallax layers were removed from the package. `docs/evidence/phase4_1_before.webp` is a genuine gameplay screenshot supplied by the operator of the previous candidate; no Phase 4.1B gameplay screenshot has been provided.
 
-`fonts/LiberationSans-Regular.ttf` is the unmodified **Liberation Sans** font from Red Hat/Google, https://github.com/liberationfonts, under SIL Open Font License 1.1. Its full copyright/license notice is bundled as `fonts/OFL-Liberation.txt`. The C++ code and original text maps are project work. SFML 2.6.0 is pinned to source commit `11b73743c42cf7ecd7c596ba83fdbf1150ffa96c` and statically linked. No normal map or audio asset is included.
+`fonts/LiberationSans-Regular.ttf` is the unmodified **Liberation Sans** font from Red Hat/Google, https://github.com/liberationfonts, under SIL Open Font License 1.1. Its full copyright/license notice is bundled as `fonts/OFL-Liberation.txt`. The C++ code and original text maps are project work. SFML 2.6.0 is pinned to source commit `11b73743c42cf7ecd7c596ba83fdbf1150ffa96c` and statically linked. RC1 includes three authored production maps and synthesized audio.
 
 ## Phase 4.1D captive survivor
 
-`assets/sprites/rescue/restrained_survivor.png` is a new AI-assisted original RGBA output made for this project using OpenAI image generation from a project-specific prompt on 2026-12-11 (Asia/Shanghai). It is 1536 × 1024 with six 512 × 512 cells in 3 × 2 order: captive slumped, chained/straining, tool unlocking, visor waking with chains detached, rising and free standing. `assets/sprites/rescue/RESTRAINT_FRAMES.txt` records cell rectangles, scale 0.125 and the center-bottom foot anchor. The output is copied as generated; the SFML renderer selects source rectangles without image modification. Applicable rights follow the OpenAI output terms. This is AI-assisted artwork, not a hand-painted student illustration. The earlier `survivor_v2.png` remains packaged for provenance and later-level design; the laboratory uses the restrained sheet. No external audio was added.
+`assets/sprites/rescue/restrained_survivor.png` is a new AI-assisted original RGBA output made for this project using OpenAI image generation from a project-specific prompt on 2026-12-11 (Asia/Shanghai). It is 1536 × 1024 with six 512 × 512 cells in 3 × 2 order: captive slumped, chained/straining, tool unlocking, visor waking with chains detached, rising and free standing. `assets/sprites/rescue/RESTRAINT_FRAMES.txt` records cell rectangles, scale 0.125 and the center-bottom foot anchor. The output is copied as generated; the SFML renderer selects source rectangles without image modification. Applicable rights follow the OpenAI output terms. This is AI-assisted artwork, not a hand-painted student illustration. The earlier survivor_v2.png is kept in source only. All sectors use the restrained sheet. No external audio was added.
 
 ## D2 sound and runtime
 
@@ -36,3 +36,7 @@ The results portrait reuses the player atlas. Updated effects, lift dock chime a
 ## Interface and upper-floor revision
 
 The sweep, lock and discharge PCM cues are original AI-assisted synthesis in scripts/synthesize.py. They use pitched sweeps, three ascending notes and deterministic filtered noise. The interface reuses the existing robot portrait and bundled font.
+
+## Phase 5 RC1
+
+The runtime package uses five background PNGs, one metallic tileset, the player, two enemy sheets, the restrained unit and the object sheet. The earlier survivor and two historical test maps stay in source. UI panels and lights are drawn by project C++ code. laboratory_composite.frag is project GLSL for background light and vignette. The three loop tracks and 20 cues include new pursuit, barrier and guardian events. All 23 WAV files come from AI-assisted scripts/synthesize.py. No external samples. Preserve the SFML and OpenAL notices and Liberation font license. VC runtime libraries come from the Visual Studio redistributable directory. Distribution beyond course review requires the operator to confirm applicable redistribution terms.

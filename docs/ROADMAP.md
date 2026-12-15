@@ -108,3 +108,7 @@ The stacked routes, revised summary and sound effects await a fresh Windows revi
 ## Interface and upper-floor revision
 
 Review the unified screens, scanner feedback and revised upper-floor obstacles in the latest Phase 4.1E package. Earlier acceptance evidence applies to its original builds.
+
+## Phase 5 RC1
+
+Phase 5 was authorized by “done. next?” against aa5e452461de2cd03d911d9ccff2b74a7054c0da. This establishes permission to proceed only. RC1 freezes the maps and awaits P5-01 through P5-18. No final approval, merge, publication or Phase 6 submission work.

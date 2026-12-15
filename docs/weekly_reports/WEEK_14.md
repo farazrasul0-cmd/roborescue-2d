@@ -69,3 +69,7 @@ The prior screen showed dense statistics over an active HUD. The new design sepa
 ## Interface and upper-floor revision
 
 Operator screenshots showed older menu and failure panels over the HUD. Both now share the results layout, as do briefing and pause. Scanner state changes trigger three sound cues. Each upper walkway gained a second jump strip and timed gates. Local tests passed 172 cases. Manual visual and listening review is pending.
+
+## Phase 5 RC1
+
+The last 4.1E reference was aa5e452461de2cd03d911d9ccff2b74a7054c0da. “done. next?” authorized Phase 5. No detailed manual results were supplied for that commit. See [Week 15](WEEK_15.md).

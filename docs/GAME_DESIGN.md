@@ -83,3 +83,7 @@ Two W lifts connect three overlapping decks at the end of each later sector. Wai
 ## Interface and upper-floor revision
 
 Each upper deck now requires two jumps over live strips and a timed crossing through a Z emitter. The Control roof has a second emitter. SAFE allows passage. WAIT warns for 60 ticks before 70 damaging ticks. The menu, briefing, pause and failure panels use the results layout.
+
+## Phase 5 RC1
+
+RC1 freezes all three layouts, 56 × 72 hitbox, 32 px grid and existing scores. No mandatory ability use. A new pursuit cue, electrical activation and guardian warning complement existing scanner cues. Brackets trim music, F8 shows frame diagnostics and F12 exports them. The [controls](RC1_CONTROLS.txt) cover all keys.

@@ -1,0 +1,73 @@
+RoboRescue | v1.0.0-RC1 | Windows 10/11 x64
+Extract all into a fresh folder. Check BUILD-COMMIT.txt. Keep assets and DLLs
+beside roborescue.exe and double-click it. No development tools needed.
+
+Enter starts, advances or replays. I opens help, Backspace returns.
+A/D or arrows move. Tap Space to jump. Touch captives and keep going.
+E operates nearby consoles only. Shift dashes (20 power), F pulses (25).
+P pauses, R retries this sector, M returns to menu, Escape exits.
+F1 quality, F2 reduced motion, F3/F4 brightness, F5/F6 background ambient,
+F7 glow, F8 diagnostics, F9 mute, F10/F11 master volume. [ and ] adjust music.
+F8 starts a fresh diagnostic window. F12 while F8 is visible overwrites
+RC1-frames.csv beside the EXE. Save immediately after a hitch. A write
+failure means you may need to extract to a writable directory.
+See CONTROLS.txt and FINAL_ACCEPTANCE_CHECKLIST.md. Record the build ID.
+
+Use I for briefing, P to pause and R to retry after Signal lost.
+On both upper floors jump the low red strips. Stop before each tall ARC.
+Cross at SAFE. Amber WAIT gives advance notice. Red LIVE damages on contact.
+Check the jump patch while playing
+Start the lab. Try ten jumps, then run and jump onto a higher step.
+Check that a level jump feels smooth and landing returns quickly to running.
+If lag persists, enable F8 and repeat. Note PEAK FRAME in ms and XY.
+F8 off then on resets the peak. Try F9 mute, then F1 LOW separately.
+Report whether either change helped. Continue through both new upper routes.
+
+Route (F8 X in pixels, landmarks approximate, travel right)
+Jump red floor strips from about 80 pixels before them. Jump onto the
+horizontal shuttle above each sliding motor. Collect amber cells and green
+kits along the way. Abilities are optional. Wait outside timed fields until
+safe. If you miss a captive or console, go left and ride the lift again.
+01 Laboratory
+1. Go right past the amber cell. Jump the red circuit. Land ON the moving
+   deck above the sliding motor. Ride it or keep moving. Jump the hound
+   as it approaches. Watch its amber ? and red !. You can pulse it instead.
+2. Climb two steps to the middle floor. Jump the circuit and touch the first
+   chained robot. Check immediate 1/2 and +500. Keep moving. It should
+   release, stand briefly, then vanish in a beam in about one second.
+3. Stop short of the tall gate if it says WAIT or LIVE. Cross at PASS.
+   Only LIVE hurts. Climb two more steps. Jump the first upper circuit and
+   evade the second hound. Take the amber cell and green repair kit.
+4. Touch the second captive. Verify 2/2, then jump the last circuit and
+   walk down the two steps to the right exit. Review results. Enter
+   continues to Factory. The campaign needs 2 + 3 + 4 rescues.
+
+02 Factory
+Jump the armored guard or pulse it. Touch the first captive at 864.
+For the first lift, walk to the wall under its right edge. Wait until the
+deck stops LOW, then tap Space and hold right. Stay on it until it rises
+to the ledge. Missed it? Wait for its return. First lift at 1024.
+Walk under drones. Get captive 1664 and press E near 1792 before the
+barrier. Check 1/1 link and pass the opened door. Jump up at 2208 and
+2528. Pass the next patrol and wait short of steam at 3200. Cross when
+it stops. Jump the red strip. At the right wall (3680), jump onto the
+low lift and wait for the chime. Walk LEFT on the return deck. Jump 3424,
+cross ARC 3168, rescue 2944 and jump 2848. Board the left lift at 2624.
+Walk RIGHT for the cell, cross ARC 2944, jump 3168 and 3392, exit 3552.
+Review score and time, then press Enter.
+
+03 Control Center
+Get captive 672. Climb at 800 and 1152. Stop outside scanning fields at
+992 and later 3392. Listen for the sweep when the beam turns, three
+rising notes during SCANNING and a burst at DISCHARGE. Cross on
+cooldown or pulse the scanner. Wait for a clear guard approach before the
+shuttle. Get captive 1824. Ride lifts at 2080 and 3072 with steam (2496)
+and captive 2848 between them.
+Press E at 3744. Verify 1/2 links and barrier down. Stop near 3850 before
+the guardian at 3968. Wait through warning and red discharge, then cross
+as cooling starts. Press E at 4192. Check shutdown, 2/2 and open door.
+Jump the strip. Board the right lift at 4576. Go LEFT at the top.
+Jump 4320, cross ARC 4064, jump 3776 and rescue 3648. Ride the left lift
+at 3328. Go RIGHT for the last cell. Cross ARC 3648, jump 3872, cross
+ARC 4128, jump 4320 and evacuate at 4448. Check Victory and replay.
+To backtrack, descend at the same shafts. Wait on the deck until it docks.

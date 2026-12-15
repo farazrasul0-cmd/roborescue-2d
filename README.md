@@ -1,20 +1,22 @@
 # RoboRescue 2D
 
-**Status:** Accepted Phase 4 gameplay baseline; Phase 4.1E campaign passed operator review with a jump/landing smoothness issue. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. Historical results apply only to the named builds.**
+**Status** — Phase 5 release candidate 1 awaits Windows operator review. The integrated Phase 4.1E campaign passed with reported intermittent jump lag. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. Historical results apply only to the named builds.**
 
-## Review the three-sector campaign
+## Review RC1
 
-Download **RoboRescue-Phase4.1E-CompleteCampaign-Windows-x64** from a successful Windows Phase 4.1E run on [draft PR #6](https://github.com/farazrasul0-cmd/roborescue-2d/pull/6). Extract the entire ZIP and run roborescue.exe with assets, OpenAL and VC runtime DLLs beside it. Windows 10/11 x64 supplies system DLLs and Universal CRT. Python, SFML and Visual Studio are unnecessary for the prebuilt package. Check BUILD-COMMIT.txt before reporting results.
+Download **RoboRescue-v1.0.0-RC1-Windows-x64** from a successful Windows RC1 run on [draft PR #6](https://github.com/farazrasul0-cmd/roborescue-2d/pull/6). Extract the entire ZIP and run roborescue.exe with assets, OpenAL and VC runtime DLLs beside it. Windows 10/11 x64 supplies system DLLs and Universal CRT. Python, SFML and Visual Studio are unnecessary for the prebuilt package. Check BUILD-COMMIT.txt before reporting results.
 
-[Walkthrough](docs/PHASE4_1E_WINDOWS_LAUNCH.txt) · [Engineering report](docs/PHASE4_1E_TECHNICAL_REPORT.md) · [Lecture examples](docs/COURSE_KNOWLEDGE_MAPPING.md)
+[Walkthrough](docs/PHASE5_WINDOWS_LAUNCH.txt) · [Engineering report](docs/PHASE5_TECHNICAL_REPORT.md) · [Lecture examples](docs/COURSE_KNOWLEDGE_MAPPING.md)
 
 Phase 4.1C HIGH/LOW and all three floors passed operator checks at 8a76f9928101a8b2184341ab046827e87b759ff0. On D1 (134cdc19540b766c6af20978429e54d19b4e033d), the operator confirmed that E freed the chains and the unit stood in place. Other D1 checks were unreported. D2 restores contact rescue and adds automatic extraction.
 
 The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea1550a251470ad831f452609b8d9a7. [Previous Windows package](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49291078842/artifacts/16752013046). No per-check results, screenshots, OS version or measurements were supplied. The operator reported all campaign checks passed at fe8660b62b0bd7e47b6be3eecb7d7e95c60fc8c2, with occasional lag during jumps or landings. No frame timings were supplied. The follow-up build needs a focused retest. Q02 remains pending.
 
-## Historical Phase 4 package
+## Performance review
 
-Open the [Phase 4 draft PR](https://github.com/farazrasul0-cmd/roborescue-2d/pulls), select its latest successful **Windows Phase 4** check, and download `RoboRescue-Phase4-Windows-x64` from **Artifacts**. Extract the whole ZIP, read `BUILD-COMMIT.txt`, then double-click `roborescue.exe` on Windows 10/11 x64. Keep all DLLs and `assets/maps/` in their extracted layout. `LAUNCH.txt` gives the three routes and P4-01–P4-25 manual checks. No Visual Studio or SFML installation is needed to run the prebuilt ZIP; Windows supplies system DLLs and Universal CRT. Downloading it does not reproduce a clean local source build. The CI artifact is retained for 30 days.
+Press F8 in play to start sampling. Repeat a jump, then press F12 immediately after a hitch to save the last 240 frames beside the executable as RC1-frames.csv. Export replaces the previous snapshot. Copy it before another run. Toggle F8 off/on to clear. Try HIGH and LOW separately. The target is 60 FPS. GPU time and actual input latency have not been measured.
+
+[Acceptance checklist](docs/FINAL_ACCEPTANCE_CHECKLIST.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Class demonstration](docs/TECHNICAL_DEMONSTRATION_GUIDE.md) · [Week 15](docs/weekly_reports/WEEK_15.md)
 
 ## Interface, scanners and upper floors
 
@@ -42,6 +44,8 @@ All sectors use the same 56 × 72 collision box, animated PNGs, metallic autotil
 | Space | Jump once per fresh press while grounded |
 | Shift / F | Dash for 20 energy / disable nearby visible machines for 25 |
 | F8 | Toggle bounds, AI state, camera, seed and peak frame interval |
+| F12 with F8 enabled | Export recent frame timings |
+| [ / ] | Lower / raise music relative to master |
 | F9 / F10 / F11 | Mute / volume down / volume up |
 | E | Activate a nearby visible security console |
 | P | Pause / resume |
@@ -71,8 +75,12 @@ ctest --test-dir build -C Release --output-on-failure
 
 CMake copies all required assets beside both executable configurations. Simulation tests can be built without SFML or a display with `-DROBORESCUE_BUILD_GAME=OFF`, which does **not** verify graphical launch. CI builds Debug and Release, runs CTest, audits executable dependencies and packages the Release build with checksums.
 
+## Windows troubleshooting
+
+Extract to a writable local folder. Keep assets and DLLs together. To diagnose launch errors, run .\roborescue.exe from PowerShell inside the extracted directory. Use .\roborescue.exe --check-assets to check map parsing and PNG decoding. Re-extract if resources are missing. F1 selects LOW for machines without reliable shader support. If the game is silent, check F9, F11 and the Windows output device. Python and build tools are for source builds only.
+
 ## Acceptance and limits
 
-The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **Phase 4.1C visibility/floor checks were operator-reported PASS on its own commit; D2 approval is recorded above. E passed with the reported lag. See the jump retest in LAUNCH.txt.** No revised-build screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. Phase 5 audio polish and final submission packaging have not begun.
+The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **Phase 4.1C visibility/floor checks were operator-reported PASS on its own commit; D2 approval is recorded above. E passed with the reported lag. See the jump retest in LAUNCH.txt.** No revised-build screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. RC1 is a review build. Final release and submission are pending.
 
 [Proposal](docs/PROJECT_PROPOSAL.md) · [Game design](docs/GAME_DESIGN.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Week 14](docs/weekly_reports/WEEK_14.md) · [Contributor guidance](AGENTS.md).

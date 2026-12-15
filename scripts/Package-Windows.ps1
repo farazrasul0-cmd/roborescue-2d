@@ -1,6 +1,6 @@
 param(
-    [string]$PackageName = 'RoboRescue-Phase1-Windows-x64',
-    [string]$LaunchGuide = 'docs/PHASE1_WINDOWS_LAUNCH.txt'
+    [string]$PackageName = 'RoboRescue-v1.0.0-RC1-Windows-x64',
+    [string]$LaunchGuide = 'docs/PHASE5_WINDOWS_LAUNCH.txt'
 )
 $ErrorActionPreference = 'Stop'
 
@@ -13,73 +13,25 @@ if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
 New-Item -ItemType Directory -Path $package -Force | Out-Null
 Copy-Item -LiteralPath $executable -Destination $package
 Copy-Item -LiteralPath $LaunchGuide -Destination (Join-Path $package 'LAUNCH.txt')
-if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
-    $PackageName -eq 'RoboRescue-Phase3-Windows-x64' -or
-    $PackageName -eq 'RoboRescue-Phase4-Windows-x64' -or
-    $PackageName -like 'RoboRescue-Phase4.1*-Windows-x64') {
-    New-Item -ItemType Directory -Path (Join-Path $package 'assets/maps') -Force | Out-Null
-    $maps = @('laboratory.txt')
-    if ($PackageName -eq 'RoboRescue-Phase3-Windows-x64') { $maps += 'mission_lab.txt' }
-    if ($PackageName -eq 'RoboRescue-Phase4-Windows-x64' -or
-        $PackageName -like 'RoboRescue-Phase4.1*-Windows-x64') {
-        $maps += @('mission_lab.txt', 'level1_laboratory.txt', 'level2_factory.txt', 'level3_control.txt')
-        Copy-Item -LiteralPath 'docs/ASSET_CREDITS.md' -Destination (Join-Path $package 'ASSET_CREDITS.md')
-    }
-    foreach ($map in $maps) {
-        $builtMap = Join-Path 'build/bin/Release/assets/maps' $map
-        if (-not (Test-Path -LiteralPath $builtMap -PathType Leaf)) {
-            throw "Built game map missing: $builtMap"
-        }
-        Copy-Item -LiteralPath $builtMap -Destination (Join-Path $package 'assets/maps' $map)
-    }
-    if ($PackageName -like 'RoboRescue-Phase4.1*-Windows-x64') {
-        $visualDirectories = @('backgrounds', 'fonts', 'sprites', 'tilesets', 'shaders')
-        if ($PackageName -notlike '*Phase4.1B*' -and $PackageName -notlike '*Phase4.1C*' -and
-            $PackageName -notlike '*Phase4.1E*') {
-            $visualDirectories += 'effects'
-        }
-        if ($PackageName -like '*Phase4.1E*') {
-            $visualDirectories += 'audio'
-            Copy-Item -LiteralPath 'build/bin/Release/openal32.dll','build/bin/Release/SFML-LICENSE.md','docs/OpenAL-LGPL-2.1.txt' -Destination $package
-            foreach ($cue in @('jump','land','energy','rescue','damage','warning','dash','emp','complete','repair','laboratory','factory','control','terminal','shutdown','dock','victory','sweep','lock','discharge')) {
-                if ((Get-Item "build/bin/Release/assets/audio/$cue.wav").Length -le 44) {
-                    throw "Empty audio file: $cue"
-                }
-            }
-        }
-        foreach ($directory in $visualDirectories) {
-            $source = Join-Path 'build/bin/Release/assets' $directory
-            if (-not (Test-Path -LiteralPath $source -PathType Container)) {
-                throw "Built visual asset directory missing: $source"
-            }
-            Copy-Item -LiteralPath $source -Destination (Join-Path $package 'assets') -Recurse
-        }
-        $requiredAssets = if ($PackageName -like '*Phase4.1B*' -or
-                              $PackageName -like '*Phase4.1C*' -or
-                              $PackageName -like '*Phase4.1E*') {
-            @('backgrounds/laboratory_plate.png', 'backgrounds/laboratory_machinery_v2.png',
-              'sprites/player/rescue_unit_v2.png', 'sprites/player/FRAMES.txt',
-              'tilesets/laboratory_terrain_v2.png', 'shaders/laboratory_composite.frag',
-              'fonts/LiberationSans-Regular.ttf')
-        } else {
-            @('backgrounds/laboratory_plate.png', 'sprites/player/rescue_unit.png',
-              'tilesets/laboratory_steel.png', 'fonts/LiberationSans-Regular.ttf')
-        }
-        foreach ($required in $requiredAssets) {
-            if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $package 'assets') $required) -PathType Leaf)) {
-                throw "Required Level 1 visual asset missing: $required"
-            }
-        }
-        if ($PackageName -like '*Phase4.1E*') {
-            foreach ($required in @('backgrounds/factory.png','backgrounds/control.png','sprites/enemies/security.png',
-                                   'sprites/enemies/SECURITY.txt','sprites/rescue/restrained_survivor.png',
-                                   'sprites/rescue/RESTRAINT_FRAMES.txt')) {
-                if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $package 'assets') $required) -PathType Leaf)) {
-                    throw "Required interactive rescue asset missing: $required"
-                }
-            }
-        }
-    }
+$bin = 'build/bin/Release'
+Copy-Item -LiteralPath "$bin/assets" -Destination $package -Recurse
+# Only production maps and textures used by the active renderer ship in RC1.
+foreach ($legacy in @('maps/laboratory.txt','maps/mission_lab.txt','sprites/rescue/survivor_v2.png')) {
+    $path = Join-Path $package "assets/$legacy"
+    if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path }
+}
+Copy-Item -LiteralPath "$bin/openal32.dll","$bin/SFML-LICENSE.md",'docs/OpenAL-LGPL-2.1.txt',
+    'docs/ASSET_CREDITS.md','docs/KNOWN_LIMITATIONS.md','docs/FINAL_ACCEPTANCE_CHECKLIST.md' -Destination $package
+Copy-Item -LiteralPath 'docs/RC1_CONTROLS.txt' -Destination (Join-Path $package 'CONTROLS.txt')
+foreach ($file in @('maps/level1_laboratory.txt','maps/level2_factory.txt','maps/level3_control.txt',
+    'fonts/OFL-Liberation.txt','fonts/LiberationSans-Regular.ttf','shaders/laboratory_composite.frag',
+    'sprites/player/FRAMES.txt','sprites/rescue/RESTRAINT_FRAMES.txt','sprites/enemies/SECURITY.txt')) {
+    if (!(Test-Path -LiteralPath (Join-Path $package "assets/$file") -PathType Leaf)) { throw "Missing $file" }
+}
+foreach ($cue in @('jump','land','energy','rescue','damage','warning','dash','emp','complete',
+    'repair','laboratory','factory','control','terminal','shutdown','dock','victory','sweep','lock',
+    'discharge','alert','barrier','core')) {
+    if ((Get-Item "$package/assets/audio/$cue.wav").Length -le 44) { throw "Empty $cue" }
 }
 $sha = (& git rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $sha -notmatch '^[0-9a-f]{40}$') {
@@ -140,7 +92,7 @@ $audit = @(
     'Direct executable imports (dumpbin /dependents):'
     $imports
     'System DLLs and Universal CRT are supplied by a supported Windows installation.'
-    'SFML is statically linked. Phase 4.1 includes original PNG artwork and an OFL-licensed Liberation Sans font.'
+    'SFML is statically linked. RC1 includes original PNG artwork and an OFL-licensed Liberation Sans font.'
 )
 Set-Content -LiteralPath (Join-Path $package 'DEPENDENCIES.txt') -Value $audit -Encoding utf8
 
