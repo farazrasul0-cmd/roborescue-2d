@@ -31,6 +31,17 @@ Game::Game(std::vector<LevelDefinition> levels, const std::filesystem::path& ass
     : csv_(assets.parent_path()/"RC1-frames.csv"), window_(sf::VideoMode(config::windowWidth, config::windowHeight), title,
               sf::Style::Titlebar | sf::Style::Close),
       session_(std::move(levels)), visuals_(assets), audio_(assets) {
+    // Retain the original logical view, even when the desktop cannot fit the frame.
+    const auto desktop=sf::VideoMode::getDesktopMode();
+    if (desktop.width>32 && desktop.height>96) {
+        const unsigned units=std::min((desktop.width-32)/16,(desktop.height-96)/9);
+        if (units && units*16<config::windowWidth) {
+            const sf::Vector2u size{16*units,9*units};
+            window_.setSize(size);
+            window_.setPosition({static_cast<int>((desktop.width-size.x)/2),
+                                 static_cast<int>((desktop.height-size.y)/2)});
+        }
+    }
     window_.setVerticalSyncEnabled(true);
     window_.setKeyRepeatEnabled(false);
     resetView();
