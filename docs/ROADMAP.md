@@ -112,3 +112,7 @@ Review the unified screens, scanner feedback and revised upper-floor obstacles i
 ## Phase 5 RC1
 
 Phase 5 was authorized by “done. next?” against aa5e452461de2cd03d911d9ccff2b74a7054c0da. This establishes permission to proceed only. RC1 freezes the maps and awaits P5-01 through P5-18. No final approval, merge, publication or Phase 6 submission work.
+
+## RC2 course review
+
+Phase 5.1 adds the course alignment checkpoint. RC1 remains available. RC2 awaits operator review and instructor policy clarification.

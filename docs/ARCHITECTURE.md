@@ -93,3 +93,7 @@ World emits ScanEvent for one tick on a nearby scanner direction change, detecti
 ## Phase 5 RC1
 
 Game::run processes input before a capped 60 Hz accumulator. Scene changes, pause and focus boundaries discard elapsed debt. LaboratoryVisuals builds one enemy snapshot into reusable storage, culls distant effects and draws the HUD only during play. SceneRenderer bypasses off-screen composition on LOW or unsupported hardware. FrameStats holds 240 rows. F12 explicitly writes a snapshot. Audio switches loops on state changes and keeps one preloaded channel per cue. The renderer and audio never determine simulation state.
+
+## RC2 course review
+
+SceneRenderer uses the direct SFML path by default. Practice.cpp builds a separate input-verified session via --practice. The motor counter lives in World and banks through Statistics.

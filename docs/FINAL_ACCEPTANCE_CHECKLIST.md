@@ -1,4 +1,4 @@
-# RoboRescue RC1 Windows review
+# RoboRescue RC2 Windows review
 
 Record BUILD-COMMIT.txt, Windows version and changed settings. Mark each PASS, FAIL or NOT RUN. All entries start unverified. A timing export is useful for lag. No development tools are required.
 
@@ -22,5 +22,8 @@ Record BUILD-COMMIT.txt, Windows version and changed settings. Mark each PASS, F
 | P5-16 | Hold movement, Alt-Tab, release, minimize and restore. No stale motion or long catch-up. | NOT RUN |
 | P5-17 | If available, run the ZIP on a separate Windows x64 PC without developer tools. | NOT RUN |
 | P5-18 | After warm-up, sample 10 seconds per mode on the same route. Record AVG, Peak, P95, P99 and any hitch. Press F12 promptly to save recent frames. | NOT RUN |
+| RC2-A | Cross a motor cleanly and pause. Return without double credit. Retry and take a hit. Check the new counter and unchanged score. | NOT RUN |
+| RC2-B | Run Practice.cmd and reach the last board. Repeat the seed and compare. | NOT RUN |
+| RC2-C | Check the menu, all three backgrounds at both ends, F5/F6 tint and F7 light effects without a shader directory. | NOT RUN |
 
 Save distinct HIGH and LOW snapshot copies before overwriting. A 60 FPS average alone cannot establish smooth pacing. For failures include sector, nearby landmark, action and observed result.

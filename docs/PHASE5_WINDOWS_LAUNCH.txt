@@ -1,6 +1,13 @@
-RoboRescue | v1.0.0-RC1 | Windows 10/11 x64
+RoboRescue | v1.0.0-RC2 | Windows 10/11 x64
 Extract all into a fresh folder. Check BUILD-COMMIT.txt. Keep assets and DLLs
 beside roborescue.exe and double-click it. No development tools needed.
+
+RC2 draws directly with SFML. There is no custom shader file.
+Pass over the sliding motor without a hit. Pause to see Obstacles cleared.
+This adds no score. A repeat crossing earns no second credit.
+Optional drill: double-click Practice.cmd. Note the seed. Hold D and tap
+Space as the leading foot reaches each edge. Rescue and exit on board 7.
+Retry with R. For a fixed layout run .\roborescue.exe --practice 4102
 
 Enter starts, advances or replays. I opens help, Backspace returns.
 A/D or arrows move. Tap Space to jump. Touch captives and keep going.
@@ -9,7 +16,7 @@ P pauses, R retries this sector, M returns to menu, Escape exits.
 F1 quality, F2 reduced motion, F3/F4 brightness, F5/F6 background ambient,
 F7 glow, F8 diagnostics, F9 mute, F10/F11 master volume. [ and ] adjust music.
 F8 starts a fresh diagnostic window. F12 while F8 is visible overwrites
-RC1-frames.csv beside the EXE. Save immediately after a hitch. A write
+RC2-frames.csv beside the EXE. Save immediately after a hitch. A write
 failure means you may need to extract to a writable directory.
 See CONTROLS.txt and FINAL_ACCEPTANCE_CHECKLIST.md. Record the build ID.
 

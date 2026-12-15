@@ -1,5 +1,5 @@
 param(
-    [string]$PackageName = 'RoboRescue-v1.0.0-RC1-Windows-x64',
+    [string]$PackageName = 'RoboRescue-v1.0.0-RC2-CourseAligned-Windows-x64',
     [string]$LaunchGuide = 'docs/PHASE5_WINDOWS_LAUNCH.txt'
 )
 $ErrorActionPreference = 'Stop'
@@ -15,16 +15,18 @@ Copy-Item -LiteralPath $executable -Destination $package
 Copy-Item -LiteralPath $LaunchGuide -Destination (Join-Path $package 'LAUNCH.txt')
 $bin = 'build/bin/Release'
 Copy-Item -LiteralPath "$bin/assets" -Destination $package -Recurse
-# Only production maps and textures used by the active renderer ship in RC1.
+# Only production maps and textures used by the active renderer ship in RC2.
 foreach ($legacy in @('maps/laboratory.txt','maps/mission_lab.txt','sprites/rescue/survivor_v2.png')) {
     $path = Join-Path $package "assets/$legacy"
     if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path }
 }
 Copy-Item -LiteralPath "$bin/openal32.dll","$bin/SFML-LICENSE.md",'docs/OpenAL-LGPL-2.1.txt',
     'docs/ASSET_CREDITS.md','docs/KNOWN_LIMITATIONS.md','docs/FINAL_ACCEPTANCE_CHECKLIST.md' -Destination $package
-Copy-Item -LiteralPath 'docs/RC1_CONTROLS.txt' -Destination (Join-Path $package 'CONTROLS.txt')
+if (Test-Path "$package/assets/shaders") { throw "Unexpected custom shader resources" }
+Copy-Item -LiteralPath 'docs/ACADEMIC_COMPLIANCE_AUDIT.md','docs/COURSE_KNOWLEDGE_MAPPING.md','scripts/Practice.cmd' -Destination $package
+Copy-Item -LiteralPath 'docs/RC2_CONTROLS.txt' -Destination (Join-Path $package 'CONTROLS.txt')
 foreach ($file in @('maps/level1_laboratory.txt','maps/level2_factory.txt','maps/level3_control.txt',
-    'fonts/OFL-Liberation.txt','fonts/LiberationSans-Regular.ttf','shaders/laboratory_composite.frag',
+    'fonts/OFL-Liberation.txt','fonts/LiberationSans-Regular.ttf',
     'sprites/player/FRAMES.txt','sprites/rescue/RESTRAINT_FRAMES.txt','sprites/enemies/SECURITY.txt')) {
     if (!(Test-Path -LiteralPath (Join-Path $package "assets/$file") -PathType Leaf)) { throw "Missing $file" }
 }
@@ -92,7 +94,7 @@ $audit = @(
     'Direct executable imports (dumpbin /dependents):'
     $imports
     'System DLLs and Universal CRT are supplied by a supported Windows installation.'
-    'SFML is statically linked. RC1 includes original PNG artwork and an OFL-licensed Liberation Sans font.'
+    'SFML is statically linked. RC2 uses direct SFML drawing without custom GLSL and includes AI-assisted PNG artwork and an OFL-licensed Liberation Sans font.'
 )
 Set-Content -LiteralPath (Join-Path $package 'DEPENDENCIES.txt') -Value $audit -Encoding utf8
 

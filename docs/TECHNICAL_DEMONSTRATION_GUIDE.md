@@ -22,7 +22,7 @@ Walk past the laboratory equipment and switch F1 between HIGH and LOW. Laborator
 
 LaboratoryVisuals::prepare builds terrain vertices from neighboring tile types. CameraController::step moves a fraction 1 − exp(−8 dt) toward a clamped target. followHeight holds the previous floor through a normal jump. LaboratoryVisuals::render uses a world view, effectively subtracting the camera and multiplying by zoom. The HUD uses the default view. LaboratoryVisuals::background multiplies horizontal camera travel by different fractions so distant artwork moves more slowly.
 
-SceneRenderer.cpp begin and finish render scenery and additive light fans into textures when supported. assets/shaders/laboratory_composite.frag combines them. Actors are drawn afterward to retain contrast. LOW goes straight to the window. The shader is a project extension. A successful frame in fallback mode alone does not demonstrate shader execution.
+SceneRenderer.cpp begin and finish clear the window and draw an alpha tint plus soft circle layers behind the foreground. F5/F6 vary the background and F7 changes glow. Shader code is excluded by default.
 
 ## 4. Decisions, objectives and scoring
 
@@ -36,6 +36,6 @@ Touch a captive and keep walking. Survivor::step advances the animation while Wo
 
 src/main.cpp loads maps beside the executable. Game owns the session, renderer and audio by value. Textures outlive drawing calls, and buffers are declared before their sound channels so channels are destroyed first. Simulation accepts InputState without SFML. tests/CampaignRoute.hpp drives real actions from spawn, and tests/ReleaseTests.cpp checks timing and repeated delays. scripts/validate_maps.py validate scans rows and clearance. Syntax checks cannot prove reachability.
 
-Open the GitHub PR history and show a focused commit, then the Windows RC1 workflow in .github/workflows/windows.yml. CMake pins SFML. CTest runs Debug and Release. scripts/Package-Windows.ps1 checks DLL imports and hashes files. Show BUILD-COMMIT.txt alongside the PR head. F8 and F12 demonstrate how to investigate a hitch. Compare the exported simulation, audio, submission and presentation intervals. Never equate CPU submission with GPU execution or a simulation tick with a measured frame.
+Open the GitHub PR history and show a focused commit, then the Windows RC2 workflow in .github/workflows/windows.yml. CMake pins SFML. CTest runs Debug and Release. scripts/Package-Windows.ps1 checks DLL imports and hashes files. Show BUILD-COMMIT.txt alongside the PR head. F8 and F12 demonstrate how to investigate a hitch. Compare the exported simulation, audio, submission and presentation intervals. Never equate CPU submission with GPU execution or a simulation tick with a measured frame.
 
 Course references are in COURSE_KNOWLEDGE_MAPPING.md. Disclose Codex assistance with implementation, tests, explanations and sound synthesis, and OpenAI image generation for the artwork. See ASSET_CREDITS.md.

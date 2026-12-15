@@ -87,3 +87,7 @@ Each upper deck now requires two jumps over live strips and a timed crossing thr
 ## Phase 5 RC1
 
 RC1 freezes all three layouts, 56 × 72 hitbox, 32 px grid and existing scores. No mandatory ability use. A new pursuit cue, electrical activation and guardian warning complement existing scanner cues. Brackets trim music, F8 shows frame diagnostics and F12 exports them. The [controls](RC1_CONTROLS.txt) cover all keys.
+
+## RC2 course review
+
+Motor height varies from 24 to 32 pixels. A clean sweep crossing counts once per sector without changing score. Practice.cmd selects an independent seven-board drill.
