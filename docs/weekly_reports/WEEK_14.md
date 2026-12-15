@@ -55,3 +55,9 @@ The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea
 The goal was to bring both remaining sectors up to the laboratory standard. Shared physics and presentation now serve all three. A 128 px rise exceeds the 74 px jump, so the new sectors use moving lifts with safe low boarding stops. Timed vents, surveillance and console-controlled access add difficulty without requiring energy. The old fixed objective totals would have allowed premature exits. Map counts and security state now determine clearance.
 
 Local GCC simulation runs passed 165 cases, including complete play and replay. Python accepted three maps and rejected 13 invalid examples. See the [technical report](../PHASE4_1E_TECHNICAL_REPORT.md) for routes and the Windows workflow for build evidence. Audio quality, visual legibility and difficulty await operator feedback. No E gameplay captures or performance measurements are available.
+
+## Phase 4.1E jump follow-up
+
+The operator reported all campaign checks passed at fe8660b62b0bd7e47b6be3eecb7d7e95c60fc8c2, with occasional lag during jumps or landings. No frame timings were supplied. The follow-up build needs a focused retest. Q02 remains pending.
+
+A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of camera motion before and zero after. Takeoff and landing each show for two ticks, previously seven and six. The view follows new floors, lifts and long drops. Particle bursts now share a draw call. F9 skips muted effect starts. F8 displays the peak frame interval while playing. These are presentation changes. Physics is unchanged and the cause of intermittent frame stalls remains unconfirmed.

@@ -1,6 +1,6 @@
 # RoboRescue 2D
 
-**Status:** Accepted Phase 4 gameplay baseline; Phase 4.1E integrated campaign ready for Windows review. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. Historical results apply only to the named builds.**
+**Status:** Accepted Phase 4 gameplay baseline; Phase 4.1E campaign passed operator review with a jump/landing smoothness issue. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. Historical results apply only to the named builds.**
 
 ## Review the three-sector campaign
 
@@ -10,7 +10,7 @@ Download **RoboRescue-Phase4.1E-CompleteCampaign-Windows-x64** from a successful
 
 Phase 4.1C HIGH/LOW and all three floors passed operator checks at 8a76f9928101a8b2184341ab046827e87b759ff0. On D1 (134cdc19540b766c6af20978429e54d19b4e033d), the operator confirmed that E freed the chains and the unit stood in place. Other D1 checks were unreported. D2 restores contact rescue and adds automatic extraction.
 
-The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea1550a251470ad831f452609b8d9a7. [Previous Windows package](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49291078842/artifacts/16752013046). No per-check results, screenshots, OS version or measurements were supplied. Integrated E acceptance remains pending.
+The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea1550a251470ad831f452609b8d9a7. [Previous Windows package](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49291078842/artifacts/16752013046). No per-check results, screenshots, OS version or measurements were supplied. The operator reported all campaign checks passed at fe8660b62b0bd7e47b6be3eecb7d7e95c60fc8c2, with occasional lag during jumps or landings. No frame timings were supplied. The follow-up build needs a focused retest. Q02 remains pending.
 
 ## Historical Phase 4 package
 
@@ -31,7 +31,7 @@ All sectors use the same 56 × 72 collision box, animated PNGs, metallic autotil
 | A or Left / D or Right | Move left / right |
 | Space | Jump once per fresh press while grounded |
 | Shift / F | Dash for 20 energy / disable nearby visible machines for 25 |
-| F8 | Toggle bounds, AI state, camera and seed |
+| F8 | Toggle bounds, AI state, camera, seed and peak frame interval |
 | F9 / F10 / F11 | Mute / volume down / volume up |
 | E | Activate a nearby visible security console |
 | P | Pause / resume |
@@ -63,6 +63,6 @@ CMake copies all required assets beside both executable configurations. Simulati
 
 ## Acceptance and limits
 
-The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **Phase 4.1C visibility/floor checks were operator-reported PASS on its own commit; D2 approval is recorded above. E is awaiting review.** No revised-build screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. Phase 5 audio polish and final submission packaging have not begun.
+The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **Phase 4.1C visibility/floor checks were operator-reported PASS on its own commit; D2 approval is recorded above. E passed with the reported lag. See the jump retest in LAUNCH.txt.** No revised-build screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. Phase 5 audio polish and final submission packaging have not begun.
 
 [Proposal](docs/PROJECT_PROPOSAL.md) · [Game design](docs/GAME_DESIGN.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Week 14](docs/weekly_reports/WEEK_14.md) · [Contributor guidance](AGENTS.md).

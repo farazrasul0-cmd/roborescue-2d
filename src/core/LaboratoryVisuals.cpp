@@ -130,8 +130,12 @@ void LaboratoryVisuals::prepare(const TileMap& map,Sector sector) {
             }
         }
 }
+void LaboratoryVisuals::recordFrame(float seconds) noexcept {
+    if (debug_) peakFrameMs_=std::max(peakFrameMs_,seconds*1000.f);
+}
 void LaboratoryVisuals::reset(const World& world) {
     camera_.reset();
+    peakFrameMs_=0;
     verticalCamera_.reset(std::clamp(world.player().y()+36.0f-viewHeight*0.55f,
                            0.0f,std::max(0.0f,world.map().pixelHeight()-viewHeight)));
     animation_.reset();particles_.clear();seconds_=0;
@@ -146,8 +150,8 @@ void LaboratoryVisuals::step(const World& world,bool moving,bool facingLeft,floa
     const float target=player.x()+config::playerWidth/2.0f+
         (facingLeft?-75.0f:75.0f)-viewWidth/2.0f;
     camera_.step(target,world.map().pixelWidth()-viewWidth,dt);
-    verticalCamera_.step(player.y()+36.0f-viewHeight*0.55f,
-                         world.map().pixelHeight()-viewHeight,dt);
+    verticalCamera_.followHeight(player.y()+36.0f-viewHeight*0.55f,
+                                 world.map().pixelHeight()-viewHeight,dt,player.grounded());
     bool rescued=false;
     for (std::size_t i=0;i<previousPickups_.size();++i) {
         if (previousPickups_[i] && !world.pickupActive(i)) {
@@ -479,16 +483,20 @@ void LaboratoryVisuals::objects(sf::RenderTarget& target,const World& world) con
     }
 }
 void LaboratoryVisuals::particles(sf::RenderTarget& target) const {
-    if (reducedMotion_) return;
-    sf::CircleShape dot(2.0f,6);
+    if (reducedMotion_ || !particles_.size()) return;
+    // Batch the hexagonal sparks so landing adds a single draw call.
+    std::array<sf::Vertex,ParticleSystem::capacity*12> batch;
+    static constexpr float dx[]={2,4,4,2,0,0};
+    static constexpr float dy[]={0,1,3,4,3,1};
+    std::size_t used=0;
     for (std::size_t i=0;i<particles_.size();++i) {
         const Particle& p=particles_.at(i);
         const float fraction=std::clamp(p.life/p.maximumLife,0.0f,1.0f);
-        dot.setPosition(p.x,p.y);
-        dot.setFillColor(sf::Color(p.red,p.green,p.blue,
-                                  static_cast<sf::Uint8>(fraction*190.0f)));
-        target.draw(dot,sf::BlendAdd);
+        const sf::Color color(p.red,p.green,p.blue,static_cast<sf::Uint8>(fraction*190.f));
+        for (int j : {0,1,2, 0,2,3, 0,3,4, 0,4,5})
+            batch[used++]=sf::Vertex({p.x+dx[j],p.y+dy[j]},color);
     }
+    target.draw(batch.data(),used,sf::Triangles,sf::BlendAdd);
 }
 void LaboratoryVisuals::label(sf::RenderTarget& target,const std::string& value,
                               float x,float y,unsigned size,sf::Color color,bool bold) const {
@@ -525,7 +533,8 @@ void LaboratoryVisuals::hud(sf::RenderWindow& window,const MissionSession& sessi
         label(window,"60 Hz   SEED "+std::to_string(w.machines().seed)+"   XY "+
               std::to_string(int(w.player().x()))+","+std::to_string(int(w.player().y()))+
               "   VY "+std::to_string(int(w.player().velocityY()))+"   CAMERA "+
-              std::to_string(int(camera_.position()))+","+std::to_string(int(verticalCamera_.position())),
+              std::to_string(int(camera_.position()))+","+std::to_string(int(verticalCamera_.position()))+
+              "   PEAK FRAME "+std::to_string(int(peakFrameMs_+0.5f))+" ms",
               24,130,15,sf::Color::Yellow,true);
     }
     label(window,"HULL",505,15,14,sf::Color(179,190,189));

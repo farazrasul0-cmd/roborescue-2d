@@ -25,11 +25,12 @@ inline constexpr std::array<SpriteFrame,6> laboratoryPlayerFrames{{
 }};
 class CameraController {
 public:
-    void reset(float target = 0.0f) noexcept { position_ = target; }
+    void reset(float target = 0.0f) noexcept { position_ = anchor_ = target; }
+    void followHeight(float target, float maximum, float dt, bool grounded) noexcept;
     void step(float target, float maximum, float dt) noexcept;
     [[nodiscard]] float position() const noexcept { return position_; }
 private:
-    float position_ = 0.0f;
+    float position_ = 0.0f, anchor_ = 0.0f;
 };
 
 enum class VisualState { Idle, Run, Takeoff, Rise, Fall, Land, Damage, Rescue, Failure };

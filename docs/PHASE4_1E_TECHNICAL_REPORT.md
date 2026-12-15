@@ -31,3 +31,9 @@ All six finished with zero damage. Waiting for timed machinery can erase a dash 
 | scripts/validate_maps.py. Check rectangular grids, marker counts, clearance and sweep extents before building. | Run both Python commands in README. | Three maps accepted and 13 malformed examples rejected. Route tests separately establish movement feasibility. |
 
 Local Linux GCC 14.2 passed 165 simulation cases including 15 new campaign cases. The Windows workflow is authoritative for the packaged executable. See [course mapping](COURSE_KNOWLEDGE_MAPPING.md) and [AI and asset credits](ASSET_CREDITS.md). No E screenshots or FPS observations are claimed. Phase 5 waits for operator approval.
+
+## Phase 4.1E jump follow-up
+
+The operator reported all campaign checks passed at fe8660b62b0bd7e47b6be3eecb7d7e95c60fc8c2, with occasional lag during jumps or landings. No frame timings were supplied. The follow-up build needs a focused retest. Q02 remains pending.
+
+A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of camera motion before and zero after. Takeoff and landing each show for two ticks, previously seven and six. The view follows new floors, lifts and long drops. Particle bursts now share a draw call. F9 skips muted effect starts. F8 displays the peak frame interval while playing. These are presentation changes. Physics is unchanged and the cause of intermittent frame stalls remains unconfirmed.

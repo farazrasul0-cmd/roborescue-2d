@@ -16,7 +16,8 @@ public:
     void reset(const World& world);
     void step(const World& world, bool moving, bool facingLeft, float dt);
     void render(sf::RenderWindow& window, const MissionSession& session, bool facingLeft);
-    void toggleDebug() noexcept { debug_=!debug_; }
+    void toggleDebug() noexcept { debug_=!debug_; peakFrameMs_=0; }
+    void recordFrame(float seconds) noexcept;
     void nextQuality() noexcept { scene_.nextQuality(); }
     void toggleReducedMotion() noexcept { reducedMotion_ = !reducedMotion_; }
     void adjustBrightness(int direction) noexcept { scene_.adjustBrightness(direction); }
@@ -40,7 +41,7 @@ private:
     std::vector<bool> previousPickups_, previousRescues_;
     int previousHealth_ = 3;
     bool previousGrounded_ = true, reducedMotion_ = false;
-    float seconds_ = 0;
+    float seconds_ = 0, peakFrameMs_ = 0;
 
     void background(sf::RenderTarget& target, float cameraX, float cameraY) const;
     void actor(sf::RenderTarget& target, const World& world, bool facingLeft) const;

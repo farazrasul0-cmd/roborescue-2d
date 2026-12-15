@@ -99,6 +99,8 @@ void Game::run() {
     float accumulator = 0.0f;
     while (window_.isOpen()) {
         const float elapsed = clock.restart().asSeconds();
+        if (window_.hasFocus() && session_.state()==MissionState::Playing)
+            visuals_.recordFrame(elapsed);
         handleEvents();
         if (!window_.isOpen()) break;
         audio_.music(window_.hasFocus() && session_.state()==MissionState::Playing,static_cast<int>(session_.sector()));

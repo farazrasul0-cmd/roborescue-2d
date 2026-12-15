@@ -9,6 +9,13 @@ P pauses, R retries this sector, M returns to menu, Escape exits.
 F1 quality, F2 reduced motion, F3/F4 brightness, F5/F6 background ambient,
 F7 glow, F8 diagnostics, F9 mute, F10/F11 volume.
 
+Focused jump retest for the follow-up build
+Start the lab. Try ten jumps, then run and jump onto a higher step.
+Check that a level jump feels smooth and landing returns quickly to running.
+If lag persists, enable F8 and repeat. Note PEAK FRAME in ms and XY.
+F8 off then on resets the peak. Try F9 mute, then F1 LOW separately.
+Report whether either change helped. No full replay is required.
+
 Route (F8 X in pixels, landmarks approximate, travel right)
 Jump red floor strips from about 80 pixels before them. Jump onto the
 horizontal shuttle above each sliding motor. Collect amber cells and green

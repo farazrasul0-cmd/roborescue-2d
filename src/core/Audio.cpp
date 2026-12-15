@@ -25,7 +25,7 @@ void Audio::applyVolume() {
         sounds_[i].setVolume(muted_ ? 0.f : volume_*(i>=Lab ? 0.24f : 1.f));
 }
 void Audio::play(Cue cue) {
-    if (sounds_[cue].getBuffer()) sounds_[cue].play();
+    if (!muted_ && volume_>0 && sounds_[cue].getBuffer()) sounds_[cue].play();
 }
 void Audio::music(bool playing,int sector) {
     for(int i=Lab;i<Count;++i) {

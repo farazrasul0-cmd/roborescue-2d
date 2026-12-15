@@ -75,7 +75,7 @@ if(BUILD_TESTING)
     target_link_libraries(roborescue_visual_tests PRIVATE roborescue_sim)
     roborescue_warnings(roborescue_visual_tests)
     foreach(case IN ITEMS top_edges inner_corners walls isolated camera_bounds
-            vertical_camera display_settings shader_fallback
+            vertical_camera jump_camera drop_camera jump_poses display_settings shader_fallback
             animation_timing animation_priority animation_landing particles_cap
             particles_expire sprite_metadata quality_cycle asset_manifest)
         add_test(NAME visual_${case} COMMAND roborescue_visual_tests ${case}

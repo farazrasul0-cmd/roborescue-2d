@@ -94,3 +94,9 @@ D1 feedback supersedes the E gate. D2 implements automatic extraction, a harder 
 The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea1550a251470ad831f452609b8d9a7. [Previous Windows package](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49291078842/artifacts/16752013046). No per-check results, screenshots, OS version or measurements were supplied. Integrated E acceptance remains pending.
 
 E1 unified gameplay and rendering. E2 added the Factory. E3 added the Control Center. E4 integrated scoring, transition tests and packaging. Stop for the [campaign review](PHASE4_1E_WINDOWS_LAUNCH.txt) before Phase 5.
+
+## Phase 4.1E jump follow-up
+
+The operator reported all campaign checks passed at fe8660b62b0bd7e47b6be3eecb7d7e95c60fc8c2, with occasional lag during jumps or landings. No frame timings were supplied. The follow-up build needs a focused retest. Q02 remains pending.
+
+A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of camera motion before and zero after. Takeoff and landing each show for two ticks, previously seven and six. The view follows new floors, lifts and long drops. Particle bursts now share a draw call. F9 skips muted effect starts. F8 displays the peak frame interval while playing. These are presentation changes. Physics is unchanged and the cause of intermittent frame stalls remains unconfirmed.

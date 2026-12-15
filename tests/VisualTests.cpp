@@ -1,5 +1,6 @@
 #include "roborescue/TerrainTopology.hpp"
 #include "roborescue/VisualDynamics.hpp"
+#include "roborescue/Config.hpp"
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -74,6 +75,35 @@ int main(int argc,char** argv) {
             check(camera.position()>279 && camera.position()<281,"track elevated floor");
             camera.step(1000,398,1);check(camera.position()<=398,"ground clamp");
             camera.step(-100,398,1);check(camera.position()>=0,"upper clamp");
+        } else if(name=="jump_camera") {
+            CameraController camera;
+            camera.reset(200);
+            float y=0, v=config::jumpVelocity;
+            const float dt=config::fixedStepSeconds;
+            do {
+                v+=dt*config::gravity;
+                y+=dt*v;
+                camera.followHeight(y<0 ? 200+y : 200,500,dt,y>=0);
+                check(camera.position()==200,"same-floor jump moved camera");
+            } while(y<0);
+        } else if(name=="drop_camera") {
+            CameraController camera;
+            camera.reset(200);
+            camera.followHeight(350,400,0,false);
+            camera.followHeight(200,400,0.1f,false);
+            check(camera.position()==200,"pause changed anchor");
+            camera.followHeight(350,400,0.1f,false);
+            check(camera.position()>200 && camera.position()<270,"follow long fall");
+            for(int i=0;i<90;++i) camera.followHeight(136,400,config::fixedStepSeconds,true);
+            check(camera.position()<137 && camera.position()>=136,"track new floor");
+        } else if(name=="jump_poses") {
+            VisualAnimation anim;
+            for(int i=0;i<6;++i) {
+                anim.step(config::fixedStepSeconds,i>=3,i<3?-300.f:0.f,true,false,false,false);
+                const auto expected=i<2 ? VisualState::Takeoff : i==2 ? VisualState::Rise :
+                                    i<5 ? VisualState::Land : VisualState::Run;
+                check(anim.state()==expected,"jump pose timing");
+            }
         } else if(name=="animation_timing") {
             VisualAnimation a;
             a.step(0.01f,true,0,true,false,false,false);

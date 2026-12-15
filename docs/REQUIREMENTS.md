@@ -152,3 +152,9 @@ The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea
 | F14 | Guardian shutdown only | Encounter review. No A*, editor or saved highscores |
 
 See [automated coverage](PHASE4_1E_TECHNICAL_REPORT.md). Performance and independent source reproduction remain unverified.
+
+## Phase 4.1E jump follow-up
+
+The operator reported all campaign checks passed at fe8660b62b0bd7e47b6be3eecb7d7e95c60fc8c2, with occasional lag during jumps or landings. No frame timings were supplied. The follow-up build needs a focused retest. Q02 remains pending.
+
+A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of camera motion before and zero after. Takeoff and landing each show for two ticks, previously seven and six. The view follows new floors, lifts and long drops. Particle bursts now share a draw call. F9 skips muted effect starts. F8 displays the peak frame interval while playing. These are presentation changes. Physics is unchanged and the cause of intermittent frame stalls remains unconfirmed.

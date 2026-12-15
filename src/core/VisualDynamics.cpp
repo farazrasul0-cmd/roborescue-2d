@@ -15,6 +15,13 @@ float backgroundGain(const DisplaySettings& settings,GraphicsQuality quality,
     return std::min(1.0f,settings.ambient+
                     (quality==GraphicsQuality::Medium ? 0.07f : 0.0f));
 }
+void CameraController::followHeight(float target, float maximum, float dt, bool grounded) noexcept {
+    if (dt <= 0) return;
+    // Keep the last floor steady through a normal 74 px arc. Follow long drops.
+    constexpr float margin = 80.0f;
+    anchor_ = grounded ? target : std::clamp(anchor_, target-margin, target+margin);
+    step(anchor_, maximum, dt);
+}
 void CameraController::step(float target, float maximum, float dt) noexcept {
     if (dt <= 0) return;
     target = std::clamp(target, 0.0f, std::max(0.0f, maximum));
@@ -34,11 +41,11 @@ void VisualAnimation::step(float dt, bool grounded, float velocityY, bool moving
     else if (damaged) next=VisualState::Damage;
     else if (rescued) next=VisualState::Rescue;
     else if (!grounded && previousGrounded_) next=VisualState::Takeoff;
-    else if (!grounded && state_==VisualState::Takeoff && elapsed_<0.09f)
+    else if (!grounded && state_==VisualState::Takeoff && elapsed_+dt<0.033f)
         next=VisualState::Takeoff;
     else if (!grounded) next=velocityY<0 ? VisualState::Rise : VisualState::Fall;
     else if (!previousGrounded_) next=VisualState::Land;
-    else if (grounded && state_==VisualState::Land && elapsed_<0.08f)
+    else if (grounded && state_==VisualState::Land && elapsed_+dt<0.033f)
         next=VisualState::Land;
     else if (moving) next=VisualState::Run;
     if (next!=state_) { state_=next; elapsed_=0; }
