@@ -5,7 +5,7 @@
 namespace roborescue {
 Audio::Audio(const std::filesystem::path& root) {
     const char* names[Count]={"jump","land","energy","rescue","damage","warning",
-                              "dash","emp","complete","repair","terminal","shutdown","dock","victory","sweep","lock","discharge","laboratory","factory","control"};
+                              "dash","emp","complete","repair","terminal","shutdown","dock","victory","sweep","lock","discharge","alert","barrier","core","laboratory","factory","control"};
     for (int i=0;i<Count;++i) {
         const auto path=root/"audio"/(std::string(names[i])+".wav");
         std::error_code error;
@@ -20,20 +20,26 @@ void Audio::adjust(int change) {
     else volume_=std::clamp(volume_+change,0,100);
     applyVolume();
 }
+void Audio::stopEffects() {
+    for (int i=0;i<Lab;++i) if (sounds_[i].getBuffer()) sounds_[i].stop();
+}
+void Audio::adjustMusic(int change) {
+    musicPercent_=std::clamp(musicPercent_+change,0,100);
+    applyVolume();
+}
 void Audio::applyVolume() {
     for (int i=0;i<Count;++i)
-        sounds_[i].setVolume(muted_ ? 0.f : volume_*(i>=Lab ? 0.24f : 1.f));
+        sounds_[i].setVolume(muted_ ? 0.f : volume_*(i>=Lab ? musicPercent_/100.f : 0.72f));
 }
 void Audio::play(Cue cue) {
     if (!muted_ && volume_>0 && sounds_[cue].getBuffer()) sounds_[cue].play();
 }
 void Audio::music(bool playing,int sector) {
-    for(int i=Lab;i<Count;++i) {
-        if (!sounds_[i].getBuffer()) continue;
-        const bool wanted=playing && i==Lab+sector;
-        if (wanted && sounds_[i].getStatus()!=sf::Sound::Playing) sounds_[i].play();
-        if (!wanted && sounds_[i].getStatus()==sf::Sound::Playing) sounds_[i].pause();
-    }
+    const int wanted=playing ? Lab+sector : -1;
+    if (wanted==playing_) return;
+    if (playing_>=Lab && sounds_[playing_].getBuffer()) sounds_[playing_].pause();
+    playing_=wanted;
+    if (playing_>=Lab && playing_<Count && sounds_[playing_].getBuffer()) sounds_[playing_].play();
 }
 void Audio::update(const World& w,Statistics before,bool grounded,unsigned terminals,CoreState core) {
     switch (w.scanEvent()) {
@@ -44,7 +50,16 @@ void Audio::update(const World& w,Statistics before,bool grounded,unsigned termi
     }
     if (terminals!=w.online()) play(Terminal);
     if (core!=w.coreState() && w.coreState()==CoreState::Disabled) play(Shutdown);
-    if (core!=w.coreState() && w.coreState()==CoreState::Warning) play(Warning);
+    if (core!=w.coreState() && w.coreState()==CoreState::Warning) play(Core);
+    if (w.detected()) play(Alert);
+    const auto& m=w.machines();
+    const auto near=[&](const Rect& b) {
+        return std::abs(w.player().x()-b.x)<360 && std::abs(w.player().y()-b.y)<120;
+    };
+    bool energize=m.barrier && m.cycle==165 && near(*m.barrier);
+    for(const auto& arc:m.arcs)
+        energize |= m.arcTick(arc)==150 && near(arc);
+    if (energize) play(Barrier);
     if (w.machines().steam && w.machines().cycle==10 &&
         std::abs(w.player().x()-w.machines().steam->x)<450) play(Warning);
     const auto& s=w.stats();

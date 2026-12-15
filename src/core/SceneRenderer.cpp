@@ -2,6 +2,7 @@
 #include "roborescue/Config.hpp"
 #include <algorithm>
 #include <cmath>
+#include <array>
 
 namespace roborescue {
 SceneRenderer::SceneRenderer(const std::filesystem::path& root) {
@@ -16,24 +17,20 @@ SceneRenderer::SceneRenderer(const std::filesystem::path& root) {
     }
 }
 sf::RenderTarget& SceneRenderer::begin(sf::RenderWindow& window) {
-    if (!targetsReady_) { window.clear(sf::Color(10,17,22)); return window; }
+    if (!compositing()) { window.setView(window.getDefaultView()); window.clear(sf::Color(10,17,22)); return window; }
     scene_.setView(scene_.getDefaultView());
     scene_.clear(sf::Color(10,17,22));
     return scene_;
 }
 void SceneRenderer::finish(sf::RenderWindow& window, const std::vector<SceneLight>& lights) {
-    if (!targetsReady_) return;
+    if (!compositing()) return;
     scene_.display();
     window.setView(window.getDefaultView());
     sf::Sprite scene(scene_.getTexture());
-    if (quality_==GraphicsQuality::Low || !shadersReady_) {
-        window.draw(scene);
-        return;
-    }
     lightMap_.setView(lightMap_.getDefaultView());
     lightMap_.clear(sf::Color::Black);
     for (const SceneLight& light : lights) {
-        sf::VertexArray fan(sf::TriangleFan,34);
+        std::array<sf::Vertex,34> fan;
         const float strength=std::clamp(light.intensity,0.0f,1.0f);
         fan[0].position={light.x,light.y};
         fan[0].color=sf::Color(light.color.r,light.color.g,light.color.b,
@@ -44,7 +41,7 @@ void SceneRenderer::finish(sf::RenderWindow& window, const std::vector<SceneLigh
                                light.y+std::sin(a)*light.radius};
             fan[i+1].color=sf::Color(light.color.r,light.color.g,light.color.b,0);
         }
-        lightMap_.draw(fan,sf::BlendAdd);
+        lightMap_.draw(fan.data(),fan.size(),sf::TriangleFan,sf::BlendAdd);
     }
     lightMap_.display();
     // Only the scenery enters this shader; gameplay sprites retain their authored contrast.

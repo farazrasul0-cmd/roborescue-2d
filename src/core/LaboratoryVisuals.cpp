@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <fstream>
+#include <cstdio>
 #include <stdexcept>
 
 namespace roborescue {
@@ -14,14 +16,14 @@ constexpr float viewWidth = config::windowWidth / zoom;
 constexpr float viewHeight = config::windowHeight / zoom;
 void halo(sf::RenderTarget& target,float x,float y,float radius,sf::Color color,
           sf::Uint8 opacity) {
-    sf::VertexArray fan(sf::TriangleFan,34);
+    std::array<sf::Vertex,34> fan;
     fan[0].position={x,y};fan[0].color=sf::Color(color.r,color.g,color.b,opacity);
     for(unsigned i=0;i<=32;++i) {
         const float angle=static_cast<float>(i)*6.2831853f/32.0f;
         fan[i+1].position={x+std::cos(angle)*radius,y+std::sin(angle)*radius};
         fan[i+1].color=sf::Color(color.r,color.g,color.b,0);
     }
-    target.draw(fan,sf::BlendAdd);
+    target.draw(fan.data(),fan.size(),sf::TriangleFan,sf::BlendAdd);
 }
 void load(sf::Texture& texture, const std::filesystem::path& path) {
     if (!texture.loadFromFile(path.string()))
@@ -48,7 +50,6 @@ void anchored(sf::RenderTarget& target, const sf::Texture& texture, sf::IntRect 
 }
 // Alpha-bounded metadata is SFML independent; grounded feet share the bottom anchor.
 const sf::IntRect enemyFrame{40,37,1695,830};
-const sf::IntRect rescueFrame{186,38,1059,1120};
 const std::array<sf::IntRect,3> propFrames{{
     {0,120,507,551}, {724+19,306,687,349}, {1448+25,13,685,657}
 }};
@@ -87,7 +88,6 @@ LaboratoryVisuals::LaboratoryVisuals(const std::filesystem::path& root) : scene_
     security_.generateMipmap();
     load(terrain_,root/"tilesets/laboratory_terrain_v2.png");
     load(player_,root/"sprites/player/rescue_unit_v2.png");
-    load(rescue_,root/"sprites/rescue/survivor_v2.png");
     load(restrained_,root/"sprites/rescue/restrained_survivor.png");
     load(enemy_,root/"sprites/enemies/sentry_v2.png");
     load(objects_,root/"sprites/objects/mission_objects_v2.png");
@@ -130,12 +130,25 @@ void LaboratoryVisuals::prepare(const TileMap& map,Sector sector) {
             }
         }
 }
-void LaboratoryVisuals::recordFrame(float seconds) noexcept {
-    if (debug_) peakFrameMs_=std::max(peakFrameMs_,seconds*1000.f);
+bool LaboratoryVisuals::visible(float x,float y,float radius) const noexcept {
+    return x+radius>=camera_.position() && x-radius<=camera_.position()+viewWidth &&
+           y+radius>=verticalCamera_.position() && y-radius<=verticalCamera_.position()+viewHeight;
+}
+void LaboratoryVisuals::recordFrame(FrameSample sample) noexcept {
+    sample.particles=static_cast<unsigned>(particles_.size());
+    frames_.add(sample);
+}
+void LaboratoryVisuals::exportFrames(const std::filesystem::path& path) {
+    if (!frames_.size()) { exportStatus_="No samples"; return; }
+    std::ofstream file(path);
+    frames_.write(file);
+    file.close();
+    exportStatus_=file ? "Saved" : "Write failed";
 }
 void LaboratoryVisuals::reset(const World& world) {
     camera_.reset();
-    peakFrameMs_=0;
+    frames_.clear();
+    exportStatus_="";
     verticalCamera_.reset(std::clamp(world.player().y()+36.0f-viewHeight*0.55f,
                            0.0f,std::max(0.0f,world.map().pixelHeight()-viewHeight)));
     animation_.reset();particles_.clear();seconds_=0;
@@ -235,6 +248,7 @@ void LaboratoryVisuals::devices(sf::RenderTarget& target,const World& w) const {
     const sf::Color mint(118,244,214),amber(255,201,101),red(255,84,80),steel(27,43,55);
     for(const auto& lift:w.machines().lifts) {
         const auto b=lift.box;
+        if (!visible(b.x,b.y,300)) continue;
         for(float x:{b.x+5,b.x+86}) {
             panel(target,{x,lift.top,5,lift.bottom-lift.top+12},steel,sf::Color(120,148,155));
             for(float y=lift.top;y<=lift.bottom;y+=32) panel(target,{x,y,5,3},amber);
@@ -290,6 +304,7 @@ void LaboratoryVisuals::devices(sf::RenderTarget& target,const World& w) const {
               box.x-32,box.y-23,13,color,true);
     };
     for (const auto& arc:w.machines().arcs) {
+        if (!visible(arc.x,arc.y)) continue;
         const auto phase=w.machines().arcPhase(arc);
         const bool live=phase==Phase::Active, warning=phase==Phase::Warning;
         discharge(arc,live,warning,"ARC");
@@ -315,7 +330,7 @@ void LaboratoryVisuals::devices(sf::RenderTarget& target,const World& w) const {
 void LaboratoryVisuals::equipment(sf::RenderTarget& target,const World& world) const {
     const auto& m=world.machines();
     const sf::Color steel(46,61,68), edge(170,208,213), mint(116,247,203);
-    if (m.platform) {
+    if (m.platform && visible(m.platform->box.x,m.platform->box.y)) {
         const auto& d=m.platform->box;
         panel(target,{d.x,d.y,d.width,d.height},steel,edge);
         for(int i=0;i<3;++i) {
@@ -323,7 +338,7 @@ void LaboratoryVisuals::equipment(sf::RenderTarget& target,const World& world) c
             panel(target,{d.x+5+32*i,d.y,22,2},mint);
         }
     }
-    if (m.obstacle) {
+    if (m.obstacle && visible(m.obstacle->box.x,m.obstacle->box.y)) {
         const auto& r=*m.obstacle;
         const auto& b=r.box;
         panel(target,{r.left,b.y+29,r.right-r.left+b.width,3},steel,edge);
@@ -331,7 +346,7 @@ void LaboratoryVisuals::equipment(sf::RenderTarget& target,const World& world) c
         anchored(target,objects_,propFrames[1],b.x+12,b.y+30,0.034f,r.speed<0);
         label(target,r.speed>0?">>":"<<",b.x+3,b.y,13,sf::Color(255,201,116),true);
     }
-    if (m.barrier) {
+    if (m.barrier && visible(m.barrier->x,m.barrier->y)) {
         const auto& b=*m.barrier;
         const bool active=m.phase()==Phase::Active, warning=m.phase()==Phase::Warning;
         const auto color=active?sf::Color(255,77,64):warning?sf::Color(255,195,72):mint;
@@ -354,6 +369,7 @@ void LaboratoryVisuals::equipment(sf::RenderTarget& target,const World& world) c
     for(std::size_t i=0;i<world.map().repairs().size();++i) {
         if(!world.repairActive(i)) continue;
         const auto p=world.map().repairs()[i];
+        if (!visible(p.x,p.y)) continue;
         panel(target,{p.x+9,p.y+3,14,8},steel,edge);
         panel(target,{p.x,p.y+8,32,23},steel,mint);
         panel(target,{p.x+7,p.y+17,18,5},mint);
@@ -385,7 +401,7 @@ void LaboratoryVisuals::equipment(sf::RenderTarget& target,const World& world) c
         if(m.platform) bounds(m.platform->box);
         for(const auto& arc:m.arcs) bounds(arc);
         if(m.barrier) bounds(*m.barrier);
-        for(auto e:world.enemies()) {
+        for(auto e:enemies_) {
             bounds(e.body);
             if(e.kind=='U') bounds(e.field);
             if(e.kind=='D') bounds({e.x+12-215,e.y+11-158,430,316});
@@ -399,6 +415,7 @@ void LaboratoryVisuals::objects(sf::RenderTarget& target,const World& world) con
     const TileMap& map=world.map();
     devices(target,world);
     for (const Point& p:map.hazards()) {
+        if (!visible(p.x,p.y)) continue;
         // The full collision tile is outlined; the compact machinery sprite is decorative.
         panel(target,{p.x,p.y,32,32},sf::Color(105,18,19,62),sf::Color(248,78,67,235));
         panel(target,{p.x+2,p.y+3,3,26},sf::Color(255,85,70,235));
@@ -410,6 +427,7 @@ void LaboratoryVisuals::objects(sf::RenderTarget& target,const World& world) con
     for (std::size_t i=0;i<map.energy().size();++i) {
         if (!world.pickupActive(i)) continue;
         const Point& p=map.energy()[i];
+        if (!visible(p.x,p.y)) continue;
         const float pulse=reducedMotion_?0.0f:std::sin(seconds_*2.3f+static_cast<float>(i));
         if (scene_.bloom() && scene_.quality()!=GraphicsQuality::Low)
             halo(target,p.x+16,p.y+16,25+2*pulse,sf::Color(255,190,91),45);
@@ -418,6 +436,7 @@ void LaboratoryVisuals::objects(sf::RenderTarget& target,const World& world) con
     }
     for (std::size_t i=0;i<map.rescues().size();++i) {
         const Point& p=map.rescues()[i];
+        if (!visible(p.x,p.y)) continue;
         const SurvivorState state=world.survivorState(i);
         if (state==SurvivorState::Rescued) continue;
         const float t=world.survivorElapsed(i);
@@ -438,7 +457,8 @@ void LaboratoryVisuals::objects(sf::RenderTarget& target,const World& world) con
             }
         }
     }
-    for (const World::EnemyView e:world.enemies()) {
+    for (const auto& e:enemies_) {
+        if (!visible(e.x,e.y,200)) continue;
         if(e.kind=='M') anchored(target,enemy_,enemyFrame,e.x+12,e.y+28,0.039f,e.direction<0);
         else {
             const bool drone=e.kind=='D', scanner=e.kind=='U', off=e.state==HoundState::Disabled;
@@ -503,7 +523,8 @@ void LaboratoryVisuals::particles(sf::RenderTarget& target) const {
     static constexpr float dx[]={2,4,4,2,0,0};
     static constexpr float dy[]={0,1,3,4,3,1};
     std::size_t used=0;
-    for (std::size_t i=0;i<particles_.size();++i) {
+    const unsigned stride=scene_.quality()==GraphicsQuality::Low ? 2 : 1;
+    for (std::size_t i=0;i<particles_.size();i+=stride) {
         const Particle& p=particles_.at(i);
         const float fraction=std::clamp(p.life/p.maximumLife,0.0f,1.0f);
         const sf::Color color(p.red,p.green,p.blue,static_cast<sf::Uint8>(fraction*190.f));
@@ -524,10 +545,10 @@ void LaboratoryVisuals::hud(sf::RenderWindow& window,const MissionSession& sessi
     panel(window,{12,10,404,66},sf::Color(12,20,25,224),sf::Color(80,101,106,175));
     panel(window,{12,10,4,66},sf::Color(169,65,70));
     label(window,"0"+std::to_string(session.levelIndex()+1)+"  /  "+session.levelName(),28,14,21,sf::Color(231,236,231),true);
-    label(window,"RESCUE ALL UNITS   /   "+std::to_string(session.totals().score())+" PTS",29,45,14,sf::Color(161,183,185));
+    label(window,std::string(session.world().ready()?"REACH EXIT":session.world().rescued()==session.world().map().rescues().size()?"ACTIVATE TERMINALS":"RESCUE ALL UNITS")+"   /   "+std::to_string(session.totals().score())+" PTS",29,45,14,sf::Color(161,183,185));
     panel(window,{490,10,418,66},sf::Color(12,20,25,224),sf::Color(80,101,106,175));
     const World& w=session.world();
-    if (sector_!=Sector::Laboratory && w.map().exit()) {
+    if (!w.abilities().denied && !w.repairFlash() && sector_!=Sector::Laboratory && w.map().exit()) {
         const float height=w.player().y()+72-w.map().exit()->y-32;
         if (height<270) {
             const bool roof=height<90;
@@ -540,7 +561,7 @@ void LaboratoryVisuals::hud(sf::RenderWindow& window,const MissionSession& sessi
         label(window,"LINKS OFFLINE  "+std::to_string(w.online())+" / "+
             std::to_string(w.map().terminals().size()),997,98,14,sf::Color(159,229,219),true);
     }
-    if(w.stats().ticks<270 && session.state()==MissionState::Playing) {
+    if(!debug_ && w.stats().ticks<270 && session.state()==MissionState::Playing) {
         const char* intro=sector_==Sector::Factory ? "FACTORY  /  Ride the lift. Use E to isolate the assembly line." :
             sector_==Sector::Control ? "CONTROL  /  Shut down both guardian links. Evacuate the last units." :
             "LAB  /  Security malfunction. Recover the service units and trace the fault.";
@@ -553,12 +574,20 @@ void LaboratoryVisuals::hud(sf::RenderWindow& window,const MissionSession& sessi
     if (a.denied || w.repairFlash())
         label(window,a.denied?"LOW ENERGY":"REPAIR KIT  +25",550,111,16,sf::Color(255,222,158),true);
     if (debug_) {
-        label(window,"60 Hz   SEED "+std::to_string(w.machines().seed)+"   XY "+
-              std::to_string(int(w.player().x()))+","+std::to_string(int(w.player().y()))+
-              "   VY "+std::to_string(int(w.player().velocityY()))+"   CAMERA "+
-              std::to_string(int(camera_.position()))+","+std::to_string(int(verticalCamera_.position()))+
-              "   PEAK FRAME "+std::to_string(int(peakFrameMs_+0.5f))+" ms",
-              24,130,15,sf::Color::Yellow,true);
+        const auto f=frames_.last();
+        const auto tails=frames_.tails();
+        char line[256];
+        panel(window,{12,147,776,76},sf::Color(6,15,23,235));
+        std::snprintf(line,sizeof line,"FPS %.1f   AVG %.1f    Frame %.2f   Peak %.2f   P95 %.2f   P99 %.2f ms",
+            f.ms>0 ? 1000.0/f.ms : 0.0,frames_.averageFps(),f.ms,frames_.peak(),tails[0],tails[1]);
+        label(window,line,24,150,15,sf::Color(123,243,209),true);
+        std::snprintf(line,sizeof line,"CPU ms   Sim %.2f   Audio %.2f   Submit %.2f   Present %.2f    Steps %u    Particles %u",
+            f.simulation,f.audio,f.submission,f.present,f.updates,f.particles);
+        label(window,line,24,173,15,sf::Color::White);
+        std::snprintf(line,sizeof line,"60 Hz   Seed %u   XY %.0f,%.0f   VY %.1f   Camera %.0f,%.0f    F12 CSV  %s",
+            unsigned(w.machines().seed),w.player().x(),w.player().y(),w.player().velocityY(),
+            camera_.position(),verticalCamera_.position(),exportStatus_);
+        label(window,line,24,196,15,sf::Color::Yellow);
     }
     label(window,"HULL",505,15,14,sf::Color(179,190,189));
     for (int i=0;i<3;++i) {
@@ -613,7 +642,7 @@ void LaboratoryVisuals::briefing(sf::RenderWindow& window,bool instructions,sf::
         }
         const char* quality=scene_.quality()==GraphicsQuality::High?"HIGH":
             scene_.quality()==GraphicsQuality::Medium?"MEDIUM":"LOW";
-        label(window,std::string("F1  Graphics  /  ")+quality+"       F9  Mute       F10 / F11  Volume",
+        label(window,std::string("F1  Graphics  /  ")+quality+"       F9  Mute       F10 / F11  Volume    [ ]  Music",
               467,466,16,muted,true);
     }
     panel(window,{466,528,260,54},accent);
@@ -688,33 +717,41 @@ void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& se
     const TileMap& map=session.world().map();
     sf::RenderTarget& backdrop=scene_.begin(window);
     background(backdrop,cameraX,cameraY);
-    std::vector<SceneLight> lights;
-    lights.reserve(map.energy().size()+map.hazards().size()+map.enemies().size()+3);
-    auto screenPoint=[&](float x,float y) {
-        return sf::Vector2f{(x-cameraX)*zoom,(y-cameraY)*zoom};
-    };
-    const Player& p=session.world().player();
-    const auto visor=screenPoint(p.x()+28,p.y()+34);
-    lights.push_back({visor.x,visor.y,150,0.30f,sf::Color(116,197,226)});
-    for (std::size_t i=0;i<map.energy().size();++i)
-        if (session.world().pickupActive(i)) {
-            const Point& e=map.energy()[i];const auto at=screenPoint(e.x+16,e.y+16);
-            lights.push_back({at.x,at.y,90,0.28f,sf::Color(255,188,95)});
+    session.world().snapshotEnemies(enemies_);
+    auto& lights=lights_;
+    lights.clear();
+    if (scene_.compositing()) {
+        lights.reserve(map.energy().size()+map.hazards().size()+map.enemies().size()+3);
+        auto screenPoint=[&](float x,float y) {
+            return sf::Vector2f{(x-cameraX)*zoom,(y-cameraY)*zoom};
+        };
+        const Player& p=session.world().player();
+        const auto visor=screenPoint(p.x()+28,p.y()+34);
+        lights.push_back({visor.x,visor.y,150,0.30f,sf::Color(116,197,226)});
+        for (std::size_t i=0;i<map.energy().size();++i)
+            if (session.world().pickupActive(i)) {
+                const Point& e=map.energy()[i];
+                if (!visible(e.x,e.y)) continue;
+                const auto at=screenPoint(e.x+16,e.y+16);
+                lights.push_back({at.x,at.y,90,0.28f,sf::Color(255,188,95)});
+            }
+        for (const Point& e:map.hazards()) {
+            if (!visible(e.x,e.y)) continue;
+            const auto at=screenPoint(e.x+16,e.y+16);
+            lights.push_back({at.x,at.y,65,0.18f,sf::Color(240,75,72)});
         }
-    for (const Point& e:map.hazards()) {
-        const auto at=screenPoint(e.x+16,e.y+16);
-        lights.push_back({at.x,at.y,65,0.18f,sf::Color(240,75,72)});
-    }
-    for (const World::EnemyView e:session.world().enemies()) {
-        if(e.state==HoundState::Disabled) continue;
-        const auto at=screenPoint(e.x+12,e.y+9);
-        lights.push_back({at.x,at.y,65,0.20f,sf::Color(255,62,60)});
-    }
-    if (map.exit()) {
-        const Point& e=*map.exit();const auto at=screenPoint(e.x+16,e.y-2);
-        lights.push_back({at.x,at.y,115,0.30f,
-                          session.world().ready()?
-                          sf::Color(126,222,188):sf::Color(218,87,86)});
+        for (const auto& e:enemies_) {
+            if (!visible(e.x,e.y,200)) continue;
+            if(e.state==HoundState::Disabled) continue;
+            const auto at=screenPoint(e.x+12,e.y+9);
+            lights.push_back({at.x,at.y,65,0.20f,sf::Color(255,62,60)});
+        }
+        if (map.exit() && visible(map.exit()->x,map.exit()->y)) {
+            const Point& e=*map.exit();const auto at=screenPoint(e.x+16,e.y-2);
+            lights.push_back({at.x,at.y,115,0.30f,
+                              session.world().ready()?
+                              sf::Color(126,222,188):sf::Color(218,87,86)});
+        }
     }
     scene_.finish(window,lights);
     if (session.state()==MissionState::Playing) {
@@ -731,6 +768,5 @@ void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& se
     scene_.applyBrightness(window);
     if (session.state()==MissionState::Playing) hud(window,session);
     screen(window,session);
-    window.display();
 }
 }

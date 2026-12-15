@@ -11,6 +11,7 @@ public:
     explicit SceneRenderer(const std::filesystem::path& root);
     [[nodiscard]] sf::RenderTarget& begin(sf::RenderWindow& window);
     void finish(sf::RenderWindow& window, const std::vector<SceneLight>& lights);
+    bool compositing() const noexcept { return shadersReady_ && quality_!=GraphicsQuality::Low; }
     void nextQuality() noexcept;
     void adjustBrightness(int direction) noexcept;
     void adjustAmbient(int direction) noexcept;

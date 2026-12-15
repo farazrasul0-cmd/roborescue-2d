@@ -82,9 +82,12 @@ Phase Machinery::steamPhase() const noexcept {
     return tick<100 ? Phase::Inactive : tick<160 ? Phase::Warning :
            tick<220 ? Phase::Active : Phase::Cooling;
 }
+int Machinery::arcTick(const Rect& arc) const noexcept {
+    return (cycle+int(arc.x/32)*37)%240;
+}
 Phase Machinery::arcPhase(const Rect& arc) const noexcept {
     // Stagger adjacent emitters. The warning alone allows a full walking crossing.
-    const int tick=(cycle+int(arc.x/32)*37)%240;
+    const int tick=arcTick(arc);
     return tick<90 ? Phase::Inactive : tick<150 ? Phase::Warning :
            tick<220 ? Phase::Active : Phase::Cooling;
 }

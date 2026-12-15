@@ -4,7 +4,6 @@
 #include "roborescue/Audio.hpp"
 #include "roborescue/Player.hpp"
 #include "roborescue/MissionSession.hpp"
-#include "roborescue/Animation.hpp"
 #include "roborescue/LaboratoryVisuals.hpp"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <filesystem>
@@ -15,10 +14,12 @@ class Game {
 public:
     Game(std::vector<LevelDefinition> levels, const std::filesystem::path& assets);
     void run();
+    void smokeTest();
 
 private:
     void handleEvents();
-    void render();
+    std::filesystem::path csv_;
+    bool resetClock_=false;
 
     sf::RenderWindow window_;
     InputState input_;

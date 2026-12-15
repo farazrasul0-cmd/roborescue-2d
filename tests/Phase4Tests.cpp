@@ -159,6 +159,20 @@ bool test(const std::string& name,const char* const* paths) {
         const float rise=startFeet-highest;
         return rise>=64.0f && rise<96.0f;
     }
+    if (name=="repeat_campaign") {
+        mission.start(input);
+        for(int run=0;run<20;++run) {
+            for(int sector=0;sector<3;++sector) {
+                const auto route=traverse(mission,input);
+                if(!route.reached || route.penetrated || !allCollected(mission.world())) return false;
+                if(sector<2) mission.start(input);
+            }
+            if(mission.state()!=MissionState::Victory || mission.totals().score()!=8675) return false;
+            mission.start(input);
+            if(mission.totals().score() || mission.levelIndex()!=0) return false;
+        }
+        return true;
+    }
     if (name=="level1_route" || name=="level2_route" || name=="level3_route" ||
         name=="all_pickups" || name=="all_rescues" || name=="no_penetration" ||
         name=="enemy_support" || name=="transitions" || name=="health_policy" ||

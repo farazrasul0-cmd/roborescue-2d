@@ -87,7 +87,7 @@ void test(std::string name,const std::string& root) {
             shots+=zone.scanEvent()==ScanEvent::Discharge;
             sweeps+=zone.scanEvent()==ScanEvent::Sweep;
         }
-        check(locks==!sweep && shots==!sweep && sweeps==sweep,"one event per change");
+        check(locks==int(!sweep) && shots==int(!sweep) && sweeps==int(sweep),"one event per change");
         zone.restart(input);
         check(zone.scanEvent()==ScanEvent::None,"reset cue");
         return;

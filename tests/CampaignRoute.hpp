@@ -4,7 +4,7 @@
 
 namespace roborescue {
 // Drive the same buttons as a player. Observe the lift, gate and scanner signals.
-inline void routeInput(const World& w,InputState& in,bool tactical) {
+inline void routeInput(const World& w,InputState& in,bool tactical,bool waitForDeck=false) {
     const auto& map=w.map();
     const auto& p=w.player();
     const float x=p.x(),feet=p.y()+72;
@@ -31,7 +31,7 @@ inline void routeInput(const World& w,InputState& in,bool tactical) {
         }
         in.set(MoveKey::D,!returning && !wait);
         in.set(MoveKey::A,returning && !wait);
-        in.setJump(hop && p.grounded());
+        in.setJump(!waitForDeck && hop && p.grounded());
         return;
     }
     const auto near=[&](float left) {return x>=left-82 && x<left-60;};
@@ -56,7 +56,7 @@ inline void routeInput(const World& w,InputState& in,bool tactical) {
     else jump |= x==69*32-56 || x==79*32-56;
     if (map.core() && x>=1365 && x<1370 && w.stats().ticks<(tactical?690u:686u)) wait=true;
     in.set(MoveKey::D,!wait);
-    in.setJump(jump && p.grounded());
+    in.setJump(!waitForDeck && jump && p.grounded());
     in.setTerminal(w.nearbyTerminal().has_value());
     in.setPulse(tactical && pulse);
     in.setDash(tactical && w.stats().ticks==2);

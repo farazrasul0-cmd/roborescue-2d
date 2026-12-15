@@ -2,13 +2,14 @@
 #include "roborescue/MissionSession.hpp"
 #include "roborescue/SceneRenderer.hpp"
 #include "roborescue/VisualDynamics.hpp"
+#include "roborescue/FrameStats.hpp"
 #include <SFML/Graphics.hpp>
 #include <filesystem>
 #include <string>
 #include <vector>
 
 namespace roborescue {
-// Level 1 presentation owns only SFML resources and deterministic visual effects.
+// Campaign presentation owns only SFML resources and deterministic visual effects.
 class LaboratoryVisuals {
 public:
     explicit LaboratoryVisuals(const std::filesystem::path& assetRoot);
@@ -16,8 +17,11 @@ public:
     void reset(const World& world);
     void step(const World& world, bool moving, bool facingLeft, float dt);
     void render(sf::RenderWindow& window, const MissionSession& session, bool facingLeft);
-    void toggleDebug() noexcept { debug_=!debug_; peakFrameMs_=0; }
-    void recordFrame(float seconds) noexcept;
+    void toggleDebug() noexcept { debug_=!debug_; frames_.clear(); exportStatus_=""; }
+    bool compositing() const noexcept { return scene_.compositing(); }
+    bool diagnostics() const noexcept { return debug_; }
+    void recordFrame(FrameSample sample) noexcept;
+    void exportFrames(const std::filesystem::path& path);
     void nextQuality() noexcept { scene_.nextQuality(); }
     void toggleReducedMotion() noexcept { reducedMotion_ = !reducedMotion_; }
     void adjustBrightness(int direction) noexcept { scene_.adjustBrightness(direction); }
@@ -30,7 +34,7 @@ private:
     sf::Texture factory_,control_,security_;
     void devices(sf::RenderTarget&,const World&) const;
     void equipment(sf::RenderTarget&,const World&) const;
-    sf::Texture plate_, machinery_, foreground_, terrain_, player_, rescue_, restrained_, enemy_, objects_;
+    sf::Texture plate_, machinery_, foreground_, terrain_, player_, restrained_, enemy_, objects_;
     sf::Font font_;
     sf::VertexArray terrainVertices_{sf::Quads};
     sf::VertexArray supportVertices_{sf::Quads};
@@ -41,7 +45,12 @@ private:
     std::vector<bool> previousPickups_, previousRescues_;
     int previousHealth_ = 3;
     bool previousGrounded_ = true, reducedMotion_ = false;
-    float seconds_ = 0, peakFrameMs_ = 0;
+    float seconds_ = 0;
+    FrameStats frames_;
+    const char* exportStatus_="";
+    std::vector<SceneLight> lights_;
+    std::vector<World::EnemyView> enemies_;
+    bool visible(float x,float y,float radius=140) const noexcept;
 
     void background(sf::RenderTarget& target, float cameraX, float cameraY) const;
     void actor(sf::RenderTarget& target, const World& world, bool facingLeft) const;

@@ -30,6 +30,7 @@ public:
     const Machinery& machines() const noexcept { return machines_; }
     bool repairActive(std::size_t i) const noexcept { return repairs_[i]; }
     const Statistics& stats() const noexcept { return stats_; }
+    bool detected() const noexcept { return detected_; }
     ScanEvent scanEvent() const noexcept { return scanEvent_; }
     int repairFlash() const noexcept { return repairFlash_; }
     const Abilities& abilities() const noexcept { return abilities_; }
@@ -61,6 +62,7 @@ public:
     CoreState coreState() const noexcept;
     Rect coreField() const noexcept;
     bool ready() const noexcept { return rescued()==map_.rescues().size() && map_.unlocked(); }
+    void snapshotEnemies(std::vector<EnemyView>& out) const;
     [[nodiscard]] std::vector<EnemyView> enemies() const;
     [[nodiscard]] float invulnerability() const noexcept { return invulnerability_; }
 
@@ -73,6 +75,7 @@ private:
     std::vector<bool> repairs_;
     int startingEnergy_;
     Statistics stats_;
+    bool detected_=false;
     ScanEvent scanEvent_=ScanEvent::None;
     int repairFlash_=0;
     Abilities abilities_;

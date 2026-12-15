@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(RoboRescue VERSION 0.1.0 LANGUAGES CXX)
+project(RoboRescue VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -60,7 +60,7 @@ if(BUILD_TESTING)
     add_executable(roborescue_phase4_tests tests/Phase4Tests.cpp)
     target_link_libraries(roborescue_phase4_tests PRIVATE roborescue_sim)
     roborescue_warnings(roborescue_phase4_tests)
-    foreach(case IN ITEMS level_maps invalid_counts missing_map no_skip
+    foreach(case IN ITEMS level_maps repeat_campaign invalid_counts missing_map no_skip
             multifloor_geometry multifloor_route multifloor_jump_budget
             level1_route level2_route level3_route all_pickups all_rescues
             no_penetration enemy_support transitions health_policy finish_once
@@ -100,6 +100,13 @@ if(BUILD_TESTING)
         add_test(NAME d2_${case} COMMAND roborescue_d2_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level1_laboratory.txt")
     endforeach()
+    add_executable(roborescue_rc_tests tests/ReleaseTests.cpp)
+    target_link_libraries(roborescue_rc_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_rc_tests)
+    foreach(case IN ITEMS metrics edges detection pause_warning restart_core load_stress boarding)
+        add_test(NAME rc_${case} COMMAND roborescue_rc_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps")
+    endforeach()
     add_executable(roborescue_campaign_tests tests/CampaignTests.cpp)
     target_link_libraries(roborescue_campaign_tests PRIVATE roborescue_sim)
     roborescue_warnings(roborescue_campaign_tests)
@@ -128,7 +135,7 @@ if(ROBORESCUE_BUILD_GAME)
     )
     FetchContent_MakeAvailable(sfml)
 
-    add_executable(roborescue src/main.cpp src/core/Audio.cpp src/core/Game.cpp src/core/Art.cpp
+    add_executable(roborescue src/main.cpp src/core/Audio.cpp src/core/Game.cpp
         src/core/LaboratoryVisuals.cpp src/core/SceneRenderer.cpp)
     set_target_properties(roborescue PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
     target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics sfml-audio)

@@ -28,6 +28,7 @@ void World::restart(InputState& input) {
     std::fill(rescueActive_.begin(), rescueActive_.end(), true);
     for(Survivor& survivor:survivors_) survivor.reset();
     stats_={};
+    detected_=false;
     scanEvent_=ScanEvent::None;
     repairFlash_=0;
     complete_ = false;
@@ -137,6 +138,7 @@ void World::useAbilities(InputState& input) noexcept {
 }
 
 void World::step(InputState& input, float dt) noexcept {
+    detected_=false;
     scanEvent_=ScanEvent::None;
     if (dt <= 0.0f || failed() || complete_) return;
     invulnerability_ = std::max(0.0f, invulnerability_ - dt);
@@ -196,6 +198,8 @@ void World::step(InputState& input, float dt) noexcept {
             if (direction!=enemy.direction)
                 scanEvent_=std::max(scanEvent_,ScanEvent::Sweep);
         }
+        if (enemy.kind!='U' && enemy.state==HoundState::Pursue && previous!=enemy.state)
+            detected_=true;
         const bool hit=enemy.kind=='U' ?
             enemy.state==HoundState::Pursue && intersects(bounds,enemy.field()) :
             enemy.state!=HoundState::Disabled && intersects(bounds,enemy.body());
@@ -316,10 +320,14 @@ void World::advanceHound(Patrol& hound,float dt) noexcept {
 }
 std::vector<World::EnemyView> World::enemies() const {
     std::vector<EnemyView> result;
+    snapshotEnemies(result);
+    return result;
+}
+void World::snapshotEnemies(std::vector<EnemyView>& result) const {
+    result.clear();
     result.reserve(patrols_.size());
     for (const Patrol& patrol : patrols_)
         result.push_back({patrol.x, patrol.y, patrol.direction,patrol.state,patrol.kind,patrol.body(),patrol.field()});
-    return result;
 }
 
 float cameraX(float center, float worldWidth, float viewportWidth) noexcept {

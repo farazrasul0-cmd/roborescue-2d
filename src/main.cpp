@@ -1,5 +1,6 @@
 #include "roborescue/Game.hpp"
 #include <filesystem>
+#include <SFML/Graphics/Image.hpp>
 #include <exception>
 #include <iostream>
 #include <utility>
@@ -14,8 +15,22 @@ int main(int argc, char** argv) {
         levels.push_back({"LABORATORY", roborescue::TileMap::fromFile((maps / "level1_laboratory.txt").string()), 0, true});
         levels.push_back({"FACTORY", roborescue::TileMap::fromFile((maps / "level2_factory.txt").string()), 0, true, roborescue::Sector::Factory});
         levels.push_back({"CONTROL CENTER", roborescue::TileMap::fromFile((maps / "level3_control.txt").string()), 0, true, roborescue::Sector::Control});
+        const std::string option=argc>1 ? argv[1] : "";
+        if (option=="--check-assets") {
+            for(const auto& file:std::filesystem::recursive_directory_iterator(maps.parent_path())) {
+                if (file.path().extension()==".png") {
+                    sf::Image image;
+                    if (!image.loadFromFile(file.path().string()))
+                        throw std::runtime_error("Invalid PNG "+file.path().string());
+                }
+            }
+            roborescue::MissionSession check(std::move(levels));
+            std::cout<<"Map and image check passed"<<std::endl;
+            return 0;
+        }
         roborescue::Game game(std::move(levels), executable.parent_path() / "assets");
-        game.run();
+        if (option=="--smoke-test") game.smokeTest();
+        else game.run();
     } catch (const std::exception& error) {
         std::cerr << "RoboRescue failed: " << error.what() << '\n';
         return 1;
