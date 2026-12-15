@@ -28,6 +28,7 @@ void World::restart(InputState& input) {
     std::fill(rescueActive_.begin(), rescueActive_.end(), true);
     for(Survivor& survivor:survivors_) survivor.reset();
     stats_={};
+    scanEvent_=ScanEvent::None;
     repairFlash_=0;
     complete_ = false;
     patrols_.clear();
@@ -136,6 +137,7 @@ void World::useAbilities(InputState& input) noexcept {
 }
 
 void World::step(InputState& input, float dt) noexcept {
+    scanEvent_=ScanEvent::None;
     if (dt <= 0.0f || failed() || complete_) return;
     invulnerability_ = std::max(0.0f, invulnerability_ - dt);
     ++stats_.ticks;
@@ -177,11 +179,22 @@ void World::step(InputState& input, float dt) noexcept {
         }
     }
     for (Patrol& enemy : patrols_) {
+        const auto previous=enemy.state;
+        const float direction=enemy.direction;
         if (smartHounds_) advanceHound(enemy,dt);
         else {
             enemy.x += enemy.direction * 70.0f * dt;
             if (enemy.x >= enemy.right) { enemy.x = enemy.right; enemy.direction = -1.0f; }
             if (enemy.x <= enemy.left) { enemy.x = enemy.left; enemy.direction = 1.0f; }
+        }
+        // Emit a single cue at the transition, never a retrigger each frame.
+        if (enemy.kind=='U' && std::abs(enemy.x-bounds.x)<360 && std::abs(enemy.y-bounds.y)<110) {
+            if (previous!=enemy.state && enemy.state==HoundState::Suspicious)
+                scanEvent_=std::max(scanEvent_,ScanEvent::Lock);
+            if (previous!=enemy.state && enemy.state==HoundState::Pursue)
+                scanEvent_=ScanEvent::Discharge;
+            if (direction!=enemy.direction)
+                scanEvent_=std::max(scanEvent_,ScanEvent::Sweep);
         }
         const bool hit=enemy.kind=='U' ?
             enemy.state==HoundState::Pursue && intersects(bounds,enemy.field()) :

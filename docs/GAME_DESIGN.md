@@ -79,3 +79,7 @@ Map additions include V for a vertical lift, S for steam, D for drone, A for arm
 ## Stacked decks and mission results
 
 Two W lifts connect three overlapping decks at the end of each later sector. Wait against the right wall, jump aboard at the low stop and walk left at the top. Rescue the final unit. Take the left lift and travel right to the last cell and exit. Each new walkway adds one electrical strip. The score ceiling is unchanged.
+
+## Interface and upper-floor revision
+
+Each upper deck now requires two jumps over live strips and a timed crossing through a Z emitter. The Control roof has a second emitter. SAFE allows passage. WAIT warns for 60 ticks before 70 damaging ticks. The menu, briefing, pause and failure panels use the results layout.

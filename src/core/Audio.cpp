@@ -5,7 +5,7 @@
 namespace roborescue {
 Audio::Audio(const std::filesystem::path& root) {
     const char* names[Count]={"jump","land","energy","rescue","damage","warning",
-                              "dash","emp","complete","repair","terminal","shutdown","dock","victory","laboratory","factory","control"};
+                              "dash","emp","complete","repair","terminal","shutdown","dock","victory","sweep","lock","discharge","laboratory","factory","control"};
     for (int i=0;i<Count;++i) {
         const auto path=root/"audio"/(std::string(names[i])+".wav");
         std::error_code error;
@@ -36,6 +36,12 @@ void Audio::music(bool playing,int sector) {
     }
 }
 void Audio::update(const World& w,Statistics before,bool grounded,unsigned terminals,CoreState core) {
+    switch (w.scanEvent()) {
+    case ScanEvent::Sweep: play(Sweep); break;
+    case ScanEvent::Lock: play(Lock); break;
+    case ScanEvent::Discharge: play(Discharge); break;
+    case ScanEvent::None: break;
+    }
     if (terminals!=w.online()) play(Terminal);
     if (core!=w.coreState() && w.coreState()==CoreState::Disabled) play(Shutdown);
     if (core!=w.coreState() && w.coreState()==CoreState::Warning) play(Warning);

@@ -289,6 +289,14 @@ void LaboratoryVisuals::devices(sf::RenderTarget& target,const World& w) const {
         label(target,std::string(name)+(active?" LIVE":warning?" WAIT":" SAFE"),
               box.x-32,box.y-23,13,color,true);
     };
+    for (const auto& arc:w.machines().arcs) {
+        const auto phase=w.machines().arcPhase(arc);
+        const bool live=phase==Phase::Active, warning=phase==Phase::Warning;
+        discharge(arc,live,warning,"ARC");
+        const auto color=live?red:warning?amber:mint;
+        panel(target,{arc.x-4,arc.y-6,40,6},steel,color);
+        if (live || warning) halo(target,arc.x+16,arc.y+48,54,color,live?84:41);
+    }
     if(w.machines().steam) {
         const auto phase=w.machines().steamPhase();
         discharge(*w.machines().steam,phase==Phase::Active,phase==Phase::Warning,"VENT");
@@ -297,11 +305,11 @@ void LaboratoryVisuals::devices(sf::RenderTarget& target,const World& w) const {
         const auto p=*map.core();
         const auto state=w.coreState();
         const bool off=state==CoreState::Disabled;
-        anchored(target,security_,{0,512,545,496},p.x+16,p.y-95,0.46f,false,
+        anchored(target,security_,{0,512,545,496},p.x+16,p.y-16,0.148f,false,
                  off?sf::Color(85,110,120):sf::Color::White);
         if(!off) discharge(w.coreField(),state==CoreState::Active,state==CoreState::Warning,"CORE");
         label(target,off?"GUARDIAN OFFLINE":w.online()?"GUARDIAN  /  ONE LINK":"GUARDIAN  /  TWO LINKS",
-              p.x-90,p.y-325,16,off?mint:red,true);
+              p.x-83,p.y-126,13,off?mint:red,true);
     }
 }
 void LaboratoryVisuals::equipment(sf::RenderTarget& target,const World& world) const {
@@ -375,6 +383,7 @@ void LaboratoryVisuals::equipment(sf::RenderTarget& target,const World& world) c
         for(auto h:world.map().hazards()) bounds({h.x,h.y,32,32});
         if(m.obstacle) bounds(m.obstacle->box);
         if(m.platform) bounds(m.platform->box);
+        for(const auto& arc:m.arcs) bounds(arc);
         if(m.barrier) bounds(*m.barrier);
         for(auto e:world.enemies()) {
             bounds(e.body);
@@ -575,11 +584,60 @@ void LaboratoryVisuals::hud(sf::RenderWindow& window,const MissionSession& sessi
           "%   F7 GLOW " + (scene_.bloom()?"ON":"OFF"),
           24,82,12,sf::Color(202,211,209));
 }
-void LaboratoryVisuals::results(sf::RenderWindow& window,const MissionSession& session) const {
-    const bool victory=session.state()==MissionState::Victory;
+void LaboratoryVisuals::briefing(sf::RenderWindow& window,bool instructions,sf::Color accent) const {
+    const sf::Color white(239,250,250),muted(163,195,207),ink(8,21,30);
+    label(window,"EMERGENCY RESPONSE    /    03 SECTORS",466,134,16,accent,true);
+    label(window,instructions?"Mission briefing":"RoboRescue",464,159,50,white,true);
+    if (instructions) {
+        const char* keys[]={"A / D or arrows","Space","Shift   /   F","E","P   /   R   /   M","F2   /   F8"};
+        const char* actions[]={"Move left or right","Jump or board a stopped lift",
+            "Dash (20 power) or EMP (25 power)","Activate a nearby terminal",
+            "Pause, retry sector or return to menu","Reduced motion or diagnostics"};
+        for(int i=0;i<6;++i) {
+            const float y=237+39.f*i;
+            panel(window,{466,y,630,36},sf::Color(19,44,55));
+            label(window,keys[i],481,y+6,17,accent,true);
+            label(window,actions[i],682,y+6,17,white);
+        }
+        label(window,"Touch each unit to rescue it. Cross electrical gates on SAFE.",467,482,17,muted);
+    } else {
+        label(window,"Rescue nine stranded robots and shut down central security.",467,231,20,white);
+        const char* names[]={"Laboratory","Factory","Control Center"};
+        const char* details[]={"2 units","3 units   /   1 terminal","4 units   /   2 terminals"};
+        for(int i=0;i<3;++i) {
+            const float y=284+54.f*i;
+            panel(window,{466,y,630,49},sf::Color(19,44,55));
+            label(window,"0"+std::to_string(i+1),481,y+11,19,accent,true);
+            label(window,names[i],540,y+11,19,white,true);
+            label(window,details[i],857,y+13,16,muted);
+        }
+        const char* quality=scene_.quality()==GraphicsQuality::High?"HIGH":
+            scene_.quality()==GraphicsQuality::Medium?"MEDIUM":"LOW";
+        label(window,std::string("F1  Graphics  /  ")+quality+"       F9  Mute       F10 / F11  Volume",
+              467,466,16,muted,true);
+    }
+    panel(window,{466,528,260,54},accent);
+    label(window,"ENTER    Deploy",490,542,20,ink,true);
+    if (instructions) label(window,"BACKSPACE    Menu",880,544,18,white,true);
+    else {
+        label(window,"I    Briefing",774,544,18,white,true);
+        label(window,"Q    Exit",995,544,18,muted,true);
+    }
+}
+
+void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& session) const {
+    window.setView(window.getDefaultView());
+    const auto state=session.state();
+    if (state==MissionState::Playing) return;
+    const bool intro=state==MissionState::Menu || state==MissionState::Instructions;
+    const bool victory=state==MissionState::Victory;
+    const bool failed=state==MissionState::Failed;
+    const bool paused=state==MissionState::Paused;
+    panel(window,{0,0,1280,720},sf::Color(4,10,15,155));
     const auto stats=session.totals();
     const sf::Color ink(8,21,30), white(239,250,250), muted(163,195,207);
-    const sf::Color accent=victory ? sf::Color(94,243,198) : sf::Color(122,210,255);
+    const sf::Color accent=failed ? sf::Color(255,121,112) : paused ? sf::Color(255,203,109) :
+        intro ? sf::Color(112,224,241) : victory ? sf::Color(94,243,198) : sf::Color(122,210,255);
     panel(window,{138,94,1004,532},sf::Color(5,14,24,244),sf::Color(75,119,134));
     panel(window,{139,95,1002,4},accent);
     panel(window,{139,99,286,526},sf::Color(16,41,54));
@@ -591,12 +649,18 @@ void LaboratoryVisuals::results(sf::RenderWindow& window,const MissionSession& s
     anchored(window,player_,{frame.left,frame.top,frame.width,frame.height},282,467,.60f);
     panel(window,{186,472,192,2},accent);
     label(window,"ROBORESCUE",202,135,22,white,true);
+    if (intro) {
+        label(window,"RESCUE UNIT",220,509,17,muted,true);
+        label(window,"ONLINE",232,538,25,accent,true);
+        briefing(window,state==MissionState::Instructions,accent);
+        return;
+    }
     label(window,"UNITS RESCUED",214,507,16,muted,true);
     label(window,std::to_string(stats.rescues),267,525,48,accent,true);
 
     label(window,"SECTOR  0"+std::to_string(session.levelIndex()+1)+"    /    "+session.levelName(),
           466,134,16,accent,true);
-    label(window,victory?"Evacuation complete":"Sector secured",464,164,44,white,true);
+    label(window,failed?"Signal lost":paused?"Mission paused":victory?"Evacuation complete":"Sector secured",464,164,44,white,true);
     panel(window,{466,238,630,104},sf::Color(19,44,55));
     label(window,"TOTAL SCORE",489,249,14,muted,true);
     label(window,std::to_string(stats.score()),487,267,48,accent,true);
@@ -613,51 +677,11 @@ void LaboratoryVisuals::results(sf::RenderWindow& window,const MissionSession& s
     }
     panel(window,{466,456,630,1},sf::Color(62,95,111));
     for(std::size_t i=0;i<3;++i)
-        panel(window,{466+212.f*i,479,206,5},i<=session.levelIndex()?accent:sf::Color(43,70,85));
+        panel(window,{466+212.f*i,479,206,5},i<stats.levels?accent:sf::Color(43,70,85));
     panel(window,{466,528,260,54},accent);
-    label(window,victory?"ENTER    Replay":"ENTER    Next sector",490,542,20,ink,true);
-    if(!victory) label(window,"R    Retry",775,544,18,muted,true);
+    label(window,failed?"R    Retry sector":paused?"P    Resume":victory?"ENTER    Replay":"ENTER    Next sector",490,542,20,ink,true);
+    if(!victory && !failed) label(window,"R    Retry",775,544,18,muted,true);
     label(window,"M    Main menu",943,544,18,white,true);
-}
-void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& session) const {
-    window.setView(window.getDefaultView());
-    const MissionState state=session.state();
-    if (state==MissionState::Playing) return;
-    panel(window,{0,0,1280,720},sf::Color(4,10,15,165));
-    if (state==MissionState::Complete || state==MissionState::Victory) {
-        results(window,session);
-        return;
-    }
-    panel(window,{210,174,860,348},sf::Color(11,20,26,240),sf::Color(106,130,135,160));
-    panel(window,{210,174,6,348},sf::Color(190,68,75));
-    if (state==MissionState::Menu) {
-        label(window,"ROBORESCUE",250,210,60,sf::Color(233,239,234),true);
-        label(window,"LABORATORY  /  EMERGENCY RESPONSE",255,291,21,sf::Color(178,201,202));
-        label(window,"SECURITY NETWORK DETAINED THE SERVICE UNITS",255,333,16,
-              sf::Color(190,201,202));
-        label(window,"ENTER  DEPLOY",255,382,26,sf::Color(238,184,174),true);
-        label(window,"I  BRIEFING     Q  EXIT     F1  GRAPHICS     F9  MUTE     F10/11  VOLUME",255,439,17,sf::Color(170,192,192));
-    } else if (state==MissionState::Instructions) {
-        label(window,"MISSION BRIEFING",250,210,44,sf::Color(233,239,234),true);
-        label(window,"A / D  MOVE     SPACE  JUMP     P  PAUSE",255,308,20,sf::Color(193,211,210));
-        label(window,"TOUCH EACH CAPTIVE TO EVACUATE AUTOMATICALLY",255,355,18,
-              sf::Color(193,211,210));
-        label(window,"SHIFT  DASH (20)    F  EMP (25)    E  TERMINAL    F8  DIAGNOSTICS",255,397,18,
-              sf::Color(193,211,210));
-        label(window,"ENTER  DEPLOY     BACKSPACE  MENU     F2  REDUCED MOTION",255,437,17,sf::Color(238,184,174));
-    } else {
-        label(window,state==MissionState::Paused?"MISSION PAUSED":
-              "SIGNAL LOST",250,220,44,
-              sf::Color(232,238,233),true);
-        const auto stats=session.totals();
-        label(window,"SCORE "+std::to_string(stats.score())+"    TIME "+std::to_string(stats.ticks/60)+
-            "s    RESCUES "+std::to_string(stats.rescues)+"    CELLS "+std::to_string(stats.cells),
-            255,310,19,sf::Color(201,229,220));
-        label(window,"DAMAGE "+std::to_string(stats.damage)+"    DASH "+std::to_string(stats.dashes)+
-            "    EMP "+std::to_string(stats.pulses)+"    KITS "+std::to_string(stats.repairs),255,346,18,sf::Color(197,218,231));
-        label(window,state==MissionState::Paused?"P  RESUME      R  RESTART      M  MENU":
-              "R  RESTART      M  MENU",255,405,20,sf::Color(238,184,174));
-    }
 }
 void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& session,bool facingLeft) {
     const float cameraX=camera_.position(),cameraY=verticalCamera_.position();
@@ -693,8 +717,7 @@ void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& se
                           sf::Color(126,222,188):sf::Color(218,87,86)});
     }
     scene_.finish(window,lights);
-    const bool summary=session.state()==MissionState::Victory || session.state()==MissionState::Complete;
-    if (!summary && session.state()!=MissionState::Menu && session.state()!=MissionState::Instructions) {
+    if (session.state()==MissionState::Playing) {
         window.setView(sf::View(sf::FloatRect(cameraX,cameraY,viewWidth,viewHeight)));
         sf::RenderStates tiles;tiles.texture=&terrain_;
         window.draw(supportVertices_);
@@ -706,7 +729,7 @@ void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& se
         particles(window);
     }
     scene_.applyBrightness(window);
-    if (!summary) hud(window,session);
+    if (session.state()==MissionState::Playing) hud(window,session);
     screen(window,session);
     window.display();
 }

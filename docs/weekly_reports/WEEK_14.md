@@ -65,3 +65,7 @@ A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of ca
 ## Stacked decks and mission results
 
 The prior screen showed dense statistics over an active HUD. The new design separates results from play. Factory and Control now double back over the same footprint with independent stops for recovery and evacuation. Local input routes reached both roofs without damage. No new visual or audio acceptance is claimed.
+
+## Interface and upper-floor revision
+
+Operator screenshots showed older menu and failure panels over the HUD. Both now share the results layout, as do briefing and pause. Scanner state changes trigger three sound cues. Each upper walkway gained a second jump strip and timed gates. Local tests passed 172 cases. Manual visual and listening review is pending.

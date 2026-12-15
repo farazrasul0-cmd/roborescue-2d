@@ -22,8 +22,15 @@ inline void routeInput(const World& w,InputState& in,bool tactical) {
         for (const auto& l:w.machines().lifts)
             if (returning && x==l.box.x && feet==l.bottom+32)
                 hop |= l.box.y==l.bottom && l.wait>25;
-        in.set(MoveKey::D,!returning);
-        in.set(MoveKey::A,returning);
+        for (const auto& arc:w.machines().arcs) {
+            if (std::abs(arc.y+arc.height-feet)>1) continue;
+            const float gap=returning ? x-arc.x-arc.width : arc.x-x-56;
+            const auto phase=w.machines().arcPhase(arc);
+            if (gap>=18 && gap<=24 && (phase==Phase::Warning || phase==Phase::Active))
+                wait=true;
+        }
+        in.set(MoveKey::D,!returning && !wait);
+        in.set(MoveKey::A,returning && !wait);
         in.setJump(hop && p.grounded());
         return;
     }

@@ -104,3 +104,7 @@ A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of ca
 ## Stacked decks and mission results
 
 The stacked routes, revised summary and sound effects await a fresh Windows review. The supplied image shows 8675 points and nine rescues on the previous layout. Its build identifier and jump smoothness are unconfirmed.
+
+## Interface and upper-floor revision
+
+Review the unified screens, scanner feedback and revised upper-floor obstacles in the latest Phase 4.1E package. Earlier acceptance evidence applies to its original builds.

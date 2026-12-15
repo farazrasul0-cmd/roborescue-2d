@@ -7,6 +7,7 @@
 #include <vector>
 
 namespace roborescue {
+enum class ScanEvent { None, Sweep, Lock, Discharge };
 enum class CoreState { Dormant, Warning, Active, Cooling, Disabled };
 enum class HoundState { Patrol, Suspicious, Pursue, Search, Return, Disabled };
 struct Statistics {
@@ -29,6 +30,7 @@ public:
     const Machinery& machines() const noexcept { return machines_; }
     bool repairActive(std::size_t i) const noexcept { return repairs_[i]; }
     const Statistics& stats() const noexcept { return stats_; }
+    ScanEvent scanEvent() const noexcept { return scanEvent_; }
     int repairFlash() const noexcept { return repairFlash_; }
     const Abilities& abilities() const noexcept { return abilities_; }
     void restart(InputState& input);
@@ -71,6 +73,7 @@ private:
     std::vector<bool> repairs_;
     int startingEnergy_;
     Statistics stats_;
+    ScanEvent scanEvent_=ScanEvent::None;
     int repairFlash_=0;
     Abilities abilities_;
     void useAbilities(InputState& input) noexcept;

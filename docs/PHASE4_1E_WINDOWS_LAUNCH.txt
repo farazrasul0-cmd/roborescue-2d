@@ -9,6 +9,9 @@ P pauses, R retries this sector, M returns to menu, Escape exits.
 F1 quality, F2 reduced motion, F3/F4 brightness, F5/F6 background ambient,
 F7 glow, F8 diagnostics, F9 mute, F10/F11 volume.
 
+Use I for briefing, P to pause and R to retry after Signal lost.
+On both upper floors jump the low red strips. Stop before each tall ARC.
+Cross at SAFE. Amber WAIT gives advance notice. Red LIVE damages on contact.
 Check the jump patch while playing
 Start the lab. Try ten jumps, then run and jump onto a higher step.
 Check that a level jump feels smooth and landing returns quickly to running.
@@ -44,14 +47,15 @@ Walk under drones. Get captive 1664 and press E near 1792 before the
 barrier. Check 1/1 link and pass the opened door. Jump up at 2208 and
 2528. Pass the next patrol and wait short of steam at 3200. Cross when
 it stops. Jump the red strip. At the right wall (3680), jump onto the
-low lift and wait for the chime. Walk LEFT on the return deck. Jump the
-strip and rescue 2944. At the left wall (2624), jump onto the low lift.
-Walk RIGHT on the roof for the cell. Jump the strip and exit at 3552.
+low lift and wait for the chime. Walk LEFT on the return deck. Jump 3424,
+cross ARC 3168, rescue 2944 and jump 2848. Board the left lift at 2624.
+Walk RIGHT for the cell, cross ARC 2944, jump 3168 and 3392, exit 3552.
 Review score and time, then press Enter.
 
 03 Control Center
 Get captive 672. Climb at 800 and 1152. Stop outside scanning fields at
-992 and later 3392. Wait through warning and discharge, then cross on
+992 and later 3392. Listen for the sweep when the beam turns, three
+rising notes during SCANNING and a burst at DISCHARGE. Cross on
 cooldown or pulse the scanner. Wait for a clear guard approach before the
 shuttle. Get captive 1824. Ride lifts at 2080 and 3072 with steam (2496)
 and captive 2848 between them.
@@ -59,15 +63,16 @@ Press E at 3744. Verify 1/2 links and barrier down. Stop near 3850 before
 the guardian at 3968. Wait through warning and red discharge, then cross
 as cooling starts. Press E at 4192. Check shutdown, 2/2 and open door.
 Jump the strip. Board the right lift at 4576. Go LEFT at the top.
-Jump the strip and rescue 3648. Ride the left lift at 3328. Go RIGHT for
-the last cell, jump the strip and evacuate at 4448. Check Victory and replay.
+Jump 4320, cross ARC 4064, jump 3776 and rescue 3648. Ride the left lift
+at 3328. Go RIGHT for the last cell. Cross ARC 3648, jump 3872, cross
+ARC 4128, jump 4320 and evacuate at 4448. Check Victory and replay.
 To backtrack, descend at the same shafts. Wait on the deck until it docks.
 
 Report PASS, FAIL or NOT RUN by group with the build identifier.
 A. Menu, instructions, movement, jump, camera and readable HIGH/LOW modes.
 B. Lab floors, shuttle, hounds, damage protection, repair, touch extraction.
 C. Factory lift and return, drone, guard, vent, console and door collision.
-D. Both Control lifts, scanner warning, guardian cycle, shutdown and exit.
+D. All four Control lifts, scanner warning, guardian cycle, shutdown and exit.
 E. Dash, EMP, cooldowns, pause, focus loss, retry and no duplicate credit.
 F. F8 states, sound changes by sector, mute, volume and safe close.
 G. Results and replay. All pickups give 2275 + 2900 + 3500 = 8675

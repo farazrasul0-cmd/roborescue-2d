@@ -56,6 +56,42 @@ void test(std::string name,const std::string& root) {
         std::cout<<name<<" ticks="<<s.ticks<<" score="<<s.score()<<" damage="<<s.damage<<'\n';
         return;
     }
+    if(name=="arc_cycle" || name=="arc_damage") {
+        World zone(TileMap::fromText("...........\n...........\n...........\nP...Z......\n###########\n"),true);
+        const auto& m=zone.machines();
+        check(m.arcs.size()==1,"one field");
+        const auto box=m.arcs.front();
+        std::set<Phase> phases;
+        for(int i=0;i<240;++i) {
+            input.set(MoveKey::D,name=="arc_damage" && i<42);
+            zone.step(input,dt);
+            const auto phase=m.arcPhase(box);
+            phases.insert(phase);
+            check(m.dangerous(box)==(phase==Phase::Active),"arc live interval");
+            check(!m.dangerous({box.x-32,box.y,32,32}),"safe edge");
+        }
+        check(phases.size()==4,"complete cycle");
+        check(zone.stats().damage==(name=="arc_damage"?1u:0u),"contact damage");
+        zone.restart(input);
+        check(zone.machines().cycle==0 && zone.health()==3,"reset arc");
+        return;
+    }
+    if(name=="scanner_audio" || name=="scanner_sweep") {
+        const bool sweep=name=="scanner_sweep";
+        World zone(TileMap::fromText(std::string("............\n............\n............\n")+
+            (sweep?"P.......U...":"P..U........")+"\n############\n"),true);
+        int locks=0,shots=0,sweeps=0;
+        for(int i=0;i<140;++i) {
+            zone.step(input,dt);
+            locks+=zone.scanEvent()==ScanEvent::Lock;
+            shots+=zone.scanEvent()==ScanEvent::Discharge;
+            sweeps+=zone.scanEvent()==ScanEvent::Sweep;
+        }
+        check(locks==!sweep && shots==!sweep && sweeps==sweep,"one event per change");
+        zone.restart(input);
+        check(zone.scanEvent()==ScanEvent::None,"reset cue");
+        return;
+    }
     if(name=="seed_replay") {
         Machinery a(map),b(map);
         for(int i=0;i<1000;++i) {

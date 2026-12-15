@@ -23,6 +23,7 @@ public:
     [[nodiscard]] const std::vector<Point>& energy() const noexcept { return energy_; }
     [[nodiscard]] const std::vector<Point>& rescues() const noexcept { return rescues_; }
     [[nodiscard]] const std::vector<Point>& enemies() const noexcept { return enemies_; }
+    const std::vector<Point>& arcs() const noexcept { return arcs_; }
     const std::vector<Point>& lifts() const noexcept { return lifts_; }
     const std::vector<Point>& terminals() const noexcept { return terminals_; }
     const std::optional<Point>& core() const noexcept { return core_; }
@@ -44,7 +45,7 @@ private:
     std::vector<Point> energy_;
     std::vector<Point> rescues_;
     std::vector<Point> enemies_;
-    std::vector<Point> lifts_, terminals_, repairs_;
+    std::vector<Point> lifts_, arcs_, terminals_, repairs_;
     std::optional<Point> core_, door_, steam_;
     bool open_=false;
     std::optional<Point> barrier_, obstacle_, platform_, exit_;

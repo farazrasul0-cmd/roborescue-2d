@@ -50,6 +50,7 @@ TileMap TileMap::fromText(const std::string& text) {
                 break;
             }
             case 'R': map.rescues_.push_back({px, py}); break;
+            case 'Z': map.arcs_.push_back({px,py}); break;
             case 'W': case 'V': map.lifts_.push_back({px,py}); break;
             case 'T': map.terminals_.push_back({px,py}); break;
             case '|': case 'G': case 'S': {

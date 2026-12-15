@@ -16,6 +16,12 @@ The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea
 
 Open the [Phase 4 draft PR](https://github.com/farazrasul0-cmd/roborescue-2d/pulls), select its latest successful **Windows Phase 4** check, and download `RoboRescue-Phase4-Windows-x64` from **Artifacts**. Extract the whole ZIP, read `BUILD-COMMIT.txt`, then double-click `roborescue.exe` on Windows 10/11 x64. Keep all DLLs and `assets/maps/` in their extracted layout. `LAUNCH.txt` gives the three routes and P4-01–P4-25 manual checks. No Visual Studio or SFML installation is needed to run the prebuilt ZIP; Windows supplies system DLLs and Universal CRT. Downloading it does not reproduce a clean local source build. The CI artifact is retained for 30 days.
 
+## Interface, scanners and upper floors
+
+Menu, briefing, pause, failure and results share the rescue-unit panel. Press I for controls, P to pause or resume and R to retry a failed sector. The gameplay HUD appears only during play. Listen for the scanner sweep, rising detection tones and discharge burst in Control Center.
+
+Both upper walkways in Factory and Control now have two jumpable strips each. Walk through tall electrical gates on SAFE. WAIT precedes LIVE. Factory has one gate per walkway. Control has one on the return deck and two on the roof. See LAUNCH.txt for coordinates. Visual and listening acceptance is pending.
+
 ## Stacked deck revision
 
 Factory and Control now end with two additional overhead walkways. At the far right, jump onto the low lift. Ride up, go left for the final rescue, then take the left lift up and head right to the roof exit. Listen for docking and follow the signs. Sector results and Victory show the cumulative score, elapsed time and rescued units beside the player sprite. Windows visual and listening review is pending.

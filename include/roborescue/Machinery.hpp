@@ -24,6 +24,8 @@ struct Machinery {
     Phase phase() const noexcept;
     bool dangerous(Rect bounds) const noexcept;
     std::vector<Lift> lifts;
+    std::vector<Rect> arcs;
+    Phase arcPhase(const Rect& arc) const noexcept;
     std::optional<Rect> steam;
     Phase steamPhase() const noexcept;
     std::optional<Rect> barrier;

@@ -32,3 +32,7 @@ The project used OpenAI image generation with Codex assistance for original fact
 scripts/synthesize.py generates project-original PCM sector loops and effects, including terminal and shutdown cues, without external samples. No separate music license is required. Codex assisted with programming, tests, documentation, audio synthesis and art direction. Generated art is illustrative game content, never acceptance evidence.
 
 The results portrait reuses the player atlas. Updated effects, lift dock chime and victory phrase are original AI-assisted synthesis using deterministic noise, pitched oscillators and amplitude envelopes. No recorded samples were imported.
+
+## Interface and upper-floor revision
+
+The sweep, lock and discharge PCM cues are original AI-assisted synthesis in scripts/synthesize.py. They use pitched sweeps, three ascending notes and deterministic filtered noise. The interface reuses the existing robot portrait and bundled font.

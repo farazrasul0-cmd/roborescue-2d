@@ -162,3 +162,7 @@ A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of ca
 ## Stacked decks and mission results
 
 F06, F07 and F13 now require two additional lifts in each later sector. F10 and F12 include sector summaries and distinct docking, sector and campaign cues. Input-only routes cover every lift and pickup. Manual checks for this revision and Q02 timing remain open.
+
+## Interface and upper-floor revision
+
+F01/F09/F10 share the results layout for every full-screen state. F12 adds scanner sound transitions. F13 adds timed electrical gates and two jump strips per upper walkway. Graphical, audio and frame-time acceptance remain pending.

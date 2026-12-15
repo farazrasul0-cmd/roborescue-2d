@@ -23,6 +23,11 @@ Machinery::Machinery(const TileMap& map, std::uint32_t value) : seed(value) {
         validate(map,{p.x,p.y-travel,96,travel+12});
         lifts.push_back({{p.x,p.y,96,12},p.y-travel,p.y});
     }
+    for (const auto point:map.arcs()) {
+        const Rect field{point.x,point.y-64,32,96};
+        validate(map,field);
+        arcs.push_back(field);
+    }
     if (map.steam()) {
         steam=Rect{map.steam()->x,map.steam()->y-64,32,96};
         validate(map,*steam);
@@ -77,7 +82,15 @@ Phase Machinery::steamPhase() const noexcept {
     return tick<100 ? Phase::Inactive : tick<160 ? Phase::Warning :
            tick<220 ? Phase::Active : Phase::Cooling;
 }
+Phase Machinery::arcPhase(const Rect& arc) const noexcept {
+    // Stagger adjacent emitters. The warning alone allows a full walking crossing.
+    const int tick=(cycle+int(arc.x/32)*37)%240;
+    return tick<90 ? Phase::Inactive : tick<150 ? Phase::Warning :
+           tick<220 ? Phase::Active : Phase::Cooling;
+}
 bool Machinery::dangerous(Rect bounds) const noexcept {
+    for (const auto& arc:arcs)
+        if (arcPhase(arc)==Phase::Active && intersects(bounds,arc)) return true;
     return (steam && steamPhase()==Phase::Active && intersects(bounds,*steam)) ||
            (barrier && phase()==Phase::Active && intersects(bounds,*barrier)) ||
            (obstacle && intersects(bounds,obstacle->box));

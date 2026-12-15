@@ -105,7 +105,7 @@ if(BUILD_TESTING)
     roborescue_warnings(roborescue_campaign_tests)
     foreach(case IN ITEMS factory_walk factory_skills control_walk control_skills
             lift_ceiling lift_cycle lift_pause door terminal_wall drone guard scanner
-            scanner_emp guardian seed_replay)
+            scanner_emp scanner_audio scanner_sweep arc_cycle arc_damage guardian seed_replay)
         add_test(NAME campaign_${case} COMMAND roborescue_campaign_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps")
     endforeach()

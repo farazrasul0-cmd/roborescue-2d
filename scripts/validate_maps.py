@@ -11,7 +11,7 @@ def validate(path, required):
     if not rows or not rows[0] or any(len(row) != len(rows[0]) for row in rows):
         raise ValueError("empty or uneven rows")
     width = len(rows[0])
-    points = {key: [] for key in "PRXMEH!BOLVWTDASU|G"}
+    points = {key: [] for key in "PRXMEH!ZBOLVWTDASU|G"}
     for y, row in enumerate(rows):
         for x, key in enumerate(row):
             if key in points:
@@ -26,7 +26,7 @@ def validate(path, required):
     for key in "BOLS|G":
         if len(points[key]) > 1:
             raise ValueError(f"duplicate {key}")
-    for key in "PRXMEHBODAUTS|G":
+    for key in "PRXMEHZBODAUTS|G":
         for x, y in points[key]:
             if y+1 >= len(rows) or rows[y+1][x] != "#":
                 raise ValueError(f"unsupported {key} at {x},{y}")
@@ -37,7 +37,7 @@ def validate(path, required):
                                    all("#" not in row[start:start+2] for row in rows[y-2:y+1])
                                    for start in starts):
                     raise ValueError(f"insufficient clearance at {key} {x},{y}")
-    for key, span, height in (("B", 1, 3), ("D", 1, 5), ("U", 1, 2), ("A", 1, 2), ("S", 1, 3), ("|", 1, 4), ("W", 3, 9), ("V", 3, 8), ("L", 5, 1), ("O", 3, 1)):
+    for key, span, height in (("Z", 1, 3), ("B", 1, 3), ("D", 1, 5), ("U", 1, 2), ("A", 1, 2), ("S", 1, 3), ("|", 1, 4), ("W", 3, 9), ("V", 3, 8), ("L", 5, 1), ("O", 3, 1)):
         for x, y in points[key]:
             if x+span > width or y+1 < height or any(
                     "#" in row[x:x+span] for row in rows[y+1-height:y+1]):
@@ -57,6 +57,10 @@ def validate(path, required):
                 rows[y+1][col]!="#" for col in range(x,x+3)):
             raise ValueError("lift must meet lower floor and upper landing")
     if points["T"]:
+        roof=points["X"][0][1]
+        for row in (roof,roof+6):
+            if rows[row].count("!") < 2 or "Z" not in rows[row]:
+                raise ValueError("missing upper-deck obstacles")
         if not points["|"] or not points["B"] or max(x for x,y in points["T"])>=points["|"][0][0]:
             raise ValueError("missing gate or unreachable control")
     for x,y in points["D"]:

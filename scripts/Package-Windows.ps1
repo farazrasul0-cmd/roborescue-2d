@@ -41,7 +41,7 @@ if ($PackageName -like 'RoboRescue-Phase2*-Windows-x64' -or
         if ($PackageName -like '*Phase4.1E*') {
             $visualDirectories += 'audio'
             Copy-Item -LiteralPath 'build/bin/Release/openal32.dll','build/bin/Release/SFML-LICENSE.md','docs/OpenAL-LGPL-2.1.txt' -Destination $package
-            foreach ($cue in @('jump','land','energy','rescue','damage','warning','dash','emp','complete','repair','laboratory','factory','control','terminal','shutdown','dock','victory')) {
+            foreach ($cue in @('jump','land','energy','rescue','damage','warning','dash','emp','complete','repair','laboratory','factory','control','terminal','shutdown','dock','victory','sweep','lock','discharge')) {
                 if ((Get-Item "build/bin/Release/assets/audio/$cue.wav").Length -le 44) {
                     throw "Empty audio file: $cue"
                 }

@@ -41,3 +41,7 @@ A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of ca
 ## Stacked decks and mission results
 
 This supersedes the original route timings above. Both ordinary and tactical routes rode all three Factory lifts and all four Control lifts. Factory reached 576 and 384 px foot elevations and finished in 3151 ticks. Control reached 448 and 256 px and finished in 4095 ticks. Both routes recovered every pickup with zero damage. The Python validator checks W landing direction and shaft clearance. Review the new results layout, effects and cabin signs in the Windows package.
+
+## Interface and upper-floor revision
+
+Updated routes supersede the preceding timings. Factory took 3267 simulated ticks and Control took 4202 with and without abilities, collecting all rewards without damage. CampaignTests checks scanner events, gate phases, boundary contact and reset. All 172 local cases passed with undefined behavior checks. The validator accepted three maps and rejected 17 malformed fixtures. No new manual results or measured FPS.

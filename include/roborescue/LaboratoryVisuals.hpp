@@ -48,7 +48,7 @@ private:
     void objects(sf::RenderTarget& target, const World& world) const;
     void particles(sf::RenderTarget& target) const;
     void hud(sf::RenderWindow& window, const MissionSession& session) const;
-    void results(sf::RenderWindow& window, const MissionSession& session) const;
+    void briefing(sf::RenderWindow& window, bool instructions, sf::Color accent) const;
     void screen(sf::RenderWindow& window, const MissionSession& session) const;
     void label(sf::RenderTarget& target, const std::string& text,
                float x, float y, unsigned size, sf::Color color, bool bold=false) const;

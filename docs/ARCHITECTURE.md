@@ -85,3 +85,7 @@ Game selects the sector on transitions. LaboratoryVisuals now serves every secto
 ## Stacked decks and mission results
 
 TileMap reads W for longer lifts. Machinery validates a 96 px wide sweep and moves the deck 160 px from its low stop, one tile above the lower floor. V retains 128 px of travel. LaboratoryVisuals draws a separate summary over the background without in-world labels or HUD. Audio handles arrival on the first dwell tick within earshot.
+
+## Interface and upper-floor revision
+
+World emits ScanEvent for one tick on a nearby scanner direction change, detection or discharge. Audio maps these to preloaded buffers. Machinery computes a staggered 240-tick phase for each Z field. Drawing and collision use the same 32 by 96 rectangle and phase. LaboratoryVisuals::screen shares one frame across nonplaying states.
