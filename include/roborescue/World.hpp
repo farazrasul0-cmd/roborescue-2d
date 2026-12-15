@@ -11,11 +11,11 @@ enum class ScanEvent { None, Sweep, Lock, Discharge };
 enum class CoreState { Dormant, Warning, Active, Cooling, Disabled };
 enum class HoundState { Patrol, Suspicious, Pursue, Search, Return, Disabled };
 struct Statistics {
-    unsigned ticks=0, rescues=0, cells=0, repairs=0, damage=0, dashes=0, pulses=0, levels=0;
+    unsigned ticks=0, rescues=0, cells=0, repairs=0, damage=0, dashes=0, pulses=0, levels=0, cleared=0;
     unsigned score() const noexcept { return 500*rescues+50*cells+25*repairs+1000*levels; }
     Statistics operator+(const Statistics& s) const noexcept {
         return {ticks+s.ticks,rescues+s.rescues,cells+s.cells,repairs+s.repairs,
-                damage+s.damage,dashes+s.dashes,pulses+s.pulses,levels+s.levels};
+                damage+s.damage,dashes+s.dashes,pulses+s.pulses,levels+s.levels,cleared+s.cleared};
     }
 };
 struct Abilities {
@@ -75,6 +75,9 @@ private:
     std::vector<bool> repairs_;
     int startingEnergy_;
     Statistics stats_;
+    // TileMap allows one motor per sector. Its sweep, not its changing x, defines entry.
+    int entrySide_=0;
+    bool motorHit_=false;
     bool detected_=false;
     ScanEvent scanEvent_=ScanEvent::None;
     int repairFlash_=0;

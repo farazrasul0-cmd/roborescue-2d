@@ -23,10 +23,13 @@ public:
     [[nodiscard]] bool bloom() const noexcept { return settings_.bloom; }
     [[nodiscard]] bool shadersReady() const noexcept { return shadersReady_; }
 private:
+#ifdef ROBORESCUE_CUSTOM_SHADER
     sf::RenderTexture scene_, lightMap_;
     sf::Shader composite_;
+    bool targetsReady_ = false;
+#endif
     GraphicsQuality quality_ = GraphicsQuality::High;
     DisplaySettings settings_;
-    bool targetsReady_ = false, shadersReady_ = false;
+    bool shadersReady_ = false;
 };
 }

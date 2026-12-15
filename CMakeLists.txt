@@ -15,7 +15,7 @@ endfunction()
 
 # The simulation is independent of SFML so tests can run without a display.
 add_library(roborescue_sim STATIC src/entities/Player.cpp src/core/InputState.cpp
-    src/core/Machinery.cpp src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp src/core/Animation.cpp
+    src/core/Practice.cpp src/core/Machinery.cpp src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp src/core/Animation.cpp
     src/core/TerrainTopology.cpp src/core/VisualDynamics.cpp
     src/core/Survivor.cpp src/core/Interaction.cpp src/core/EnemyPerception.cpp)
 target_include_directories(roborescue_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -100,6 +100,12 @@ if(BUILD_TESTING)
         add_test(NAME d2_${case} COMMAND roborescue_d2_tests ${case}
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level1_laboratory.txt")
     endforeach()
+    add_executable(course_tests tests/CourseTests.cpp)
+    target_link_libraries(course_tests PRIVATE roborescue_sim)
+    roborescue_warnings(course_tests)
+    foreach(case IN ITEMS boards invalid fallback motor clean hit duplicate pause restart bank)
+        add_test(NAME course_${case} COMMAND course_tests ${case})
+    endforeach()
     add_executable(roborescue_rc_tests tests/ReleaseTests.cpp)
     target_link_libraries(roborescue_rc_tests PRIVATE roborescue_sim)
     roborescue_warnings(roborescue_rc_tests)
@@ -119,6 +125,7 @@ if(BUILD_TESTING)
 endif()
 
 # The exact commit is the upstream SFML 2.6.0 tag; no installed SFML is used.
+option(ROBORESCUE_CUSTOM_SHADER "Optional background shader extension" OFF)
 option(ROBORESCUE_BUILD_GAME "Fetch SFML 2.6.0 and build the graphical prototype" ON)
 if(ROBORESCUE_BUILD_GAME)
     include(FetchContent)
@@ -138,8 +145,12 @@ if(ROBORESCUE_BUILD_GAME)
     add_executable(roborescue src/main.cpp src/core/Audio.cpp src/core/Game.cpp
         src/core/LaboratoryVisuals.cpp src/core/SceneRenderer.cpp)
     set_target_properties(roborescue PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-    find_package(OpenGL REQUIRED)
-    target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics sfml-audio OpenGL::GL)
+    if(ROBORESCUE_CUSTOM_SHADER)
+        target_compile_definitions(roborescue PRIVATE ROBORESCUE_CUSTOM_SHADER)
+    else()
+        target_compile_definitions(roborescue PRIVATE ROBORESCUE_COURSE)
+    endif()
+    target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics sfml-audio)
     target_compile_features(roborescue PRIVATE cxx_std_17)
     roborescue_warnings(roborescue)
     add_custom_command(TARGET roborescue POST_BUILD
@@ -148,6 +159,10 @@ if(ROBORESCUE_BUILD_GAME)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/synthesize.py"
             "$<TARGET_FILE_DIR:roborescue>/assets/audio"
         COMMENT "Copy game assets and synthesize original audio" VERBATIM)
+    if(NOT ROBORESCUE_CUSTOM_SHADER)
+        add_custom_command(TARGET roborescue POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:roborescue>/assets/shaders" VERBATIM)
+    endif()
     if(WIN32)
         add_custom_command(TARGET roborescue POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different

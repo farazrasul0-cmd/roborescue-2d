@@ -1,5 +1,6 @@
 #include "roborescue/Game.hpp"
 #include <filesystem>
+#include "roborescue/Practice.hpp"
 #include <SFML/Graphics/Image.hpp>
 #include <exception>
 #include <iostream>
@@ -16,6 +17,12 @@ int main(int argc, char** argv) {
         levels.push_back({"FACTORY", roborescue::TileMap::fromFile((maps / "level2_factory.txt").string()), 0, true, roborescue::Sector::Factory});
         levels.push_back({"CONTROL CENTER", roborescue::TileMap::fromFile((maps / "level3_control.txt").string()), 0, true, roborescue::Sector::Control});
         const std::string option=argc>1 ? argv[1] : "";
+        if (option=="--practice") {
+            const unsigned seed=argc>2 ? static_cast<unsigned>(std::stoul(argv[2])) : 4102u;
+            levels.clear();
+            levels.push_back({"DRILL / "+std::to_string(seed),roborescue::practiceMap(seed),
+                              1,false,roborescue::Sector::Laboratory,true});
+        }
         if (option=="--check-assets") {
             for(const auto& file:std::filesystem::recursive_directory_iterator(maps.parent_path())) {
                 if (file.path().extension()==".png") {
@@ -25,11 +32,14 @@ int main(int argc, char** argv) {
                 }
             }
             roborescue::MissionSession check(std::move(levels));
+#ifdef ROBORESCUE_COURSE
+            std::cout<<"Course SFML renderer (custom GLSL excluded)"<<std::endl;
+#endif
             std::cout<<"Map and image check passed"<<std::endl;
             return 0;
         }
         roborescue::Game game(std::move(levels), executable.parent_path() / "assets");
-        if (option=="--smoke-test") game.smokeTest();
+        if (option=="--smoke-test" || (option=="--practice" && argc==4 && std::string(argv[3])=="--smoke-test")) game.smokeTest();
         else game.run();
     } catch (const std::exception& error) {
         std::cerr << "RoboRescue failed: " << error.what() << '\n';

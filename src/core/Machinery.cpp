@@ -37,9 +37,12 @@ Machinery::Machinery(const TileMap& map, std::uint32_t value) : seed(value) {
         validate(map,*barrier);
     }
     if (map.obstacle()) {
-        // Only vary the motor speed. Endpoints and safe landing zones stay authored.
+        // Validate the full RC1 sweep first. A shorter motor stays inside it.
         const float speed = 36.0f + static_cast<float>(random()%13);
         obstacle = makeRail(map,*map.obstacle(),24,32,48,speed);
+        const float trim=static_cast<float>((random()+unsigned(obstacle->left/32))%9);
+        obstacle->box.y+=trim;
+        obstacle->box.height-=trim;
     }
     if (map.platform()) platform = makeRail(map,*map.platform(),96,12,64,48);
 }

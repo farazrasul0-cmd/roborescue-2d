@@ -7,7 +7,7 @@ std::vector<LevelDefinition> validated(std::vector<LevelDefinition> levels) {
     if (levels.empty()) throw std::runtime_error("Mission requires at least one level");
     for (const LevelDefinition& level : levels) {
         const TileMap& map = level.map;
-        if (level.name.empty() || !map.exit() || map.rescues().empty() || map.enemies().empty() ||
+        if (level.name.empty() || !map.exit() || map.rescues().empty() || (map.enemies().empty() && !(level.practice && levels.size()==1)) ||
             (level.requiredRescues != 0 && level.requiredRescues != map.rescues().size()))
             throw std::runtime_error("Invalid level resources or rescue count: " + level.name);
         for (const Point& enemy : map.enemies()) {
@@ -72,7 +72,7 @@ void MissionSession::step(InputState& input, float dt) noexcept {
     world_.step(input, dt);
     if (world_.failed()) state_ = MissionState::Failed;
     else if (world_.complete())
-        state_ = levels_.size() > 1 && levelIndex_ + 1 == levels_.size() ?
+        state_ = practice() || (levels_.size() > 1 && levelIndex_ + 1 == levels_.size()) ?
                  MissionState::Victory : MissionState::Complete;
 }
 } // namespace roborescue

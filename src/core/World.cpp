@@ -28,6 +28,8 @@ void World::restart(InputState& input) {
     std::fill(rescueActive_.begin(), rescueActive_.end(), true);
     for(Survivor& survivor:survivors_) survivor.reset();
     stats_={};
+    entrySide_=0;
+    motorHit_=false;
     detected_=false;
     scanEvent_=ScanEvent::None;
     repairFlash_=0;
@@ -167,6 +169,26 @@ void World::step(InputState& input, float dt) noexcept {
     const Rect bounds = player_.bounds();
     if (bounds.y > map_.pixelHeight()) { stats_.damage+=health_; health_ = 0; return; }
 
+    if (machines_.obstacle && !stats_.cleared) {
+        const auto& rail=*machines_.obstacle;
+        const auto side=[&](Rect r) {
+            return r.x+r.width<=rail.left ? -1 : r.x>=rail.right+rail.box.width ? 1 : 0;
+        };
+        const float feet=bounds.y+bounds.height;
+        const float floor=rail.box.y+rail.box.height;
+        if (feet<floor-160 || bounds.y>=floor) {
+            entrySide_=0; // A different floor cannot clear this motor.
+        } else if (!side(bounds)) {
+            if (!entrySide_) {
+                entrySide_=side(rider);
+                motorHit_=false;
+            }
+            motorHit_ |= invulnerability_<=0 && intersects(bounds,rail.box);
+        } else if (entrySide_) {
+            if (entrySide_!=side(bounds) && !motorHit_) ++stats_.cleared;
+            entrySide_=0;
+        }
+    }
     if (invulnerability_<=0 && (machines_.dangerous(bounds) ||
         (coreState()==CoreState::Active && intersects(bounds,coreField())))) {
         --health_; ++stats_.damage;

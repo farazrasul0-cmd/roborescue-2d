@@ -13,6 +13,7 @@ struct LevelDefinition {
     std::size_t requiredRescues;
     bool smartHounds=false;
     Sector sector=Sector::Laboratory;
+    bool practice=false;
 };
 
 class MissionSession {
@@ -20,6 +21,7 @@ public:
     explicit MissionSession(TileMap map);
     explicit MissionSession(std::vector<LevelDefinition> levels);
     Statistics totals() const noexcept { return banked_+world_.stats(); }
+    bool practice() const noexcept { return levels_[levelIndex_].practice; }
     Sector sector() const noexcept { return levels_[levelIndex_].sector; }
     void start(InputState& input);
     void advance(InputState& input);

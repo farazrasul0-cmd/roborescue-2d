@@ -223,7 +223,9 @@ void LaboratoryVisuals::background(sf::RenderTarget& target,float cameraX,float 
         const bool factory=sector_==Sector::Factory;
         auto backdrop=layer(factory?factory_:control_,1.08f);
         backdrop.setColor(sf::Color(177,184,194));
-        backdrop.setPosition(-cameraX*0.105f,-75-cameraY*0.30f);
+        const auto size=backdrop.getGlobalBounds();
+        backdrop.setPosition(-std::min(cameraX*0.105f,size.width-config::windowWidth),
+                             -std::min(75+cameraY*0.30f,size.height-config::windowHeight));
         target.draw(backdrop);
         for (int i=0;i<5;++i) {
             const float x=160+i*580.f-cameraX*0.32f;
@@ -364,9 +366,9 @@ void LaboratoryVisuals::equipment(sf::RenderTarget& target,const World& world) c
     if (m.obstacle && visible(m.obstacle->box.x,m.obstacle->box.y)) {
         const auto& r=*m.obstacle;
         const auto& b=r.box;
-        panel(target,{r.left,b.y+29,r.right-r.left+b.width,3},steel,edge);
+        panel(target,{r.left,b.y+b.height-3,r.right-r.left+b.width,3},steel,edge);
         panel(target,{b.x,b.y,b.width,b.height},sf::Color(93,36,32),sf::Color(255,96,65));
-        anchored(target,objects_,propFrames[1],b.x+12,b.y+30,0.034f,r.speed<0);
+        anchored(target,objects_,propFrames[1],b.x+12,b.y+b.height-2,0.034f,r.speed<0);
         label(target,r.speed>0?">>":"<<",b.x+3,b.y,13,sf::Color(255,201,116),true);
     }
     if (m.barrier && visible(m.barrier->x,m.barrier->y)) {
@@ -704,6 +706,14 @@ void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& se
     if (intro) {
         label(window,"RESCUE UNIT",220,509,17,muted,true);
         label(window,"ONLINE",232,538,25,accent,true);
+        if (session.practice()) {
+            label(window,"PLATFORM DRILL",466,163,38,white,true);
+            label(window,session.levelName(),468,234,21,accent,true);
+            label(window,"Hold D and tap Space near each edge.",468,310,22,white);
+            label(window,"Rescue the unit and reach the exit.",468,350,22,white);
+            label(window,"ENTER   Start       R   Retry       ESC   Quit",468,520,20,accent,true);
+            return;
+        }
         briefing(window,state==MissionState::Instructions,accent);
         return;
     }
@@ -727,6 +737,7 @@ void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& se
         label(window,names[i],x,371,14,muted,true);
         label(window,std::to_string(values[i]),x,395,29,white,true);
     }
+    label(window,"Obstacles cleared    "+std::to_string(stats.cleared),476,431,16,accent,true);
     panel(window,{466,456,630,1},sf::Color(62,95,111));
     for(std::size_t i=0;i<3;++i)
         panel(window,{466+212.f*i,479,206,5},i<stats.levels?accent:sf::Color(43,70,85));
@@ -743,7 +754,7 @@ void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& se
     session.world().snapshotEnemies(enemies_);
     auto& lights=lights_;
     lights.clear();
-    if (scene_.compositing()) {
+    if (scene_.compositing() || (scene_.quality()==GraphicsQuality::High && scene_.bloom())) {
         lights.reserve(map.energy().size()+map.hazards().size()+map.enemies().size()+3);
         auto screenPoint=[&](float x,float y) {
             return sf::Vector2f{(x-cameraX)*zoom,(y-cameraY)*zoom};

@@ -2,7 +2,6 @@
 #define NOMINMAX
 #endif
 #include "roborescue/Game.hpp"
-#include <SFML/OpenGL.hpp>
 #include "roborescue/Config.hpp"
 #include <SFML/Graphics.hpp>
 #include <SFML/System/Sleep.hpp>
@@ -28,7 +27,7 @@ bool movementKey(sf::Keyboard::Key key, MoveKey& mapped) {
 } // namespace
 
 Game::Game(std::vector<LevelDefinition> levels, const std::filesystem::path& assets)
-    : csv_(assets.parent_path()/"RC1-frames.csv"), window_(sf::VideoMode(config::windowWidth, config::windowHeight), title,
+    : csv_(assets.parent_path()/"RC2-frames.csv"), window_(sf::VideoMode(config::windowWidth, config::windowHeight), title,
               sf::Style::Titlebar | sf::Style::Close),
       session_(std::move(levels)), visuals_(assets), audio_(assets) {
     // Retain the original logical view, even when the desktop cannot fit the frame.
@@ -122,31 +121,34 @@ void Game::handleEvents() {
 // Optional CI exercise. Capture actual rendered frames in the caller's working directory.
 void Game::smokeTest() {
     if (!window_.isOpen() || !window_.setActive()) throw std::runtime_error("Cannot capture window");
-    const auto size=window_.getSize();
-    std::vector<sf::Uint8> pixels(size.x*size.y*4);
-    std::cout<<"Texture limit "<<sf::Texture::getMaximumSize()<<std::endl;
+    const unsigned limit=sf::Texture::getMaximumSize();
+    auto size=window_.getSize();
+    if (size.x>limit) {
+        size={limit/16*16,limit/16*9};
+        window_.setSize(size);
+    }
+    sf::Texture capture;
+    if (!capture.create(size.x,size.y)) throw std::runtime_error("Cannot allocate capture");
+    std::cout<<"Texture limit "<<limit<<std::endl;
     auto draw=[&](const char* path) {
         visuals_.render(window_,session_,false);
-        // Read the back buffer directly. A full-window texture may exceed the driver limit.
-        glReadPixels(0,0,size.x,size.y,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
-        sf::Image image;
-        image.create(size.x,size.y,pixels.data());
-        image.flipVertically();
+        capture.update(window_);
+        const auto image=capture.copyToImage();
         window_.display();
         if (!image.saveToFile(path)) throw std::runtime_error("Frame capture failed");
         std::cout<<path<<" shader="<<visuals_.compositing()<<std::endl;
     };
-    draw("menu.png");
+    draw(session_.practice()?"drill-menu.png":"menu.png");
     session_.start(input_);
     resetView();
     for (int tick=0;tick<300;++tick) {
         session_.step(input_,config::fixedStepSeconds);
         visuals_.step(session_.world(),false,false,config::fixedStepSeconds);
     }
-    draw("high.png");
+    draw(session_.practice()?"drill.png":"high.png");
     visuals_.nextQuality();
     visuals_.nextQuality();
-    draw("low.png");
+    draw(session_.practice()?"drill-low.png":"low.png");
     window_.close();
 }
 
