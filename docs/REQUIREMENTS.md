@@ -158,3 +158,7 @@ See [automated coverage](PHASE4_1E_TECHNICAL_REPORT.md). Performance and indepen
 The operator reported all campaign checks passed at fe8660b62b0bd7e47b6be3eecb7d7e95c60fc8c2, with occasional lag during jumps or landings. No frame timings were supplied. The follow-up build needs a focused retest. Q02 remains pending.
 
 A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of camera motion before and zero after. Takeoff and landing each show for two ticks, previously seven and six. The view follows new floors, lifts and long drops. Particle bursts now share a draw call. F9 skips muted effect starts. F8 displays the peak frame interval while playing. These are presentation changes. Physics is unchanged and the cause of intermittent frame stalls remains unconfirmed.
+
+## Stacked decks and mission results
+
+F06, F07 and F13 now require two additional lifts in each later sector. F10 and F12 include sector summaries and distinct docking, sector and campaign cues. Input-only routes cover every lift and pickup. Manual checks for this revision and Q02 timing remain open.

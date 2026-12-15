@@ -9,11 +9,29 @@ inline void routeInput(const World& w,InputState& in,bool tactical) {
     const auto& p=w.player();
     const float x=p.x(),feet=p.y()+72;
     bool wait=false,jump=false,pulse=false;
+    // At the far wall, ride up, go left for the captive and take the second lift.
+    const float middle=map.exit()->y+32+192;
+    const bool returning=feet<=middle && feet>middle-192;
+    if (feet<=middle) {
+        bool hop=false;
+        for (auto h:map.hazards()) {
+            if (std::abs(h.y+32-feet)>1) continue;
+            const float gap=returning ? x-h.x-32 : h.x-x-56;
+            hop |= gap>18 && gap<=24;
+        }
+        for (const auto& l:w.machines().lifts)
+            if (returning && x==l.box.x && feet==l.bottom+32)
+                hop |= l.box.y==l.bottom && l.wait>25;
+        in.set(MoveKey::D,!returning);
+        in.set(MoveKey::A,returning);
+        in.setJump(hop && p.grounded());
+        return;
+    }
     const auto near=[&](float left) {return x>=left-82 && x<left-60;};
-    for(auto h:map.hazards()) jump |= near(h.x);
+    for(auto h:map.hazards()) jump |= h.y>=middle && near(h.x);
     if(map.platform()) jump |= near(map.platform()->x+16);
     for(const auto& l:w.machines().lifts) {
-        if(x>=l.box.x+36 && x<l.box.x+96 && feet>l.bottom+1)
+        if(l.bottom>middle && x>=l.box.x+36 && x<l.box.x+96 && feet>l.bottom+1)
             jump |= l.box.y==l.bottom && l.wait>25;
     }
     for(auto e:w.enemies()) {

@@ -5,7 +5,7 @@
 namespace roborescue {
 Audio::Audio(const std::filesystem::path& root) {
     const char* names[Count]={"jump","land","energy","rescue","damage","warning",
-                              "dash","emp","complete","repair","terminal","shutdown","laboratory","factory","control"};
+                              "dash","emp","complete","repair","terminal","shutdown","dock","victory","laboratory","factory","control"};
     for (int i=0;i<Count;++i) {
         const auto path=root/"audio"/(std::string(names[i])+".wav");
         std::error_code error;
@@ -50,7 +50,11 @@ void Audio::update(const World& w,Statistics before,bool grounded,unsigned termi
     if (s.dashes>before.dashes) play(Dash);
     if (s.pulses>before.pulses) play(Pulse);
     if (s.repairs>before.repairs) play(Repair);
-    if (s.levels>before.levels) play(Complete);
+    if (s.levels>before.levels) play(w.map().core() ? Victory : Complete);
+    for (const auto& lift:w.machines().lifts)
+        if (lift.wait==60 && std::abs(w.player().x()-lift.box.x)<180 &&
+            std::abs(w.player().y()+72-lift.box.y)<105)
+            play(Dock);
     if (w.machines().barrier && w.machines().cycle==120 &&
         std::abs(w.player().x()-w.machines().barrier->x)<500) play(Warning);
 }

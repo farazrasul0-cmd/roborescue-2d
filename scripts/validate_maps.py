@@ -11,7 +11,7 @@ def validate(path, required):
     if not rows or not rows[0] or any(len(row) != len(rows[0]) for row in rows):
         raise ValueError("empty or uneven rows")
     width = len(rows[0])
-    points = {key: [] for key in "PRXMEH!BOLVTDASU|G"}
+    points = {key: [] for key in "PRXMEH!BOLVWTDASU|G"}
     for y, row in enumerate(rows):
         for x, key in enumerate(row):
             if key in points:
@@ -37,7 +37,7 @@ def validate(path, required):
                                    all("#" not in row[start:start+2] for row in rows[y-2:y+1])
                                    for start in starts):
                     raise ValueError(f"insufficient clearance at {key} {x},{y}")
-    for key, span, height in (("B", 1, 3), ("D", 1, 5), ("U", 1, 2), ("A", 1, 2), ("S", 1, 3), ("|", 1, 4), ("V", 3, 8), ("L", 5, 1), ("O", 3, 1)):
+    for key, span, height in (("B", 1, 3), ("D", 1, 5), ("U", 1, 2), ("A", 1, 2), ("S", 1, 3), ("|", 1, 4), ("W", 3, 9), ("V", 3, 8), ("L", 5, 1), ("O", 3, 1)):
         for x, y in points[key]:
             if x+span > width or y+1 < height or any(
                     "#" in row[x:x+span] for row in rows[y+1-height:y+1]):
@@ -46,6 +46,12 @@ def validate(path, required):
               "level3_control.txt": (2,2,1)}
     if tuple(len(points[k]) for k in "VTG") != counts[path.name]:
         raise ValueError("incorrect lifts, terminals or core")
+    if len(points["W"]) != (2 if points["T"] else 0):
+        raise ValueError("missing return lift")
+    for x,y in points["W"]:
+        landing=x-1 if x+3==width else x+3
+        if not 0<=landing<width or rows[y-5][landing]!="#" or rows[y-6][landing]=="#" or y+1>=len(rows) or rows[y+1][x:x+3]!="###":
+            raise ValueError("invalid return lift landing")
     for x,y in points["V"]:
         if x+3>=width or rows[y-4][x+3]=="#" or rows[y-3][x+3]!="#" or any(
                 rows[y+1][col]!="#" for col in range(x,x+3)):

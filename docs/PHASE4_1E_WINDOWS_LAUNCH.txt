@@ -9,12 +9,12 @@ P pauses, R retries this sector, M returns to menu, Escape exits.
 F1 quality, F2 reduced motion, F3/F4 brightness, F5/F6 background ambient,
 F7 glow, F8 diagnostics, F9 mute, F10/F11 volume.
 
-Focused jump retest for the follow-up build
+Check the jump patch while playing
 Start the lab. Try ten jumps, then run and jump onto a higher step.
 Check that a level jump feels smooth and landing returns quickly to running.
 If lag persists, enable F8 and repeat. Note PEAK FRAME in ms and XY.
 F8 off then on resets the peak. Try F9 mute, then F1 LOW separately.
-Report whether either change helped. No full replay is required.
+Report whether either change helped. Continue through both new upper routes.
 
 Route (F8 X in pixels, landmarks approximate, travel right)
 Jump red floor strips from about 80 pixels before them. Jump onto the
@@ -37,13 +37,17 @@ safe. If you miss a captive or console, go left and ride the lift again.
 
 02 Factory
 Jump the armored guard or pulse it. Touch the first captive at 864.
-For every lift, walk to the wall under its right edge. Wait until the
+For the first lift, walk to the wall under its right edge. Wait until the
 deck stops LOW, then tap Space and hold right. Stay on it until it rises
 to the ledge. Missed it? Wait for its return. First lift at 1024.
 Walk under drones. Get captive 1664 and press E near 1792 before the
 barrier. Check 1/1 link and pass the opened door. Jump up at 2208 and
 2528. Pass the next patrol and wait short of steam at 3200. Cross when
-it stops. Get captive 3488 and exit at 3712. Press Enter.
+it stops. Jump the red strip. At the right wall (3680), jump onto the
+low lift and wait for the chime. Walk LEFT on the return deck. Jump the
+strip and rescue 2944. At the left wall (2624), jump onto the low lift.
+Walk RIGHT on the roof for the cell. Jump the strip and exit at 3552.
+Review score and time, then press Enter.
 
 03 Control Center
 Get captive 672. Climb at 800 and 1152. Stop outside scanning fields at
@@ -54,7 +58,10 @@ and captive 2848 between them.
 Press E at 3744. Verify 1/2 links and barrier down. Stop near 3850 before
 the guardian at 3968. Wait through warning and red discharge, then cross
 as cooling starts. Press E at 4192. Check shutdown, 2/2 and open door.
-Jump the last strip. Rescue 4448, exit 4608 and review Victory.
+Jump the strip. Board the right lift at 4576. Go LEFT at the top.
+Jump the strip and rescue 3648. Ride the left lift at 3328. Go RIGHT for
+the last cell, jump the strip and evacuate at 4448. Check Victory and replay.
+To backtrack, descend at the same shafts. Wait on the deck until it docks.
 
 Report PASS, FAIL or NOT RUN by group with the build identifier.
 A. Menu, instructions, movement, jump, camera and readable HIGH/LOW modes.

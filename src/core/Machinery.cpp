@@ -19,8 +19,9 @@ Rail makeRail(const TileMap& map, Point p, float width, float height, float trav
 Machinery::Machinery(const TileMap& map, std::uint32_t value) : seed(value) {
     std::mt19937 random(seed);
     for (const Point p:map.lifts()) {
-        validate(map,{p.x,p.y-128,96,140});
-        lifts.push_back({{p.x,p.y,96,12},p.y-128,p.y});
+        const float travel=map.at(int(p.x/32),int(p.y/32))=='W' ? 160.f : 128.f;
+        validate(map,{p.x,p.y-travel,96,travel+12});
+        lifts.push_back({{p.x,p.y,96,12},p.y-travel,p.y});
     }
     if (map.steam()) {
         steam=Rect{map.steam()->x,map.steam()->y-64,32,96};

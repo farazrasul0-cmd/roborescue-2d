@@ -100,3 +100,7 @@ E1 unified gameplay and rendering. E2 added the Factory. E3 added the Control Ce
 The operator reported all campaign checks passed at fe8660b62b0bd7e47b6be3eecb7d7e95c60fc8c2, with occasional lag during jumps or landings. No frame timings were supplied. The follow-up build needs a focused retest. Q02 remains pending.
 
 A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of camera motion before and zero after. Takeoff and landing each show for two ticks, previously seven and six. The view follows new floors, lifts and long drops. Particle bursts now share a draw call. F9 skips muted effect starts. F8 displays the peak frame interval while playing. These are presentation changes. Physics is unchanged and the cause of intermittent frame stalls remains unconfirmed.
+
+## Stacked decks and mission results
+
+The stacked routes, revised summary and sound effects await a fresh Windows review. The supplied image shows 8675 points and nine rescues on the previous layout. Its build identifier and jump smoothness are unconfirmed.

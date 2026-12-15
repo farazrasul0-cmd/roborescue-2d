@@ -16,6 +16,10 @@ The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea
 
 Open the [Phase 4 draft PR](https://github.com/farazrasul0-cmd/roborescue-2d/pulls), select its latest successful **Windows Phase 4** check, and download `RoboRescue-Phase4-Windows-x64` from **Artifacts**. Extract the whole ZIP, read `BUILD-COMMIT.txt`, then double-click `roborescue.exe` on Windows 10/11 x64. Keep all DLLs and `assets/maps/` in their extracted layout. `LAUNCH.txt` gives the three routes and P4-01–P4-25 manual checks. No Visual Studio or SFML installation is needed to run the prebuilt ZIP; Windows supplies system DLLs and Universal CRT. Downloading it does not reproduce a clean local source build. The CI artifact is retained for 30 days.
 
+## Stacked deck revision
+
+Factory and Control now end with two additional overhead walkways. At the far right, jump onto the low lift. Ride up, go left for the final rescue, then take the left lift up and head right to the roof exit. Listen for docking and follow the signs. Sector results and Victory show the cumulative score, elapsed time and rescued units beside the player sprite. Windows visual and listening review is pending.
+
 ## Current gameplay
 
 Start from the menu and rescue every stranded robot before touching each level's exit. The order is **LABORATORY → FACTORY → CONTROL CENTER → Victory**. Touch 2, 3 and 4 captives respectively. Credit is immediate and the one-second extraction continues as you move. Press E at the Factory console and both Control Center consoles. Each exit checks every rescue and console in that map. Collect 5, 7 and 9 amber cells (+25 energy up to 100) and 1, 2 and 2 repair kits. Damage grants one second of protection. Zero HP stops play.

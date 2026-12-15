@@ -40,7 +40,7 @@ RouteResult traverse(MissionSession& mission,InputState& input) {
     CameraController horizontal,vertical;
     vertical.reset(std::clamp(mission.world().player().y()+36.0f-viewHeight*0.55f,
                    0.0f,std::max(0.0f,mission.world().map().pixelHeight()-viewHeight)));
-    for (int frame=0;frame<3500;++frame) {
+    for (int frame=0;frame<5200;++frame) {
         const World& world=mission.world();
         const bool jump=mission.levelIndex()==0 && next<points.size() && world.player().grounded() &&
                         world.player().x()>=points[next];
@@ -52,8 +52,8 @@ RouteResult traverse(MissionSession& mission,InputState& input) {
             const Player& player=world.player();
             horizontal.step(player.x()+28+75-viewWidth/2,
                             world.map().pixelWidth()-viewWidth,config::fixedStepSeconds);
-            vertical.step(player.y()+36-viewHeight*0.55f,
-                          world.map().pixelHeight()-viewHeight,config::fixedStepSeconds);
+            vertical.followHeight(player.y()+36-viewHeight*0.55f,
+                          world.map().pixelHeight()-viewHeight,config::fixedStepSeconds,player.grounded());
             result.framed &= player.x()>=horizontal.position()-0.01f &&
                 player.x()+config::playerWidth<=horizontal.position()+viewWidth+0.01f &&
                 player.y()>=vertical.position()-0.01f &&

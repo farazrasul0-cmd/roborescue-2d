@@ -18,8 +18,9 @@ void test(std::string name,const std::string& root) {
         World w(map,true,skill?50:0);
         std::set<int> floors;
         std::set<CoreState> states;
-        bool rode=false,partial=false,disabled=false;
-        for(int n=0;n<3200 && !w.complete() && !w.failed();++n) {
+        std::set<int> ridden;
+        bool partial=false,disabled=false;
+        for(int n=0;n<5200 && !w.complete() && !w.failed();++n) {
             routeInput(w,input,skill);
             w.step(input,dt);
             const auto p=w.player().bounds();
@@ -30,7 +31,9 @@ void test(std::string name,const std::string& root) {
             }
             if(w.player().grounded()) floors.insert(int(p.y+72));
             for(const auto& l:w.machines().lifts)
-                rode |= l.box.y>l.top && l.box.y<l.bottom && p.y+72==l.box.y && p.x<l.box.x+96 && p.x+56>l.box.x;
+                if (l.box.y>l.top && l.box.y<l.bottom && p.y+72==l.box.y &&
+                    p.x<l.box.x+96 && p.x+56>l.box.x)
+                    ridden.insert(int(l.box.x));
             states.insert(w.coreState());
             if(!factory && w.online()==1) {
                 partial=true;
@@ -42,7 +45,8 @@ void test(std::string name,const std::string& root) {
         check(s.rescues==map.rescues().size() && s.cells==map.energy().size() &&
               s.repairs==2 && s.damage==0 && s.score()==(factory?2900u:3500u),"totals");
         check(s.dashes==unsigned(skill) && s.pulses==unsigned(skill) && disabled==skill,"skills");
-        check(rode && floors.count(1024) && floors.count(896) && floors.count(768) &&
+        check(floors.count(factory?576:448) && floors.count(factory?384:256),"stacked floors");
+        check(ridden.size()==map.lifts().size() && floors.count(1024) && floors.count(896) && floors.count(768) &&
               floors.count(factory?832:640),"floor route");
         if(name=="guardian") {
             check(partial && states.size()==5 && !w.map().solid(134,19),"guardian cycle");

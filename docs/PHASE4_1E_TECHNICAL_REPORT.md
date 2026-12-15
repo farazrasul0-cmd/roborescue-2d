@@ -37,3 +37,7 @@ Local Linux GCC 14.2 passed 165 simulation cases including 15 new campaign cases
 The operator reported all campaign checks passed at fe8660b62b0bd7e47b6be3eecb7d7e95c60fc8c2, with occasional lag during jumps or landings. No frame timings were supplied. The follow-up build needs a focused retest. Q02 remains pending.
 
 A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of camera motion before and zero after. Takeoff and landing each show for two ticks, previously seven and six. The view follows new floors, lifts and long drops. Particle bursts now share a draw call. F9 skips muted effect starts. F8 displays the peak frame interval while playing. These are presentation changes. Physics is unchanged and the cause of intermittent frame stalls remains unconfirmed.
+
+## Stacked decks and mission results
+
+This supersedes the original route timings above. Both ordinary and tactical routes rode all three Factory lifts and all four Control lifts. Factory reached 576 and 384 px foot elevations and finished in 3151 ticks. Control reached 448 and 256 px and finished in 4095 ticks. Both routes recovered every pickup with zero damage. The Python validator checks W landing direction and shaft clearance. Review the new results layout, effects and cabin signs in the Windows package.

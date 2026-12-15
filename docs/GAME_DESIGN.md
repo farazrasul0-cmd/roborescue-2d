@@ -75,3 +75,7 @@ Lab controls are Shift for a 9-tick dash at 450 px/s (20 power, 48-tick cooldown
 The player recovers research units in the laboratory, restores access through the assembly line and shuts down central security to reach the last captive. All sectors retain touch rescue, 20-power dash and 25-power EMP. Neither ability is required. E operates a visible terminal within 74 px. The first link removes the electrical barrier. The last opens the door and in Control shuts the guardian down. Completion needs all links and captives. Score = 500 per rescue + 50 per cell + 25 per kit + 1000 per sector. Maximum 8675.
 
 Map additions include V for a vertical lift, S for steam, D for drone, A for armored guard, U for scanner, T for terminal, | for a security door and G for the guardian. The [guide](PHASE4_1E_WINDOWS_LAUNCH.txt) describes safe crossings.
+
+## Stacked decks and mission results
+
+Two W lifts connect three overlapping decks at the end of each later sector. Wait against the right wall, jump aboard at the low stop and walk left at the top. Rescue the final unit. Take the left lift and travel right to the last cell and exit. Each new walkway adds one electrical strip. The score ceiling is unchanged.

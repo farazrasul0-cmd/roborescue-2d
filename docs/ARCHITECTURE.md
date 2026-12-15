@@ -81,3 +81,7 @@ InputState consumes fresh dash and pulse presses. World advances abilities, rail
 LevelDefinition carries sector identity. A zero rescue override selects the map count. MissionSession owns progression and banks completed results. World owns live terminal flags, guardian, patrols and Machinery. TileMap resolves security door solidity from the unlock flag. Restart reconstructs sector state from the original definition. InputState records terminal presses separately from contact rescue.
 
 Game selects the sector on transitions. LaboratoryVisuals now serves every sector using shared cached art and a sector-specific background and props. SceneRenderer shades the backdrop before foreground composition. Audio selects a synthesized loop and reacts to state changes. The C++ simulation has no graphics dependency. See the [algorithm index](PHASE4_1E_TECHNICAL_REPORT.md).
+
+## Stacked decks and mission results
+
+TileMap reads W for longer lifts. Machinery validates a 96 px wide sweep and moves the deck 160 px from its low stop, one tile above the lower floor. V retains 128 px of travel. LaboratoryVisuals draws a separate summary over the background without in-world labels or HUD. Audio handles arrival on the first dwell tick within earshot.

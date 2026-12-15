@@ -237,13 +237,18 @@ void LaboratoryVisuals::devices(sf::RenderTarget& target,const World& w) const {
         const auto b=lift.box;
         for(float x:{b.x+5,b.x+86}) {
             panel(target,{x,lift.top,5,lift.bottom-lift.top+12},steel,sf::Color(120,148,155));
-            for(int i=0;i<5;++i) panel(target,{x,lift.top+32*i,5,3},amber);
+            for(float y=lift.top;y<=lift.bottom;y+=32) panel(target,{x,y,5,3},amber);
         }
         for(int i=0;i<3;++i)
             anchored(target,terrain_,terrainFrame(1),b.x+16+i*32,b.y+16,0.0625f);
         panel(target,{b.x,b.y,96,3},mint);
-        label(target,lift.wait?"LIFT  /  BOARD":lift.speed<0?"LIFT  /  UP":"LIFT  /  DOWN",
-              b.x-10,lift.top-84,13,amber,true);
+        const bool left=b.x+96>=map.pixelWidth();
+        const bool docked=lift.wait && b.y==lift.top;
+        const char* sign=docked ? (left?"<  GO LEFT":"GO RIGHT  >") :
+            lift.wait && b.y==lift.bottom ? "JUMP ON" : lift.speed<0 ? "LIFT  /  UP" : "RETURNING";
+        const float sx=b.x+(left?-14.f:-8.f);
+        panel(target,{sx,lift.top-94,108,24},steel);
+        label(target,sign,sx+9,lift.top-91,13,docked?mint:amber,true);
         if(debug_) {
             panel(target,{b.x,b.y,96,12},sf::Color::Transparent,sf::Color::Yellow);
             label(target,"Y "+std::to_string(int(b.y))+"  WAIT "+std::to_string(lift.wait),
@@ -513,6 +518,15 @@ void LaboratoryVisuals::hud(sf::RenderWindow& window,const MissionSession& sessi
     label(window,"RESCUE ALL UNITS   /   "+std::to_string(session.totals().score())+" PTS",29,45,14,sf::Color(161,183,185));
     panel(window,{490,10,418,66},sf::Color(12,20,25,224),sf::Color(80,101,106,175));
     const World& w=session.world();
+    if (sector_!=Sector::Laboratory && w.map().exit()) {
+        const float height=w.player().y()+72-w.map().exit()->y-32;
+        if (height<270) {
+            const bool roof=height<90;
+            panel(window,{482,113,316,28},sf::Color(6,23,34,230));
+            label(window,roof?"ROOF    /    EVACUATION   >":"<   RETURN DECK    /    RESCUE",
+                  506,117,15,sf::Color(129,241,219),true);
+        }
+    }
     if(!w.map().terminals().empty()) {
         label(window,"LINKS OFFLINE  "+std::to_string(w.online())+" / "+
             std::to_string(w.map().terminals().size()),997,98,14,sf::Color(159,229,219),true);
@@ -561,11 +575,59 @@ void LaboratoryVisuals::hud(sf::RenderWindow& window,const MissionSession& sessi
           "%   F7 GLOW " + (scene_.bloom()?"ON":"OFF"),
           24,82,12,sf::Color(202,211,209));
 }
+void LaboratoryVisuals::results(sf::RenderWindow& window,const MissionSession& session) const {
+    const bool victory=session.state()==MissionState::Victory;
+    const auto stats=session.totals();
+    const sf::Color ink(8,21,30), white(239,250,250), muted(163,195,207);
+    const sf::Color accent=victory ? sf::Color(94,243,198) : sf::Color(122,210,255);
+    panel(window,{138,94,1004,532},sf::Color(5,14,24,244),sf::Color(75,119,134));
+    panel(window,{139,95,1002,4},accent);
+    panel(window,{139,99,286,526},sf::Color(16,41,54));
+    // A profile of the actual rescue unit anchors the cumulative mission summary.
+    for(int i=0;i<10;++i)
+        panel(window,{159,174+i*36.f,246,1},sf::Color(69,125,137,60));
+    halo(window,282,336,185,accent,78);
+    const auto frame=laboratoryPlayerFrames[0];
+    anchored(window,player_,{frame.left,frame.top,frame.width,frame.height},282,467,.60f);
+    panel(window,{186,472,192,2},accent);
+    label(window,"ROBORESCUE",202,135,22,white,true);
+    label(window,"UNITS RESCUED",214,507,16,muted,true);
+    label(window,std::to_string(stats.rescues),267,525,48,accent,true);
+
+    label(window,"SECTOR  0"+std::to_string(session.levelIndex()+1)+"    /    "+session.levelName(),
+          466,134,16,accent,true);
+    label(window,victory?"Evacuation complete":"Sector secured",464,164,44,white,true);
+    panel(window,{466,238,630,104},sf::Color(19,44,55));
+    label(window,"TOTAL SCORE",489,249,14,muted,true);
+    label(window,std::to_string(stats.score()),487,267,48,accent,true);
+    const unsigned seconds=stats.ticks/60;
+    const auto time=std::to_string(seconds/60)+(seconds%60<10?":0":":")+std::to_string(seconds%60);
+    label(window,"MISSION TIME",863,249,14,muted,true);
+    label(window,time,861,270,40,white,true);
+    const char* names[]={"CELLS","REPAIRS","DAMAGE","DASH","EMP"};
+    const unsigned values[]={stats.cells,stats.repairs,stats.damage,stats.dashes,stats.pulses};
+    for(int i=0;i<5;++i) {
+        const float x=475+129.f*i;
+        label(window,names[i],x,371,14,muted,true);
+        label(window,std::to_string(values[i]),x,395,29,white,true);
+    }
+    panel(window,{466,456,630,1},sf::Color(62,95,111));
+    for(std::size_t i=0;i<3;++i)
+        panel(window,{466+212.f*i,479,206,5},i<=session.levelIndex()?accent:sf::Color(43,70,85));
+    panel(window,{466,528,260,54},accent);
+    label(window,victory?"ENTER    Replay":"ENTER    Next sector",490,542,20,ink,true);
+    if(!victory) label(window,"R    Retry",775,544,18,muted,true);
+    label(window,"M    Main menu",943,544,18,white,true);
+}
 void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& session) const {
     window.setView(window.getDefaultView());
     const MissionState state=session.state();
     if (state==MissionState::Playing) return;
     panel(window,{0,0,1280,720},sf::Color(4,10,15,165));
+    if (state==MissionState::Complete || state==MissionState::Victory) {
+        results(window,session);
+        return;
+    }
     panel(window,{210,174,860,348},sf::Color(11,20,26,240),sf::Color(106,130,135,160));
     panel(window,{210,174,6,348},sf::Color(190,68,75));
     if (state==MissionState::Menu) {
@@ -585,7 +647,7 @@ void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& se
         label(window,"ENTER  DEPLOY     BACKSPACE  MENU     F2  REDUCED MOTION",255,437,17,sf::Color(238,184,174));
     } else {
         label(window,state==MissionState::Paused?"MISSION PAUSED":
-              state==MissionState::Failed?"SIGNAL LOST":state==MissionState::Victory?"EVACUATION COMPLETE":"SECTOR SECURED",250,220,44,
+              "SIGNAL LOST",250,220,44,
               sf::Color(232,238,233),true);
         const auto stats=session.totals();
         label(window,"SCORE "+std::to_string(stats.score())+"    TIME "+std::to_string(stats.ticks/60)+
@@ -594,9 +656,7 @@ void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& se
         label(window,"DAMAGE "+std::to_string(stats.damage)+"    DASH "+std::to_string(stats.dashes)+
             "    EMP "+std::to_string(stats.pulses)+"    KITS "+std::to_string(stats.repairs),255,346,18,sf::Color(197,218,231));
         label(window,state==MissionState::Paused?"P  RESUME      R  RESTART      M  MENU":
-              state==MissionState::Failed?"R  RESTART      M  MENU":
-              state==MissionState::Victory?"ENTER  REPLAY      M  MENU":
-              "ENTER  NEXT SECTOR      R  RESTART",255,405,20,sf::Color(238,184,174));
+              "R  RESTART      M  MENU",255,405,20,sf::Color(238,184,174));
     }
 }
 void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& session,bool facingLeft) {
@@ -633,7 +693,8 @@ void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& se
                           sf::Color(126,222,188):sf::Color(218,87,86)});
     }
     scene_.finish(window,lights);
-    if (session.state()!=MissionState::Menu && session.state()!=MissionState::Instructions) {
+    const bool summary=session.state()==MissionState::Victory || session.state()==MissionState::Complete;
+    if (!summary && session.state()!=MissionState::Menu && session.state()!=MissionState::Instructions) {
         window.setView(sf::View(sf::FloatRect(cameraX,cameraY,viewWidth,viewHeight)));
         sf::RenderStates tiles;tiles.texture=&terrain_;
         window.draw(supportVertices_);
@@ -645,7 +706,7 @@ void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& se
         particles(window);
     }
     scene_.applyBrightness(window);
-    hud(window,session);
+    if (!summary) hud(window,session);
     screen(window,session);
     window.display();
 }

@@ -1,5 +1,6 @@
 """Original mono PCM cues and an eight-second seamless industrial ambient loop."""
-from math import sin, tau
+from math import exp, sin, tau, tanh
+from random import Random
 from pathlib import Path
 import struct
 import sys
@@ -22,13 +23,47 @@ def sweep(t, start, end, duration):
     return (0.7*sin(phase)+0.25*sin(2.01*phase))*min(1, t*160)*(1-t/duration)**2
 
 
-for label, low, high, seconds in [
-    ("jump", 230, 590, .22), ("land", 120, 40, .14), ("energy", 720, 1350, .23),
-    ("rescue", 440, 1320, .66), ("damage", 180, 48, .36), ("warning", 675, 520, .32),
-    ("dash", 350, 55, .16), ("emp", 880, 45, .58), ("complete", 330, 990, 1.2),
-    ("repair", 530, 770, .42), ("terminal", 820, 1230, .27), ("shutdown", 395, 32, 1.1)
-]:
-    write(label, seconds, lambda t: sweep(t, low, high, seconds))
+# The same seeded air texture gives repeatable short mechanical transients.
+rng = Random(402)
+noise = [rng.uniform(-1, 1) for _ in range(RATE*2)]
+
+
+def air(t, decay):
+    i = int(t*RATE)
+    return (noise[i] + noise[i+1] + noise[i+2]) * .33 * exp(-decay*t)
+
+
+def note(t, frequency, decay=7):
+    if t < 0:
+        return 0
+    a = tau * frequency * t
+    return min(1, t*220)*exp(-decay*t)*(sin(a) + .23*sin(2*a) + .09*sin(3*a))
+
+
+def cue(name, duration, voice):
+    # Soft-limit layered sounds and fade both ends to avoid discontinuities.
+    write(name, duration, lambda t: tanh(voice(t))*min(1, t*600, (duration-t)*30))
+
+
+def phrase(name, notes, step, decay=7):
+    cue(name, step*len(notes)+.52, lambda t: sum(
+        .78*note(t-i*step, pitch, decay) for i, pitch in enumerate(notes)))
+
+
+cue("jump", .26, lambda t: .6*sweep(t, 170, 490, .26)+.58*air(t, 14)+.23*note(t, 850, 31))
+cue("land", .24, lambda t: .94*note(t, 83, 19)+.37*note(t-.035, 243, 29)+.92*air(t, 31))
+cue("damage", .37, lambda t: 1.3*air(t, 13)+sweep(t, 220, 45, .37)+.55*note(t, 113, 10))
+cue("dash", .24, lambda t: 1.7*air(t, 11)+.55*sweep(t, 360, 65, .24))
+cue("emp", .68, lambda t: sweep(t, 860, 72, .68)*sin(tau*22*t)+.75*note(t, 92, 6)+air(t, 6))
+cue("shutdown", 1.18, lambda t: sweep(t, 430, 40, 1.18)+.6*note(t-.41, 98, 4)+air(t, 4))
+cue("dock", .35, lambda t: .7*note(t, 128, 21)+.5*air(t, 35)+.4*note(t-.05, 740, 12))
+phrase("energy", [784, 1175], .075, 13)
+phrase("repair", [392, 494, 587], .08, 11)
+phrase("rescue", [523, 659, 784, 1047], .11)
+phrase("terminal", [988, 659], .085, 15)
+phrase("warning", [587, 587], .17, 12)
+phrase("complete", [392, 494, 587, 784, 988, 1175], .14, 4)
+phrase("victory", [262, 392, 523, 659, 784, 1047, 784, 988, 1175, 1568], .145, 3)
 
 write("laboratory", 8, lambda t: .32*sin(tau*55*t) + .18*sin(tau*82.5*t)
       + .21*sin(tau*110.125*t)*sin(tau*t/8) + .12*sin(tau*165*t)*sin(tau*t/4)**4)

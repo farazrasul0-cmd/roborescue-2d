@@ -8,7 +8,7 @@ with TemporaryDirectory() as directory:
         ("level1_laboratory.txt", [(".", ""), ("E","?"), ("R","."), ("M","P"),
                                  ("X","."), ("..P.",".#P#"), ("O.","O#")]),
         ("level2_factory.txt", [("V","."), ("T","."), ("|","."), ("V.","V#")]),
-        ("level3_control.txt", [("G","."), ("U","?")])
+        ("level3_control.txt", [("W","."), ("W.","W#"), ("G","."), ("U","?")])
     ]:
         data=(MAPS/name).read_text()
         path=Path(directory)/name
