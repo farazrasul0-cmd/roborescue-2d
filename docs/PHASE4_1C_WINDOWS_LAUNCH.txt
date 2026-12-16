@@ -1,0 +1,40 @@
+RoboRescue Phase 4.1C — Level 1 lighting and multi-floor approval (Windows x64)
+
+1. Extract the complete RoboRescue-Phase4.1C-Windows-x64 ZIP. Do not move
+   roborescue.exe away from assets/ and the supplied DLLs. Check BUILD-COMMIT.txt.
+2. Run roborescue.exe on Windows 10/11 x64. Press Enter to deploy.
+3. At spawn compare F1 HIGH (shader if available) with F1 LOW (unlit fallback).
+   The white rescuer, metallic platform lip, amber cell, red sensor and full
+   32x32 hazard warning tile must stay distinct in both modes. Medium is the
+   intervening F1 mode. If shaders are unsupported, the background remains
+   readable; record any shader error output.
+4. Default B 100% and A 86% are intended to be readable. F3/F4 lower/raise
+   overall brightness; F5/F6 lower/raise background ambient; F7 toggles
+   optional local glow; F2 reduces motion. Return to default by restarting the
+   application (settings are session-only). Do not use controls to hide a
+   default visibility defect.
+
+LEVEL 1 ROUTE (x coordinates are player-left world pixels; hold D, tap Space
+once while grounded near each threshold):
+- Ground y=960: move to x~135, jump onto first platform at tile columns 7-14,
+  top y=896. Collect cell near tile (12,27).
+- First platform: at x~420 jump to the middle walkway, tile columns 16-33,
+  top y=832. Collect cell near tile (26,25). Walk across the long walkway.
+- At x~1025 jump to intermediate step, columns 35-41, top y=768.
+- At x~1270 jump to upper walkway, columns 43-66, top y=704.
+- A dark patrol is near column 50. Jump again near x~1500 to avoid it if
+  desired. Collect cell at (54,21), rescue unit at (60,21).
+- Continue right; descend to the platform at columns 68-73, top y=768.
+  Collect cell at (72,23). Descend to columns 75-79, top y=832 and touch
+  the exit at (78,25). Enter continues to unchanged Phase 4 Level 2.
+
+Check all four energy cells, one rescue, exit unlock, HP, R restart, P pause,
+M menu, Escape/window close and Levels 2/3 progression. Hazard markers at
+(30,29) and (62,29) cover their full collision tiles; they are optional test
+areas on ground. Check that the camera follows upward/downward without hiding
+landing zones and that the background never exposes an uncovered edge.
+
+Send observed PASS/FAIL/NOT RUN, Windows version, BUILD-COMMIT, and actual
+screenshots at spawn (HIGH and LOW), middle walkway, upper walkway with patrol,
+rescue and exit. The previous screenshot in docs/evidence/phase4_1b_before.webp
+belongs to the earlier executable. Do not treat it as an after screenshot.

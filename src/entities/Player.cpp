@@ -19,7 +19,7 @@ void Player::reset(float x, float y) noexcept {
     grounded_ = false;
 }
 
-void Player::step(InputState& input, const TileMap& map, float dt) noexcept {
+void Player::step(InputState& input, const TileMap& map, float dt, const Rect* deck, float carry, int dashDirection, float verticalCarry) noexcept {
     if (dt <= 0.0f) return;
     const bool jump = input.consumeJump();
     if (jump && grounded_) {
@@ -27,7 +27,14 @@ void Player::step(InputState& input, const TileMap& map, float dt) noexcept {
         grounded_ = false;
     }
 
-    const float dx = static_cast<float>(input.horizontalAxis()) * config::playerSpeed * dt;
+    const float oldFeet=y_+config::playerHeight;
+    if (deck && grounded_ && std::abs(oldFeet-(deck->y-verticalCarry))<0.001f &&
+        x_<deck->x+deck->width && x_+config::playerWidth>deck->x) y_+=verticalCarry;
+    const float previousFeet = y_ + config::playerHeight;
+    const bool riding = grounded_ && deck && std::abs(previousFeet-deck->y)<0.001f &&
+        x_ < deck->x-carry+deck->width && x_+config::playerWidth > deck->x-carry;
+    const float speed = dashDirection ? dashDirection*450.0f : input.horizontalAxis()*config::playerSpeed;
+    const float dx = (riding ? carry : 0.0f) + speed*dt;
     x_ += dx;
     const Rect horizontal = bounds();
     const int left = static_cast<int>(std::floor(horizontal.x / config::tileSize));
@@ -47,6 +54,14 @@ void Player::step(InputState& input, const TileMap& map, float dt) noexcept {
     y_ += velocityY_ * dt;
     grounded_ = false;
     const Rect vertical = bounds();
+    // A one-way deck catches a descending foot crossing, never pushes from below.
+    if (deck && oldFeet<=deck->y-verticalCarry+0.001f && vertical.y+vertical.height>=deck->y &&
+        velocityY_>=0 && x_<deck->x+deck->width && x_+config::playerWidth>deck->x &&
+        !map.intersectsSolid({x_,deck->y-config::playerHeight,config::playerWidth,config::playerHeight})) {
+        y_=deck->y-config::playerHeight;
+        velocityY_=0;
+        grounded_=true;
+    }
     const int vleft = static_cast<int>(std::floor(vertical.x / config::tileSize));
     const int vright = static_cast<int>(std::floor((vertical.x + vertical.width - 0.001f) / config::tileSize));
     const int vtop = static_cast<int>(std::floor(vertical.y / config::tileSize));

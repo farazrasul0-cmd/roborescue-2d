@@ -6,16 +6,23 @@
 
 namespace roborescue {
 enum class MissionState { Menu, Instructions, Playing, Paused, Failed, Complete, Victory };
+enum class Sector { Laboratory, Factory, Control };
 struct LevelDefinition {
     std::string name;
     TileMap map;
     std::size_t requiredRescues;
+    bool smartHounds=false;
+    Sector sector=Sector::Laboratory;
+    bool practice=false;
 };
 
 class MissionSession {
 public:
     explicit MissionSession(TileMap map);
     explicit MissionSession(std::vector<LevelDefinition> levels);
+    Statistics totals() const noexcept { return banked_+world_.stats(); }
+    bool practice() const noexcept { return levels_[levelIndex_].practice; }
+    Sector sector() const noexcept { return levels_[levelIndex_].sector; }
     void start(InputState& input);
     void advance(InputState& input);
     void showInstructions() noexcept;
@@ -33,6 +40,7 @@ public:
 private:
     std::vector<LevelDefinition> levels_;
     std::size_t levelIndex_ = 0;
+    Statistics banked_;
     World world_;
     MissionState state_ = MissionState::Menu;
 };

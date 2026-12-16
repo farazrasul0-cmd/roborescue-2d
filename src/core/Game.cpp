@@ -1,50 +1,24 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include "roborescue/Game.hpp"
 #include "roborescue/Config.hpp"
+#include "roborescue/Display.hpp"
 #include <SFML/Graphics.hpp>
 #include <SFML/System/Sleep.hpp>
 #include <algorithm>
-#include <array>
-#include <cmath>
+#include <iostream>
 #include <string>
 #include <utility>
 
 namespace roborescue {
 namespace {
-constexpr const char* title = "RoboRescue - Three Level Prototype";
+constexpr const char* title = "RoboRescue";
 
-struct Palette { sf::Color sky, distant, middle, platform, ground, accent; };
-Palette palette(std::size_t level) {
-    if (level == 1) return {{17,21,30},{31,43,53},{48,60,65},{87,92,94},
-                            {60,68,72},{228,157,59}};
-    if (level == 2) return {{13,18,33},{24,34,60},{39,52,76},{70,87,109},
-                            {39,54,72},{210,68,82}};
-    return {{14,28,44},{27,48,63},{42,69,78},{67,103,121},
-            {41,75,87},{204,72,84}};
-}
-
-// Repeated screen-space silhouettes cover the viewport at both parallax speeds.
-void drawBackground(sf::RenderWindow& window, std::size_t level, float camera) {
-    const Palette colors = palette(level);
-    window.setView(window.getDefaultView());
-    window.clear(colors.sky);
-    struct Layer { float factor, spacing; sf::Color color; float base; };
-    const std::array<Layer, 2> layers{{
-        {0.2f, 192.0f, colors.distant, 480.0f},
-        {0.5f, 128.0f, colors.middle, 555.0f}
-    }};
-    for (const auto& layer : layers) {
-        const float offset = std::fmod(camera * layer.factor, layer.spacing);
-        for (int column=-1; column<static_cast<int>(config::windowWidth/layer.spacing)+2; ++column) {
-            sf::RectangleShape structure({layer.spacing*0.68f, static_cast<float>(config::windowHeight)-layer.base});
-            structure.setPosition(column*layer.spacing-offset,layer.base);
-            structure.setFillColor(layer.color);
-            window.draw(structure);
-            sf::RectangleShape light({8.0f,36.0f});
-            light.setPosition(column*layer.spacing-offset+18.0f,layer.base+32.0f);
-            light.setFillColor(colors.accent);
-            window.draw(light);
-        }
-    }
+sf::VideoMode initialMode() {
+    const auto desktop=sf::VideoMode::getDesktopMode();
+    const auto area=windowArea(desktop.width,desktop.height);
+    return {area.width,area.height,desktop.bitsPerPixel};
 }
 
 bool movementKey(sf::Keyboard::Key key, MoveKey& mapped) {
@@ -57,69 +31,57 @@ bool movementKey(sf::Keyboard::Key key, MoveKey& mapped) {
     }
 }
 
-// Five-column bitmap letters avoid any font asset or machine-specific font path.
-std::array<const char*, 7> glyph(char c) {
-    switch (c) {
-    case 'A': return {"01110","10001","10001","11111","10001","10001","10001"};
-    case 'B': return {"11110","10001","10001","11110","10001","10001","11110"};
-    case 'C': return {"01111","10000","10000","10000","10000","10000","01111"};
-    case 'D': return {"11110","10001","10001","10001","10001","10001","11110"};
-    case 'E': return {"11111","10000","10000","11110","10000","10000","11111"};
-    case 'F': return {"11111","10000","10000","11110","10000","10000","10000"};
-    case 'G': return {"01111","10000","10000","10111","10001","10001","01111"};
-    case 'H': return {"10001","10001","10001","11111","10001","10001","10001"};
-    case 'I': return {"11111","00100","00100","00100","00100","00100","11111"};
-    case 'J': return {"00111","00010","00010","00010","10010","10010","01100"};
-    case 'K': return {"10001","10010","10100","11000","10100","10010","10001"};
-    case 'L': return {"10000","10000","10000","10000","10000","10000","11111"};
-    case 'M': return {"10001","11011","10101","10101","10001","10001","10001"};
-    case 'N': return {"10001","11001","10101","10011","10001","10001","10001"};
-    case 'O': return {"01110","10001","10001","10001","10001","10001","01110"};
-    case 'P': return {"11110","10001","10001","11110","10000","10000","10000"};
-    case 'Q': return {"01110","10001","10001","10001","10101","10010","01101"};
-    case 'R': return {"11110","10001","10001","11110","10100","10010","10001"};
-    case 'S': return {"01111","10000","10000","01110","00001","00001","11110"};
-    case 'T': return {"11111","00100","00100","00100","00100","00100","00100"};
-    case 'U': return {"10001","10001","10001","10001","10001","10001","01110"};
-    case 'V': return {"10001","10001","10001","10001","10001","01010","00100"};
-    case 'W': return {"10001","10001","10001","10101","10101","10101","01010"};
-    case 'X': return {"10001","10001","01010","00100","01010","10001","10001"};
-    case 'Y': return {"10001","10001","01010","00100","00100","00100","00100"};
-    case '0': return {"01110","10011","10101","10101","11001","10001","01110"};
-    case '1': return {"00100","01100","00100","00100","00100","00100","01110"};
-    case '2': return {"01110","10001","00001","00110","01000","10000","11111"};
-    case '3': return {"11110","00001","00001","01110","00001","00001","11110"};
-    case '4': return {"10010","10010","10010","11111","00010","00010","00010"};
-    case '5': return {"11111","10000","11110","00001","00001","10001","01110"};
-    case '/': return {"00001","00001","00010","00100","01000","10000","10000"};
-    case ':': return {"00000","00100","00100","00000","00100","00100","00000"};
-    default: return {"00000","00000","00000","00000","00000","00000","00000"};
-    }
-}
-
-void drawText(sf::RenderWindow& window, const std::string& text, float x, float y,
-              float scale, sf::Color color) {
-    sf::RectangleShape pixel({scale, scale});
-    pixel.setFillColor(color);
-    for (char c : text) {
-        auto rows = glyph(c);
-        for (int row = 0; row < 7; ++row)
-            for (int column = 0; column < 5; ++column)
-                if (rows[static_cast<std::size_t>(row)][column] == '1') {
-                    pixel.setPosition(x + column * scale, y + row * scale);
-                    window.draw(pixel);
-                }
-        x += 6.0f * scale;
-    }
-}
 } // namespace
 
-Game::Game(std::vector<LevelDefinition> levels)
-    : window_(sf::VideoMode(config::windowWidth, config::windowHeight), title,
-              sf::Style::Titlebar | sf::Style::Close),
-      session_(std::move(levels)) {
+Game::Game(std::vector<LevelDefinition> levels, const std::filesystem::path& assets)
+    : csv_(assets.parent_path()/"RC3-frames.csv"),
+      window_(initialMode(),title,sf::Style::Default),
+      session_(std::move(levels)), visuals_(assets), audio_(assets) {
+    openDisplay(false);
+    resetView();
+}
+
+void Game::openDisplay(bool fullscreen) {
+    const auto desktop=sf::VideoMode::getDesktopMode();
+    const auto area=fullscreen ? DisplayArea{0,0,desktop.width,desktop.height}
+                               : windowArea(desktop.width,desktop.height);
+    // Borderless fullscreen keeps the monitor's current resolution and refresh rate.
+    const sf::Uint32 style=fullscreen ? sf::Style::None : sf::Style::Default;
+    if (fullscreen!=fullscreen_ || !window_.isOpen())
+        window_.create(sf::VideoMode(area.width,area.height,desktop.bitsPerPixel),title,style);
+    if (!window_.isOpen()) {
+        if (fullscreen) return openDisplay(false);
+        throw std::runtime_error("Cannot open display");
+    }
+    window_.resetGLStates();
+    window_.setPosition({static_cast<int>(area.left),static_cast<int>(area.top)});
+    window_.setMouseCursorVisible(!fullscreen);
     window_.setVerticalSyncEnabled(true);
     window_.setKeyRepeatEnabled(false);
+    fullscreen_=fullscreen;
+    visuals_.setFullscreen(fullscreen);
+    // Drop stale key edges and elapsed window-creation time, never reset the mission.
+    input_.reset();
+    input_.gainFocus();
+    resetClock_=true;
+}
+
+bool Game::displayShortcut(const sf::Event::KeyEvent& key) {
+    const auto state=session_.state();
+    const bool settings=state==MissionState::Menu || state==MissionState::Instructions ||
+                        state==MissionState::Paused;
+    if ((key.alt && key.code==sf::Keyboard::Return) || (settings && key.code==sf::Keyboard::V)) {
+        openDisplay(!fullscreen_);
+        return true;
+    }
+    return false;
+}
+void Game::resetView() {
+    resetClock_=true;
+    audio_.stopEffects();
+    faceLeft_=false;
+    visuals_.prepare(session_.world().map(),session_.sector());
+    visuals_.reset(session_.world());
 }
 
 void Game::handleEvents() {
@@ -127,161 +89,220 @@ void Game::handleEvents() {
     while (window_.pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
             window_.close();
+        } else if (event.type == sf::Event::Resized) {
+            // SFML updates the target size. Drop time spent in the native resize loop.
+            resetClock_=true;
         } else if (event.type == sf::Event::LostFocus) {
+            resetClock_=true;
             input_.loseFocus();
         } else if (event.type == sf::Event::GainedFocus) {
+            resetClock_=true;
             input_.gainFocus();
         } else if (event.type == sf::Event::KeyPressed || event.type == sf::Event::KeyReleased) {
             const bool pressed = event.type == sf::Event::KeyPressed;
+            if (pressed && displayShortcut(event.key)) return;
             if (pressed && event.key.code == sf::Keyboard::Escape) window_.close();
             if (pressed && event.key.code == sf::Keyboard::Return) {
+                const auto old=session_.state();
                 session_.start(input_);
-                animation_.reset();
+                if (old!=session_.state()) resetView();
             }
             if (pressed && event.key.code == sf::Keyboard::I) session_.showInstructions();
             if (pressed && event.key.code == sf::Keyboard::BackSpace &&
                 session_.state() == MissionState::Instructions) session_.returnToMenu(input_);
             if (pressed && event.key.code == sf::Keyboard::P) {
+                resetClock_=true;
                 if (session_.state() == MissionState::Playing) session_.pause(input_);
                 else session_.resume(input_);
             }
             if (pressed && event.key.code == sf::Keyboard::R &&
-                session_.state() != MissionState::Menu) { session_.restart(input_); animation_.reset(); }
-            if (pressed && event.key.code == sf::Keyboard::M) {
-                session_.returnToMenu(input_); animation_.reset();
+                session_.state() != MissionState::Menu && session_.state()!=MissionState::Instructions) {
+                session_.restart(input_); resetView();
             }
+            if (pressed && event.key.code == sf::Keyboard::M) {
+                session_.returnToMenu(input_); resetView();
+            }
+            if (pressed && event.key.code == sf::Keyboard::F1) visuals_.nextQuality();
+            if (pressed && event.key.code == sf::Keyboard::F2) visuals_.toggleReducedMotion();
+            if (pressed && event.key.code == sf::Keyboard::F3) visuals_.adjustBrightness(-1);
+            if (pressed && event.key.code == sf::Keyboard::F4) visuals_.adjustBrightness(1);
+            if (pressed && event.key.code == sf::Keyboard::F5) visuals_.adjustAmbient(-1);
+            if (pressed && event.key.code == sf::Keyboard::F6) visuals_.adjustAmbient(1);
+            if (pressed && event.key.code==sf::Keyboard::LBracket) audio_.adjustMusic(-4);
+            if (pressed && event.key.code==sf::Keyboard::RBracket) audio_.adjustMusic(4);
+            if (pressed && event.key.code == sf::Keyboard::F9) audio_.adjust(0);
+            if (pressed && event.key.code == sf::Keyboard::F10) audio_.adjust(-10);
+            if (pressed && event.key.code == sf::Keyboard::F11) audio_.adjust(10);
+            if (pressed && event.key.code==sf::Keyboard::F12 && visuals_.diagnostics()) {
+                visuals_.exportFrames(csv_);
+                resetClock_=true;
+            }
+            if (pressed && event.key.code == sf::Keyboard::F8) visuals_.toggleDebug();
+            if (pressed && event.key.code == sf::Keyboard::F7) visuals_.toggleBloom();
             if (pressed && event.key.code == sf::Keyboard::Q &&
                 session_.state() == MissionState::Menu) window_.close();
             if (session_.state() != MissionState::Playing) continue;
             if (event.key.code == sf::Keyboard::Space) input_.setJump(pressed);
+            if (event.key.code == sf::Keyboard::LShift || event.key.code == sf::Keyboard::RShift)
+                input_.setDash(pressed);
+            if (event.key.code == sf::Keyboard::F) input_.setPulse(pressed);
+            if (event.key.code==sf::Keyboard::E) input_.setTerminal(pressed);
             MoveKey mapped{};
             if (movementKey(event.key.code, mapped)) input_.set(mapped, pressed);
         }
     }
 }
 
-void Game::run() {
-    sf::Clock clock;
-    float accumulator = 0.0f;
-    while (window_.isOpen()) {
-        const float elapsed = clock.restart().asSeconds();
-        handleEvents();
-        if (!window_.isOpen()) break;
-        if (!window_.hasFocus()) {
-            accumulator = 0.0f;
-            sf::sleep(sf::milliseconds(16));
-            clock.restart();
-            continue;
+// Optional CI exercise. Capture actual rendered frames in the caller's working directory.
+void Game::smokeTest() {
+    auto draw=[&](const std::string& path) {
+        std::cout<<"Capture "<<path<<std::endl;
+        const auto size=window_.getSize();
+        sf::Texture capture;
+        if (!window_.setActive() || !capture.create(size.x,size.y))
+            throw std::runtime_error("Cannot allocate native-size SFML capture");
+        visuals_.render(window_,session_,false);
+        capture.update(window_);
+        const auto image=capture.copyToImage();
+        window_.display();
+        if (!image.saveToFile(path)) throw std::runtime_error("Frame capture failed");
+        std::cout<<path<<" shader="<<visuals_.compositing()<<" "
+                 <<size.x<<"x"<<size.y<<std::endl;
+    };
+    auto toggle=[&](bool altEnter) {
+        sf::Event::KeyEvent key{};
+        key.code=altEnter ? sf::Keyboard::Return : sf::Keyboard::V;
+        key.alt=altEnter;
+        const bool old=fullscreen_;
+        const auto state=session_.state();
+        const auto stats=session_.totals();
+        const auto player=session_.world().player();
+        std::cout<<"Switching display"<<std::endl;
+        if (!displayShortcut(key) || old==fullscreen_ || session_.state()!=state ||
+            stats.ticks!=session_.totals().ticks || stats.score()!=session_.totals().score() ||
+            player.x()!=session_.world().player().x() || player.y()!=session_.world().player().y() ||
+            player.velocityY()!=session_.world().player().velocityY())
+            throw std::runtime_error("Display switch changed game state");
+    };
+    auto advance=[&](int ticks) {
+        for(int i=0;i<ticks;++i) {
+            const auto& w=session_.world();
+            const auto before=w.stats();
+            const auto grounded=w.player().grounded();
+            const auto terminals=w.online();
+            const auto core=w.coreState();
+            session_.step(input_,config::fixedStepSeconds);
+            audio_.update(w,before,grounded,terminals,core);
+            visuals_.step(w,false,false,config::fixedStepSeconds);
         }
-        accumulator += std::min(elapsed, config::maxFrameSeconds);
-        while (accumulator >= config::fixedStepSeconds) {
-            const bool playing = session_.state() == MissionState::Playing;
-            session_.step(input_, config::fixedStepSeconds);
-            if (playing && session_.state() == MissionState::Playing) {
-                if (input_.horizontalAxis() != 0) faceLeft_ = input_.horizontalAxis() < 0;
-                const Player& player = session_.world().player();
-                animation_.update(config::fixedStepSeconds, player.grounded(), player.velocityY(),
-                                  input_.horizontalAxis() != 0, session_.world().invulnerability() > 0);
-            }
-            accumulator -= config::fixedStepSeconds;
+    };
+    // A bounded, single-tick rendering sample. Exclude screenshots and display creation.
+    auto sampleJump=[&]() {
+        if (session_.practice()) return;
+        FrameStats timing;
+        float landing=0;
+        const float startY=session_.world().player().y();
+        for (int i=0;i<60;++i) {
+            input_.setJump(i==0);
+            const bool wasGrounded=session_.world().player().grounded();
+            sf::Clock timer;
+            advance(1);
+            visuals_.render(window_,session_,false);
+            window_.display();
+            FrameSample sample;
+            sample.ms=timer.getElapsedTime().asSeconds()*1000.f;
+            timing.add(sample);
+            if (!wasGrounded && session_.world().player().grounded()) landing=sample.ms;
         }
-        render();
-    }
+        if (!landing || session_.world().player().y()!=startY)
+            throw std::runtime_error("Incomplete jump sample");
+        std::cout<<"Jump sample "<<(fullscreen_?"full":"window")<<" frames="<<timing.size()
+                 <<" p95_ms="<<timing.tails()[0]<<" peak_ms="<<timing.peak()
+                 <<" landing_ms="<<landing<<std::endl;
+    };
+    const std::string prefix=session_.practice() ? "drill-" : "";
+    draw(prefix+"window-menu.png");
+    toggle(false);
+    draw(prefix+"full-menu.png");
+    toggle(true);
+    session_.start(input_);
+    resetView();
+    advance(300);
+    draw(prefix+"window.png");
+    sampleJump();
+    input_.setJump(true);
+    advance(18);
+    if (session_.world().player().velocityY()>=0) throw std::runtime_error("Jump failed");
+    draw(prefix+"window-jump.png");
+    toggle(true);
+    draw(prefix+"full-jump.png");
+    advance(35);
+    if (!session_.world().player().grounded()) throw std::runtime_error("Landing failed");
+    draw(prefix+"full.png");
+    sampleJump();
+    visuals_.nextQuality();
+    visuals_.nextQuality();
+    draw(prefix+"full-low.png");
+    session_.pause(input_);
+    draw(prefix+"full-pause.png");
+    toggle(false);
+    session_.resume(input_);
+    draw(prefix+"window-low.png");
+    window_.close();
 }
 
-void Game::render() {
-    const TileMap& map = session_.world().map();
-    const Player& player = session_.world().player();
-    const float camera = cameraX(player.x() + config::playerWidth / 2.0f,
-                                 map.pixelWidth(), static_cast<float>(config::windowWidth));
-    sf::View worldView(sf::FloatRect(camera, 0.0f, static_cast<float>(config::windowWidth),
-                                    static_cast<float>(config::windowHeight)));
-    drawBackground(window_, session_.levelIndex(), camera);
-    if (session_.state() == MissionState::Menu || session_.state() == MissionState::Instructions) {
-        window_.setView(window_.getDefaultView());
-        drawText(window_, "ROBORESCUE", 230.0f, 125.0f, 8.0f, sf::Color(209, 236, 244));
-        if (session_.state() == MissionState::Menu) {
-            drawText(window_, "ENTER START GAME", 310.0f, 325.0f, 4.0f, sf::Color::White);
-            drawText(window_, "I INSTRUCTIONS", 350.0f, 390.0f, 3.0f, sf::Color::White);
-            drawText(window_, "Q EXIT", 500.0f, 460.0f, 3.0f, sf::Color::White);
-        } else {
-            drawText(window_, "A D MOVE  SPACE JUMP", 240.0f, 320.0f, 3.0f, sf::Color::White);
-            drawText(window_, "P PAUSE  R RESTART", 260.0f, 380.0f, 3.0f, sf::Color::White);
-            drawText(window_, "RESCUE ROBOT THEN EXIT", 210.0f, 440.0f, 3.0f, sf::Color::White);
-            drawText(window_, "ENTER START  BACKSPACE MENU", 260.0f, 510.0f, 2.0f, sf::Color::White);
+void Game::run() {
+    sf::Clock clock;
+    float accumulator=0;
+    while (window_.isOpen()) {
+        const float elapsed=clock.restart().asSeconds();
+        handleEvents();
+        if (!window_.isOpen()) break;
+        const bool focused=window_.hasFocus();
+        const bool playing=session_.state()==MissionState::Playing;
+        audio_.music(focused && playing,static_cast<int>(session_.sector()));
+        if (!focused) {
+            sf::sleep(sf::milliseconds(16));
+            continue;
         }
+        // Discard time spent suspended, changing scenes or writing a snapshot.
+        const bool reset=resetClock_ || !playing;
+        resetClock_=false;
+        if (reset) { accumulator=0; clock.restart(); }
+        else accumulator+=std::min(elapsed, config::maxFrameSeconds);
+        const bool trace=visuals_.diagnostics() && !reset;
+        FrameSample sample;
+        auto milliseconds=[&clock] { return clock.getElapsedTime().asSeconds()*1000.f; };
+        const float begin=trace ? milliseconds() : 0;
+        while (accumulator>=config::fixedStepSeconds && session_.state()==MissionState::Playing) {
+            const auto before=session_.world().stats();
+            const bool grounded=session_.world().player().grounded();
+            const auto terminals=session_.world().online();
+            const auto core=session_.world().coreState();
+            session_.step(input_,config::fixedStepSeconds);
+            const float startAudio=trace ? milliseconds() : 0;
+            audio_.update(session_.world(),before,grounded,terminals,core);
+            if (trace) sample.audio+=milliseconds()-startAudio;
+            if (input_.horizontalAxis()) faceLeft_=input_.horizontalAxis()<0;
+            visuals_.step(session_.world(),input_.horizontalAxis()!=0,faceLeft_,config::fixedStepSeconds);
+            accumulator-=config::fixedStepSeconds;
+            ++sample.updates;
+        }
+        const float submit=trace ? milliseconds() : 0;
+        visuals_.render(window_,session_,faceLeft_);
+        const float present=trace ? milliseconds() : 0;
         window_.display();
-        return;
-    }
-
-    window_.setView(worldView);
-    const Palette colors = palette(session_.levelIndex());
-    sf::RectangleShape tile({config::tileSize * 1.0f, config::tileSize * 1.0f});
-    for (int row = 0; row < map.height(); ++row) {
-        for (int column = 0; column < map.width(); ++column) {
-            if (map.at(column, row) != '#') continue;
-            tile.setPosition(column * config::tileSize * 1.0f, row * config::tileSize * 1.0f);
-            tile.setFillColor(row >= 20 ? colors.ground : colors.platform);
-            window_.draw(tile);
-            sf::RectangleShape edge({config::tileSize * 1.0f, 3.0f});
-            edge.setPosition(tile.getPosition());
-            edge.setFillColor(colors.accent);
-            window_.draw(edge);
+        if (trace && session_.state()==MissionState::Playing) {
+            sample.ms=milliseconds();
+            sample.simulation=std::max(0.f,submit-begin-sample.audio);
+            sample.submission=present-submit;
+            sample.present=sample.ms-present;
+            const auto& p=session_.world().player();
+            sample.y=p.y();
+            sample.vy=p.velocityY();
+            sample.grounded=p.grounded();
+            visuals_.recordFrame(sample);
         }
     }
-    for (const Point& hazard : map.hazards()) {
-        window_.draw(art_.sprite(Art::Hazard,hazard.x,hazard.y-16.0f,2.0f));
-    }
-    for (std::size_t i = 0; i < map.energy().size(); ++i) {
-        if (!session_.world().pickupActive(i)) continue;
-        window_.draw(art_.sprite(Art::Energy,map.energy()[i].x+4.0f,map.energy()[i].y-4.0f,1.5f));
-    }
-    for (std::size_t i = 0; i < map.rescues().size(); ++i) {
-        if (!session_.world().rescueActive(i)) continue;
-        window_.draw(art_.sprite(Art::Rescue,map.rescues()[i].x+4.0f,
-                                 map.rescues()[i].y-4.0f,1.5f));
-    }
-    for (const World::EnemyView enemy : session_.world().enemies()) {
-        window_.draw(art_.sprite(Art::Patrol,enemy.x,enemy.y-8.0f,1.5f));
-    }
-    if (map.exit()) {
-        window_.draw(art_.sprite(session_.world().rescued() == map.rescues().size() ?
-                                 Art::DoorOpen : Art::DoorLocked,
-                                 map.exit()->x-8.0f,map.exit()->y-40.0f));
-        drawText(window_, session_.world().rescued() == map.rescues().size() ? "OPEN" : "LOCKED",
-                 map.exit()->x - 20.0f, map.exit()->y - 60.0f, 2.0f, sf::Color::White);
-    }
-    const Art::Frame frame = static_cast<Art::Frame>(animation_.frame());
-    window_.draw(art_.sprite(frame,player.x()+4.0f,player.y(),3.0f,faceLeft_));
-
-    window_.setView(window_.getDefaultView());
-    sf::RectangleShape panel({430.0f, 155.0f});
-    panel.setPosition(12.0f, 12.0f);
-    panel.setFillColor(sf::Color(7, 14, 25, 225));
-    window_.draw(panel);
-    drawText(window_, "LEVEL " + std::to_string(session_.levelIndex()+1) + " " + session_.levelName(),
-             24.0f,24.0f,2.0f,sf::Color::White);
-    drawText(window_, "HP " + std::to_string(session_.world().health()), 24.0f, 56.0f, 2.0f, sf::Color::White);
-    drawText(window_, "ENERGY " + std::to_string(session_.world().energy()) + "/100", 24.0f, 88.0f,
-             2.0f, sf::Color(245, 205, 60));
-    drawText(window_, "RESCUES " + std::to_string(session_.world().rescued()) + "/" +
-             std::to_string(map.rescues().size()), 24.0f, 120.0f, 2.0f, sf::Color::White);
-    if (session_.state() != MissionState::Playing) {
-        sf::RectangleShape overlay({820.0f, 125.0f});
-        overlay.setPosition(230.0f, 270.0f);
-        overlay.setFillColor(sf::Color(55, 18, 25, 230));
-        window_.draw(overlay);
-        const MissionState state = session_.state();
-        drawText(window_, state == MissionState::Paused ? "PAUSED" :
-                 state == MissionState::Failed ? "MISSION FAILED" :
-                 state == MissionState::Victory ? "RESCUE MISSION COMPLETE" : "MISSION COMPLETE",
-                 260.0f, 295.0f, 3.0f, sf::Color::White);
-        drawText(window_, state == MissionState::Paused ? "P RESUME  R RESTART  M MENU" :
-                 state == MissionState::Failed ? "R RESTART  M MENU" :
-                 state == MissionState::Victory ? "ALL 3 LEVELS DONE  ENTER REPLAY  M MENU" :
-                 "ENTER NEXT LEVEL  R RESTART  M MENU",
-                 270.0f, 355.0f, 2.0f, sf::Color::White);
-    }
-    window_.display();
 }
 } // namespace roborescue

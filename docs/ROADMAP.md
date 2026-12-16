@@ -68,3 +68,57 @@ At the Phase 4 prerequisite review, the only remote implementation was Phase 2.1
 ## Phase 4 implementation update
 
 The operator reported Phase 2.1 introductory landing and all five pickups PASS, and Phase 3 P3-01–P3-18 all PASS with no failures. Exact Windows version and screenshots were not supplied. Phase 4 now has three production maps, sequential transition and final Victory, generated pixel sprites, fixed-step animation and two parallax layers. All required routes pass movement-only simulation; Windows CI and graphical P4 acceptance remain separate gates. Moving platforms and pursuit were deferred so they cannot destabilize the complete three-level path. No Phase 5 work has begun.
+
+## Phase 4.1 visual quality checkpoint
+
+The operator reported 24 applicable Phase 4 PASS, 0 FAIL and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`, but requested a mature science-fiction visual direction. Prepare a visually redesigned Level 1 candidate on a dependent PR, run Windows CI, package all resources and obtain actual operator visual approval before applying the style to Levels 2/3 or building dash, AI, moving platforms, puzzles and guardian systems. Phase 5 has not started. Acceptance data for the old binary do not validate new visuals.
+
+### Phase 4.1B revision status
+
+Operator feedback on the genuine screenshot of the earlier Level 1 candidate (`d58cea5c97e971443998060c10e9a5b6b4a79f80`) requested more advanced graphics. The Level 1 revision includes distinct character art, continuous terrain, physical layered machinery, restrained composited lighting, HUD and bounded effects. It is a candidate until Windows CI and operator visual testing. Levels 2/3, Phase 5 and proposed gameplay additions remain outside this checkpoint.
+
+### Phase 4.1C Level 1 readability and route checkpoint
+
+Operator feedback on Phase 4.1B requested brighter gameplay elements and meaningful vertical exploration. Level 1 alone now has distinct ground/middle/upper traversable floors and separate background shading from gameplay foreground. Obtain final-head Windows build, package audit and genuine graphical approval before expanding this visual and floor design to Levels 2/3. Moving platforms, puzzles, intelligent pursuit and Phase 5 remain future work.
+
+### Phase 4.1D D1 gate
+
+After the operator-reported Phase 4.1C HIGH/LOW and floor approval, build and review the laboratory E-key captive release, timed survivor state machine and bounded hound intelligence. Keep Factory/Control Center rescue contracts unchanged for this D1 slice. The next gates are D2 tactical abilities and enemy systems after D1 graphical approval, then campaign expansion and final acceptance. Do not infer approval from automated tests or extend the new rescue art to Levels 2/3 prematurely.
+
+## Phase 4.1D2 checkpoint
+
+D1 feedback supersedes the E gate. D2 implements automatic extraction, a harder laboratory, energy abilities, score, sound and course examples. Review the packaged build before 4.1E. Factory elevators, new enemy classes and Control Center redesign remain future work. No Phase 5 or submission approval.
+
+## Phase 4.1E campaign update
+
+The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea1550a251470ad831f452609b8d9a7. [Previous Windows package](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49291078842/artifacts/16752013046). No per-check results, screenshots, OS version or measurements were supplied. Integrated E acceptance remains pending.
+
+E1 unified gameplay and rendering. E2 added the Factory. E3 added the Control Center. E4 integrated scoring, transition tests and packaging. Stop for the [campaign review](PHASE4_1E_WINDOWS_LAUNCH.txt) before Phase 5.
+
+## Phase 4.1E jump follow-up
+
+The operator reported all campaign checks passed at fe8660b62b0bd7e47b6be3eecb7d7e95c60fc8c2, with occasional lag during jumps or landings. No frame timings were supplied. The follow-up build needs a focused retest. Q02 remains pending.
+
+A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of camera motion before and zero after. Takeoff and landing each show for two ticks, previously seven and six. The view follows new floors, lifts and long drops. Particle bursts now share a draw call. F9 skips muted effect starts. F8 displays the peak frame interval while playing. These are presentation changes. Physics is unchanged and the cause of intermittent frame stalls remains unconfirmed.
+
+## Stacked decks and mission results
+
+The stacked routes, revised summary and sound effects await a fresh Windows review. The supplied image shows 8675 points and nine rescues on the previous layout. Its build identifier and jump smoothness are unconfirmed.
+
+## Interface and upper-floor revision
+
+Review the unified screens, scanner feedback and revised upper-floor obstacles in the latest Phase 4.1E package. Earlier acceptance evidence applies to its original builds.
+
+## Phase 5 RC1
+
+Phase 5 was authorized by “done. next?” against aa5e452461de2cd03d911d9ccff2b74a7054c0da. This establishes permission to proceed only. RC1 freezes the maps and awaits P5-01 through P5-18. No final approval, merge, publication or Phase 6 submission work.
+
+## RC2 course review
+
+Phase 5.1 adds the course alignment checkpoint. RC1 remains available. RC2 awaits operator review and instructor policy clarification.
+
+## Phase 5.2 display review
+
+RC3 continues the RC2 academic build with display switching and automated jump probes. Manual Windows review remains pending.
+
+RC3.1 restores native maximize and resize. The operator confirmed Alt+Enter and V in RC3 and reported a disabled Maximize button. RC3-D tracks the retest.

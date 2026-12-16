@@ -59,3 +59,45 @@ Directory names from the initial roadmap are illustrative. Start with a small `s
 `MissionSession` owns ordered `LevelDefinition` values and one current `World`. Each definition has a name, map and expected rescue count. Construction validates exits, rescues, patrol support and counts. A completed Level 1/2 can advance once to a new World; completion on the final level enters Victory. Restart resets only the current World; return-to-menu restores the first level. New levels begin at HP 3 and energy 50, preserving the Phase 3 restart policy. `Game` resolves all three map paths relative to the executable via `main.cpp` and draws the active world without mutating simulation state.
 
 `Animation` is a display-only fixed-step state machine for idle, two running frames, jump, fall and damage. `Art` creates one original SFML texture atlas at startup from pixel shapes; temporary sprites borrow its texture while `Game` owns it, so texture lifetime exceeds each draw. No texture is loaded per frame and no external art file can silently go missing. The 56 × 72 px collision AABB remains independent of the 48 × 72 px player sprite. The background renderer repeats distant and middle silhouettes across the viewport with offsets `fmod(cameraX × 0.2, spacing)` and `fmod(cameraX × 0.5, spacing)`. Foreground tiles use world view and 1.0× camera; HUD uses default screen view. Static platforms remain; carrying physics for moving platforms is deferred.
+
+## Phase 4.1 visual slice boundary
+
+`LaboratoryVisuals` owns Level 1 textures and the UI font loaded once from the executable-relative `assets` directory. `Game` selects the visual presentation by level and supplies read-only `World` state; it remains responsible for event handling and the fixed simulation loop. Draw calls use a smoothed display camera and temporary SFML sprites, never alter player or map coordinates. The existing `Art` and geometry renderer remain for Levels 2/3 until operator approval. Phase 4.1B replaces the earlier authoring recipe with packaged AI-assisted PNG art credited in `docs/ASSET_CREDITS.md`. `TerrainTopology` classifies neighbor masks once when Level 1 map geometry is prepared and builds a cached textured quad batch. `VisualAnimation`, `CameraController`, and `ParticleSystem` are SFML-independent display state updated by fixed simulation ticks. `SceneRenderer` composes the scene and a radial light map with a GLSL 1.20 shader, falling back to unlit readable drawing when unavailable. F1 selects quality; F2 suppresses particle drawing. Missing packaged textures/font yield an explicit startup error.
+
+## Phase 4.1C scenery and gameplay compositing
+
+The Level 1 scene target contains the three background planes. `SceneRenderer` composites this target using the light map and shader; Low or shader failure draws it unlit. `LaboratoryVisuals` then renders cached noncolliding support quads, textured terrain, surface highlights, sprites and particles directly into the zoomed world view, followed by a neutral-default optional brightness adjustment and screen-space HUD. This separation prevents the background ambient multiplier from dimming gameplay. Horizontal and vertical `CameraController` state is display-only; it never changes the World. The Level 1 map is 80 × 32 with accessible ground, middle and upper routes; Levels 2/3 remain on their Phase 4 path. See `docs/PHASE4_1C_TECHNICAL_REPORT.md`.
+
+## D1 historical interaction boundary (superseded)
+
+`InputState` owns a fresh E press and clears it on focus loss, pause and restart. `LevelDefinition::interactiveRescue` selects the laboratory-specific contract. `Interaction` calculates nearest eligible survivor and sampled tile line-of-sight without SFML. `Survivor` owns fixed-step release/recovery state. `World` applies interaction after movement and damage, increments the objective only on completion, and keeps the free survivor visible to the Level 1 renderer. `EnemyPerception` performs direction/range/occlusion tests; the laboratory patrol in `World` has warning, chase, search and return states bounded by supporting tiles. `Game` only maps E events; `LaboratoryVisuals` reads logical state for frame/prompt selection. Levels 2/3 retain their Phase 4 contact contract. See `docs/PHASE4_1D_TECHNICAL_REPORT.md`.
+
+## D2 architecture
+
+InputState consumes fresh dash and pulse presses. World advances abilities, rails, player, damage and pickups at 60 Hz. Survivor::begin commits contact once and step advances only the visual timeline. MissionSession banks completed statistics on advance. World restart discards that attempt. Game compares statistics across ticks for cached Audio playback. LaboratoryVisuals reads mechanics and draws foreground after SceneRenderer finishes lighting the background. F8 never changes simulation. TileMap adds H repair, B timed gate, O motor and L shuttle. Machinery validates full swept paths against tiles and spawn before play. See COURSE_KNOWLEDGE_MAPPING.md for algorithms.
+
+## Phase 4.1E campaign update
+
+LevelDefinition carries sector identity. A zero rescue override selects the map count. MissionSession owns progression and banks completed results. World owns live terminal flags, guardian, patrols and Machinery. TileMap resolves security door solidity from the unlock flag. Restart reconstructs sector state from the original definition. InputState records terminal presses separately from contact rescue.
+
+Game selects the sector on transitions. LaboratoryVisuals now serves every sector using shared cached art and a sector-specific background and props. SceneRenderer shades the backdrop before foreground composition. Audio selects a synthesized loop and reacts to state changes. The C++ simulation has no graphics dependency. See the [algorithm index](PHASE4_1E_TECHNICAL_REPORT.md).
+
+## Stacked decks and mission results
+
+TileMap reads W for longer lifts. Machinery validates a 96 px wide sweep and moves the deck 160 px from its low stop, one tile above the lower floor. V retains 128 px of travel. LaboratoryVisuals draws a separate summary over the background without in-world labels or HUD. Audio handles arrival on the first dwell tick within earshot.
+
+## Interface and upper-floor revision
+
+World emits ScanEvent for one tick on a nearby scanner direction change, detection or discharge. Audio maps these to preloaded buffers. Machinery computes a staggered 240-tick phase for each Z field. Drawing and collision use the same 32 by 96 rectangle and phase. LaboratoryVisuals::screen shares one frame across nonplaying states.
+
+## Phase 5 RC1
+
+Game::run processes input before a capped 60 Hz accumulator. Scene changes, pause and focus boundaries discard elapsed debt. LaboratoryVisuals builds one enemy snapshot into reusable storage, culls distant effects and draws the HUD only during play. SceneRenderer bypasses off-screen composition on LOW or unsupported hardware. FrameStats holds 240 rows. F12 explicitly writes a snapshot. Audio switches loops on state changes and keeps one preloaded channel per cue. The renderer and audio never determine simulation state.
+
+## RC2 course review
+
+SceneRenderer uses the direct SFML path by default. Practice.cpp builds a separate input-verified session via --practice. The motor counter lives in World and banks through Statistics.
+
+## Phase 5.2 display review
+
+Game::openDisplay recreates only the SFML window. Display.hpp fits a centered logical canvas and DisplayView.hpp applies its viewport to scenery, camera and interface. Reset input edges and time debt on changes. Smoke mode uses SFML captures and one update per displayed jump sample with null audio on CI.

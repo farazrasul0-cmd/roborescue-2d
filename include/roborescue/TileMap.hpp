@@ -23,6 +23,18 @@ public:
     [[nodiscard]] const std::vector<Point>& energy() const noexcept { return energy_; }
     [[nodiscard]] const std::vector<Point>& rescues() const noexcept { return rescues_; }
     [[nodiscard]] const std::vector<Point>& enemies() const noexcept { return enemies_; }
+    const std::vector<Point>& arcs() const noexcept { return arcs_; }
+    const std::vector<Point>& lifts() const noexcept { return lifts_; }
+    const std::vector<Point>& terminals() const noexcept { return terminals_; }
+    const std::optional<Point>& core() const noexcept { return core_; }
+    const std::optional<Point>& door() const noexcept { return door_; }
+    const std::optional<Point>& steam() const noexcept { return steam_; }
+    void unlock(bool open) noexcept { open_=open; }
+    bool unlocked() const noexcept { return open_; }
+    const std::vector<Point>& repairs() const noexcept { return repairs_; }
+    const std::optional<Point>& barrier() const noexcept { return barrier_; }
+    const std::optional<Point>& obstacle() const noexcept { return obstacle_; }
+    const std::optional<Point>& platform() const noexcept { return platform_; }
     [[nodiscard]] const std::optional<Point>& exit() const noexcept { return exit_; }
 
 private:
@@ -33,7 +45,10 @@ private:
     std::vector<Point> energy_;
     std::vector<Point> rescues_;
     std::vector<Point> enemies_;
-    std::optional<Point> exit_;
+    std::vector<Point> lifts_, arcs_, terminals_, repairs_;
+    std::optional<Point> core_, door_, steam_;
+    bool open_=false;
+    std::optional<Point> barrier_, obstacle_, platform_, exit_;
 };
 [[nodiscard]] bool intersects(const Rect& a, const Rect& b) noexcept;
 } // namespace roborescue

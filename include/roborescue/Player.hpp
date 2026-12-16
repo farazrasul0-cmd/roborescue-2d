@@ -9,7 +9,8 @@ class Player {
 public:
     explicit Player(float startX = config::playerStartX) noexcept;
     void update(const InputState& input, float deltaSeconds) noexcept;
-    void step(InputState& input, const TileMap& map, float deltaSeconds) noexcept;
+    void step(InputState& input, const TileMap& map, float deltaSeconds,
+              const Rect* deck=nullptr, float carry=0, int dashDirection=0, float verticalCarry=0) noexcept;
     void reset(float x, float y) noexcept;
     [[nodiscard]] float x() const noexcept { return x_; }
     [[nodiscard]] float y() const noexcept { return y_; }

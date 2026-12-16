@@ -1,0 +1,26 @@
+RoboRescue RC3.1 | Controls
+Title bar   Maximize or restore. Drag a window edge to resize
+Alt+Enter   Toggle borderless fullscreen from any screen
+V           Change display in menu, briefing or pause. Starts windowed
+Enter       Deploy, advance after a sector, replay after Victory
+I           Briefing from menu. Backspace returns
+A / D       Move left / right. Arrow keys also work
+Space       Jump once per grounded press. Board lifts at their low stop
+Shift       Dash (20 power)
+F           EMP (25 power). Disables nearby visible enemies for 3 seconds
+E           Activate a nearby visible terminal. Touch units to rescue
+P           Pause or resume
+R           Retry current sector during play, pause, failure or results
+M           Return to menu and discard progress
+Escape      Exit. Q also exits from menu
+F1          Cycle HIGH, MEDIUM and LOW
+F2          Reduce motion
+F3 / F4     Brightness down / up
+F5 / F6     Background ambient down / up
+F7          Toggle optional glow
+F8          Toggle diagnostics and clear samples
+F9          Mute / unmute
+F10 / F11   Master volume down / up
+[ / ]       Music mix down / up
+F12         With F8 active, replace RC3-frames.csv next to the EXE
+Practice.cmd   Standalone drill. Use the menu seed for an exact replay.

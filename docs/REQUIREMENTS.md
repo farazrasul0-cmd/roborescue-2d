@@ -94,3 +94,87 @@ The operator reported P2-05 and all five corrected pickups PASS on Phase 2.1 com
 | Q02 | Partially implemented | Fixed 1/60 s simulation retained; no real FPS measurement. |
 | Q03 | Package and launch pending | CI package audit and operator clean-machine launch required. |
 | Q04,Q05 | Partially verified | Runtime-generated original pixel art and parallax documented in ASSET_CREDITS and Week 14; final assessment evidence remains pending. |
+
+## Phase 4 acceptance and Phase 4.1 visual slice
+
+The operator reported P4-01–P4-21 and P4-23–P4-25 PASS on accepted Phase 4 commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0` (24 PASS, 0 FAIL). P4-22 is NOT RUN because moving platforms do not exist. No Windows version, actual screenshots or measured FPS were supplied. This evidence does not transfer to the Phase 4.1 visual revision.
+
+| Requirement | Phase 4.1 checkpoint status |
+| --- | --- |
+| F01–F10 | Accepted Phase 4 functionality preserved in source; Phase 4.1 graphical regression pending. |
+| F11 | Pursuit/detection planned after visual approval. |
+| F12 | Level 1 sprite art/animation and parallax improved; audio and 2/3 level art pending. |
+| F13 | Static hazards retained; moving platforms pending. |
+| F14 | Guardian optional and unimplemented. |
+| Q01 | Phase 4 Windows clean CI passed; Phase 4.1 CI pending on its new commit. |
+| Q02–Q04 | No measured performance or fresh graphical acceptance; original art and licensed font recorded in ASSET_CREDITS.md. |
+
+## Phase 4.1B Level 1 visual revision
+
+The operator provided a real screenshot of the earlier Phase 4.1 candidate and requested another graphics revision. The 24 PASS / 0 FAIL / 1 NOT RUN Phase 4 gameplay results remain attached to `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. They are not Phase 4.1B acceptance.
+
+| Requirement | Current evidence and limit |
+| --- | --- |
+| F01–F10 | Preserved gameplay code and automated regression coverage; revised Windows graphical regression pending. |
+| F11 | Detection and pursuit remain deferred. |
+| F12 | Level 1 has six side-view character poses, distinctive sentry/survivor, neighbor-aware terrain, parallax, compact HUD, optional lighting and visual effects. Audio and Levels 2/3 upgrade remain deferred. Visual acceptance pending. |
+| F13–F14 | Static hazards retained; moving platforms, guardian and A* remain deferred. |
+| Q01 | [Windows CI](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/48622226645) on implementation commit `2e211ff2f3b5f07e2a1af0f481dc8d1c662645a3` compiled Debug/Release with MSVC 19.44 and SFML 2.6.0 and passed 112/112 CTest per configuration. Independent operator source build and any later final-head CI remain separate. |
+| Q02 | Fixed-step display effects; no real FPS measurement. |
+| Q03 | Release ZIP from implementation commit was downloaded and audited for executable, assets, DLLs and 32 checksums. Operator graphical launch and clean-machine validation pending. |
+| Q04–Q05 | AI-assisted generated art and OFL font credited; module/test explanation in Phase 4.1B technical report. Final assessment pending. |
+
+## Phase 4.1C visual and map acceptance gate
+
+The operator supplied a genuine Phase 4.1B screenshot and conditionally accepted its art direction, while noting that the foreground was faded and the route too flat. This is feedback, not a PASS result for Phase 4.1C. The new map is 80 × 32 with ground y=960, middle y=832 and upper y=704, joined by 64-pixel steps. Movement-only simulation collects all four Level 1 energy cells, rescues the target and reaches the exit, checking geometry penetration, health and camera coverage. F02/F03/F05/F06/F07/F10 remain automated-regression-verified in this revision; graphical checks are pending. F12 has improved display separation, optional glows and settings, but audio and graphical acceptance remain pending. [Windows CI](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/48628146760) on implementation commit `2e1fa7a0462114524f041c197f2e5628cd2e0ab1` passed MSVC Debug/Release and 118/118 CTest per configuration; Q01/Q03 still require final-head package audit and operator graphical launch; Q02 requires a real FPS measurement; Q04 credits remain in `docs/ASSET_CREDITS.md`. F11 pursuit, F13 moving platforms and F14 guardian are deferred. Earlier P4 PASS results belong only to their original commit.
+
+## Phase 4.1D interactive laboratory checkpoint
+
+The operator reported HIGH/LOW visibility and all three Level 1 floors PASS on Phase 4.1C commit `8a76f9928101a8b2184341ab046827e87b759ff0`. No screenshot, Windows version or FPS result was provided. This D0 approval is not D1 graphical acceptance. F06 in the Level 1 slice now requires clear-line, in-range E interaction followed by fixed-step release/recovery and one confirmation; factory/control survivors remain contact-based until a later gate, so full-campaign interactive rescue is pending. F08 adds a basic laboratory hound warning/chase/search/return controller with tile-occluded forward sight; other enemy types, EMP disablement and global AI remain pending under F11. F07 three-level progression and F02/F03 physics remain under regression. F12 uses a newly generated captive/recovery sprite sheet with honest asset credits; manual animation quality pending. Q01/Q03 require final D1 Windows CI and package audit; Q02 requires an actual FPS measurement.
+
+## D2 current acceptance scope
+
+D1 commit 134cdc19540b766c6af20978429e54d19b4e033d has partial operator evidence only. E released chains, the survivor stood and stayed there. The operator requested simpler rescue and a harder laboratory. D2 replaces the E contract.
+
+F01–F10 now require immediate once-only contact credit, 2/2/3 rescue gates, health capped at three, repair, mission totals and reset. F11 covers independent bounded hounds and temporary EMP shutdown in Level 1. F12 includes ten cues, music and automatic evacuation. F13 includes a horizontal one-way shuttle, timed barrier and moving motor. F14 remains deferred. Q01/Q03 require the final Windows run and package check. Q02 is unmeasured. Q04/Q05 evidence is in the credits and course mapping. Run the [D2 checks](PHASE4_1D2_WINDOWS_LAUNCH.txt) for manual acceptance. All D2 graphical and listening results remain NOT RUN.
+
+## Phase 4.1E campaign update
+
+The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea1550a251470ad831f452609b8d9a7. [Previous Windows package](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49291078842/artifacts/16752013046). No per-check results, screenshots, OS version or measurements were supplied. Integrated E acceptance remains pending.
+
+| IDs | Integrated implementation | Evidence still needed |
+| --- | --- | --- |
+| F01, F09, F10 | Sector briefing, pause, retry, HUD, camera and replay | Windows controls, transitions and legibility |
+| F02–F05, F13 | Fixed physics, boarding and carrying, timed hazards and pickups | Human timing and feedback |
+| F06, F07 | 2/3/4 contact rescues and 0/1/2 security links gate exits | Integrated playthrough |
+| F08, F11 | Patrol, perception, vertical drones and directional scanners | Visual warnings |
+| F12 | Three backgrounds, animations, sector loops and effects | Playback and shader fallback review |
+| F14 | Guardian shutdown only | Encounter review. No A*, editor or saved highscores |
+
+See [automated coverage](PHASE4_1E_TECHNICAL_REPORT.md). Performance and independent source reproduction remain unverified.
+
+## Phase 4.1E jump follow-up
+
+The operator reported all campaign checks passed at fe8660b62b0bd7e47b6be3eecb7d7e95c60fc8c2, with occasional lag during jumps or landings. No frame timings were supplied. The follow-up build needs a focused retest. Q02 remains pending.
+
+A fixed-step visual probe on an unclamped same-floor jump measured 67.8 px of camera motion before and zero after. Takeoff and landing each show for two ticks, previously seven and six. The view follows new floors, lifts and long drops. Particle bursts now share a draw call. F9 skips muted effect starts. F8 displays the peak frame interval while playing. These are presentation changes. Physics is unchanged and the cause of intermittent frame stalls remains unconfirmed.
+
+## Stacked decks and mission results
+
+F06, F07 and F13 now require two additional lifts in each later sector. F10 and F12 include sector summaries and distinct docking, sector and campaign cues. Input-only routes cover every lift and pickup. Manual checks for this revision and Q02 timing remain open.
+
+## Interface and upper-floor revision
+
+F01/F09/F10 share the results layout for every full-screen state. F12 adds scanner sound transitions. F13 adds timed electrical gates and two jump strips per upper walkway. Graphical, audio and frame-time acceptance remain pending.
+
+## Phase 5 RC1
+
+F01–F13 retain campaign behavior under automated regression. F14 covers only the guardian. Q01 and Q03 have CI and package checks, with external machine reproduction still pending. Q02 remains unverified until measured on the intended Windows PC. Q04 and Q05 evidence includes credits, mapping and the demonstration guide. See [P5 checks](FINAL_ACCEPTANCE_CHECKLIST.md) for remaining operator evidence.
+
+## RC2 course review
+
+RC2 preserves F01–F14 scope. Q04 and Q05 now include the original-slide audit. The practice drill and non-scoring counter have separate manual checks RC2-A through RC2-C.
+
+## Phase 5.2 display review
+
+F01, F02, F09 and Q02 retain their original rules. RC3-A through RC3-C cover Alt+Enter and the V display setting, pause, HUD alignment, progress and audio continuity.

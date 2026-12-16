@@ -3,8 +3,9 @@
 namespace roborescue::config {
 inline constexpr unsigned windowWidth = 1280;
 inline constexpr unsigned windowHeight = 720;
+inline constexpr float laboratoryCameraZoom = 1.17f;
 inline constexpr float fixedStepSeconds = 1.0f / 60.0f;
-inline constexpr float maxFrameSeconds = 0.25f;
+inline constexpr float maxFrameSeconds = 5 * fixedStepSeconds;
 inline constexpr float playerSpeed = 180.0f;
 inline constexpr float playerWidth = 56.0f;
 inline constexpr float playerHeight = 72.0f;

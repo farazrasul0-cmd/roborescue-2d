@@ -42,7 +42,24 @@ TileMap TileMap::fromText(const std::string& text) {
                 if (map.exit_) throw std::runtime_error("Map has multiple exits");
                 map.exit_ = {px, py};
                 break;
+            case 'H': map.repairs_.push_back({px,py}); break;
+            case 'O': case 'L': case 'B': {
+                auto& slot = symbol=='O' ? map.obstacle_ : symbol=='L' ? map.platform_ : map.barrier_;
+                if (slot) throw std::runtime_error("Duplicate machine marker");
+                slot = {px,py};
+                break;
+            }
             case 'R': map.rescues_.push_back({px, py}); break;
+            case 'Z': map.arcs_.push_back({px,py}); break;
+            case 'W': case 'V': map.lifts_.push_back({px,py}); break;
+            case 'T': map.terminals_.push_back({px,py}); break;
+            case '|': case 'G': case 'S': {
+                auto& slot=symbol=='|' ? map.door_ : symbol=='G' ? map.core_ : map.steam_;
+                if (slot) throw std::runtime_error("Duplicate security device");
+                slot={px,py};
+                break;
+            }
+            case 'D': case 'A': case 'U':
             case 'M': map.enemies_.push_back({px, py}); break;
             case 'P': map.spawn_ = {px, py + config::tileSize - config::playerHeight}; ++spawns; break;
             case '!': map.hazards_.push_back({px, py}); break;
@@ -67,6 +84,8 @@ TileMap TileMap::fromText(const std::string& text) {
 bool TileMap::solid(int column, int row) const noexcept {
     if (column < 0 || column >= width_ || row < 0) return true;
     if (row >= height()) return false; // Falling off the map is handled by World.
+    if (door_ && !open_ && column*32==door_->x && row*32<=door_->y && row*32>door_->y-128)
+        return true;
     return at(column, row) == '#';
 }
 

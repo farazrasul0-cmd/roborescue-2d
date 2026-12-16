@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(RoboRescue VERSION 0.1.0 LANGUAGES CXX)
+project(RoboRescue VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,7 +15,9 @@ endfunction()
 
 # The simulation is independent of SFML so tests can run without a display.
 add_library(roborescue_sim STATIC src/entities/Player.cpp src/core/InputState.cpp
-    src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp src/core/Animation.cpp)
+    src/core/Practice.cpp src/core/Machinery.cpp src/core/TileMap.cpp src/core/World.cpp src/core/MissionSession.cpp src/core/Animation.cpp
+    src/core/TerrainTopology.cpp src/core/VisualDynamics.cpp
+    src/core/Survivor.cpp src/core/Interaction.cpp src/core/EnemyPerception.cpp)
 target_include_directories(roborescue_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(roborescue_sim PUBLIC cxx_std_17)
 roborescue_warnings(roborescue_sim)
@@ -58,7 +60,8 @@ if(BUILD_TESTING)
     add_executable(roborescue_phase4_tests tests/Phase4Tests.cpp)
     target_link_libraries(roborescue_phase4_tests PRIVATE roborescue_sim)
     roborescue_warnings(roborescue_phase4_tests)
-    foreach(case IN ITEMS level_maps invalid_counts missing_map no_skip
+    foreach(case IN ITEMS level_maps repeat_campaign invalid_counts missing_map no_skip
+            multifloor_geometry multifloor_route multifloor_jump_budget
             level1_route level2_route level3_route all_pickups all_rescues
             no_penetration enemy_support transitions health_policy finish_once
             victory_replay restart_level menu_reset pause_level animation_idle
@@ -68,14 +71,73 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level2_factory.txt"
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level3_control.txt")
     endforeach()
+    add_executable(roborescue_visual_tests tests/VisualTests.cpp)
+    target_link_libraries(roborescue_visual_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_visual_tests)
+    foreach(case IN ITEMS top_edges inner_corners walls isolated camera_bounds
+            vertical_camera jump_camera drop_camera jump_poses display_settings shader_fallback
+            animation_timing animation_priority animation_landing particles_cap
+            particles_expire sprite_metadata quality_cycle asset_manifest)
+        add_test(NAME visual_${case} COMMAND roborescue_visual_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+    endforeach()
+    add_executable(roborescue_d1_tests tests/PhaseD1Tests.cpp)
+    target_link_libraries(roborescue_d1_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_d1_tests)
+    foreach(case IN ITEMS state_machine blocked_contact hound_sight
+            hound_fsm hound_platform hound_reset outside_range
+            contact_rescue rescue_sequence duplicate_count keep_moving
+            pause_timer restart_captive)
+        add_test(NAME d1_${case} COMMAND roborescue_d1_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level1_laboratory.txt")
+    endforeach()
+    add_executable(roborescue_d2_tests tests/PhaseD2Tests.cpp)
+    target_link_libraries(roborescue_d2_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_d2_tests)
+    foreach(case IN ITEMS barrier rail seed invalid_path repair carry reset_routes
+            dash dash_wall cooldown insufficient emp emp_wall enemy_edges
+            pause_skills basic_route tactical_route statistics no_farming)
+        add_test(NAME d2_${case} COMMAND roborescue_d2_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps/level1_laboratory.txt")
+    endforeach()
+    add_executable(display_tests tests/DisplayTests.cpp)
+    target_link_libraries(display_tests PRIVATE roborescue_sim)
+    roborescue_warnings(display_tests)
+    foreach(case IN ITEMS native ultrawide tall windowed rounding)
+        add_test(NAME display_${case} COMMAND display_tests ${case})
+    endforeach()
+    add_executable(course_tests tests/CourseTests.cpp)
+    target_link_libraries(course_tests PRIVATE roborescue_sim)
+    roborescue_warnings(course_tests)
+    foreach(case IN ITEMS boards invalid fallback motor clean hit duplicate pause restart bank)
+        add_test(NAME course_${case} COMMAND course_tests ${case})
+    endforeach()
+    add_executable(roborescue_rc_tests tests/ReleaseTests.cpp)
+    target_link_libraries(roborescue_rc_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_rc_tests)
+    foreach(case IN ITEMS metrics edges detection pause_warning restart_core load_stress boarding)
+        add_test(NAME rc_${case} COMMAND roborescue_rc_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps")
+    endforeach()
+    add_executable(roborescue_campaign_tests tests/CampaignTests.cpp)
+    target_link_libraries(roborescue_campaign_tests PRIVATE roborescue_sim)
+    roborescue_warnings(roborescue_campaign_tests)
+    foreach(case IN ITEMS factory_walk factory_skills control_walk control_skills
+            lift_ceiling lift_cycle lift_pause door terminal_wall drone guard scanner
+            scanner_emp scanner_audio scanner_sweep arc_cycle arc_damage guardian seed_replay)
+        add_test(NAME campaign_${case} COMMAND roborescue_campaign_tests ${case}
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/maps")
+    endforeach()
 endif()
 
 # The exact commit is the upstream SFML 2.6.0 tag; no installed SFML is used.
+option(ROBORESCUE_CUSTOM_SHADER "Optional background shader extension" OFF)
 option(ROBORESCUE_BUILD_GAME "Fetch SFML 2.6.0 and build the graphical prototype" ON)
 if(ROBORESCUE_BUILD_GAME)
     include(FetchContent)
     set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build SFML as static libraries" FORCE)
-    set(SFML_BUILD_AUDIO OFF CACHE BOOL "No audio in Phase 1" FORCE)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    set(SFML_BUILD_AUDIO ON CACHE BOOL "Use SFML audio" FORCE)
     set(SFML_BUILD_NETWORK OFF CACHE BOOL "No networking" FORCE)
     set(SFML_BUILD_EXAMPLES OFF CACHE BOOL "No SFML examples" FORCE)
     set(SFML_BUILD_TEST_SUITE OFF CACHE BOOL "No upstream tests" FORCE)
@@ -86,13 +148,34 @@ if(ROBORESCUE_BUILD_GAME)
     )
     FetchContent_MakeAvailable(sfml)
 
-    add_executable(roborescue src/main.cpp src/core/Game.cpp src/core/Art.cpp)
+    add_executable(roborescue src/main.cpp src/core/Audio.cpp src/core/Game.cpp
+        src/core/LaboratoryVisuals.cpp src/core/SceneRenderer.cpp)
     set_target_properties(roborescue PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-    target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics)
+    if(ROBORESCUE_CUSTOM_SHADER)
+        target_compile_definitions(roborescue PRIVATE ROBORESCUE_CUSTOM_SHADER)
+    else()
+        target_compile_definitions(roborescue PRIVATE ROBORESCUE_COURSE)
+    endif()
+    target_link_libraries(roborescue PRIVATE roborescue_sim sfml-graphics sfml-audio)
     target_compile_features(roborescue PRIVATE cxx_std_17)
     roborescue_warnings(roborescue)
     add_custom_command(TARGET roborescue POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:roborescue>/assets"
-        COMMENT "Copy map assets beside the executable")
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/synthesize.py"
+            "$<TARGET_FILE_DIR:roborescue>/assets/audio"
+        COMMENT "Copy game assets and synthesize original audio" VERBATIM)
+    if(NOT ROBORESCUE_CUSTOM_SHADER)
+        add_custom_command(TARGET roborescue POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:roborescue>/assets/shaders" VERBATIM)
+    endif()
+    if(WIN32)
+        add_custom_command(TARGET roborescue POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${sfml_SOURCE_DIR}/extlibs/bin/x64/openal32.dll"
+                "$<TARGET_FILE_DIR:roborescue>/openal32.dll"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${sfml_SOURCE_DIR}/license.md" "$<TARGET_FILE_DIR:roborescue>/SFML-LICENSE.md"
+            VERBATIM)
+    endif()
 endif()
