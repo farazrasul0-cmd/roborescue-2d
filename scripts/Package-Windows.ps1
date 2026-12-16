@@ -1,5 +1,5 @@
 param(
-    [string]$PackageName = 'RoboRescue-v1.0.0-RC3-CourseAligned-Windows-x64',
+    [string]$PackageName = 'RoboRescue-v1.0.0-RC3.1-CourseAligned-Windows-x64',
     [string]$LaunchGuide = 'docs/PHASE5_WINDOWS_LAUNCH.txt'
 )
 $ErrorActionPreference = 'Stop'

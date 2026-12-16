@@ -31,12 +31,12 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure
       - name: Package Release and audit dependencies
         shell: pwsh
-        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-v1.0.0-RC3-CourseAligned-Windows-x64 -LaunchGuide docs/PHASE5_WINDOWS_LAUNCH.txt
+        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-v1.0.0-RC3.1-CourseAligned-Windows-x64 -LaunchGuide docs/PHASE5_WINDOWS_LAUNCH.txt
       - name: Check packaged paths and missing map handling
         shell: pwsh
         run: |
           $dest = Join-Path $env:RUNNER_TEMP 'RoboRescue RC3'
-          Copy-Item -LiteralPath package/RoboRescue-v1.0.0-RC3-CourseAligned-Windows-x64 -Destination $dest -Recurse
+          Copy-Item -LiteralPath package/RoboRescue-v1.0.0-RC3.1-CourseAligned-Windows-x64 -Destination $dest -Recurse
           $exe = Join-Path $dest 'roborescue.exe'
           $check = & $exe --check-assets
           Write-Host $check
@@ -48,11 +48,16 @@ jobs:
           if ($LASTEXITCODE -ne 1 -or "$result" -notmatch 'Cannot open map') { throw 'Expected missing map error' }
           Rename-Item -LiteralPath (Join-Path $dest 'assets/maps/test.hidden') -NewName 'level2_factory.txt'
           exit 0
+      - name: Verify native maximize and restore
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'RoboRescue RC3/roborescue.exe'
+          python scripts/test_window_controls.py "$exe"
       - name: Upload Windows x64 release candidate
         uses: actions/upload-artifact@v4
         with:
-          name: RoboRescue-v1.0.0-RC3-CourseAligned-Windows-x64
-          path: package/RoboRescue-v1.0.0-RC3-CourseAligned-Windows-x64/**
+          name: RoboRescue-v1.0.0-RC3.1-CourseAligned-Windows-x64
+          path: package/RoboRescue-v1.0.0-RC3.1-CourseAligned-Windows-x64/**
           if-no-files-found: error
           retention-days: 30
       - name: Probe hosted graphics and capture actual frames

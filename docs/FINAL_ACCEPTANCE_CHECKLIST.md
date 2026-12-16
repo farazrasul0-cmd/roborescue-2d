@@ -1,4 +1,4 @@
-# RoboRescue RC3 Windows review
+# RoboRescue RC3.1 Windows review
 
 Record BUILD-COMMIT.txt, Windows version and changed settings. Mark each PASS, FAIL or NOT RUN. All entries start unverified. A timing export is useful for lag. No development tools are required.
 
@@ -28,5 +28,6 @@ Record BUILD-COMMIT.txt, Windows version and changed settings. Mark each PASS, F
 | RC3-A | V changes the menu display label. Alt+Enter toggles without deploying. Check centered 16:9 content and all HUD edges. | NOT RUN |
 | RC3-B | Toggle while jumping and riding a lift. Compare health, score and location. Pause, switch and resume. No restart or automatic advance. | NOT RUN |
 | RC3-C | Alt-Tab and return in both modes. Verify sound, F8/F12 and ten jumps per mode. Test Practice.cmd too. | NOT RUN |
+| RC3-D | Click Maximize and Restore in the briefing. Repeat after Alt+Enter twice during play. Verify full HUD, centered view and retained progress. | NOT RUN |
 
 Save distinct HIGH and LOW snapshot copies before overwriting. A 60 FPS average alone cannot establish smooth pacing. For failures include sector, nearby landmark, action and observed result.

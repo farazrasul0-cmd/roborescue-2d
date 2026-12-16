@@ -1,7 +1,8 @@
-RoboRescue | v1.0.0-RC3 | Windows 10/11 x64
+RoboRescue | v1.0.0-RC3.1 | Windows 10/11 x64
 Extract all into a fresh folder. Check BUILD-COMMIT.txt. Keep assets and DLLs
 beside roborescue.exe and double-click it. No development tools needed.
 
+Use Maximize or double-click the title bar. Restore returns to the previous size.
 Press Alt+Enter anywhere to switch between windowed and fullscreen.
 V changes Display in the menu, briefing or pause. Starts windowed each run.
 Fullscreen uses the primary desktop resolution. Black bars preserve 16:9.

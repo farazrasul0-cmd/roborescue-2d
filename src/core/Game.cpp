@@ -35,7 +35,7 @@ bool movementKey(sf::Keyboard::Key key, MoveKey& mapped) {
 
 Game::Game(std::vector<LevelDefinition> levels, const std::filesystem::path& assets)
     : csv_(assets.parent_path()/"RC3-frames.csv"),
-      window_(initialMode(),title,sf::Style::Titlebar | sf::Style::Close),
+      window_(initialMode(),title,sf::Style::Default),
       session_(std::move(levels)), visuals_(assets), audio_(assets) {
     openDisplay(false);
     resetView();
@@ -46,7 +46,7 @@ void Game::openDisplay(bool fullscreen) {
     const auto area=fullscreen ? DisplayArea{0,0,desktop.width,desktop.height}
                                : windowArea(desktop.width,desktop.height);
     // Borderless fullscreen keeps the monitor's current resolution and refresh rate.
-    const sf::Uint32 style=fullscreen ? 0u : (sf::Style::Titlebar | sf::Style::Close);
+    const sf::Uint32 style=fullscreen ? sf::Style::None : sf::Style::Default;
     if (fullscreen!=fullscreen_ || !window_.isOpen())
         window_.create(sf::VideoMode(area.width,area.height,desktop.bitsPerPixel),title,style);
     if (!window_.isOpen()) {
@@ -89,6 +89,9 @@ void Game::handleEvents() {
     while (window_.pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
             window_.close();
+        } else if (event.type == sf::Event::Resized) {
+            // SFML updates the target size. Drop time spent in the native resize loop.
+            resetClock_=true;
         } else if (event.type == sf::Event::LostFocus) {
             resetClock_=true;
             input_.loseFocus();

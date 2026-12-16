@@ -2,9 +2,9 @@
 
 **Status** — Phase 5.2 release candidate 3 awaits Windows operator review. The integrated Phase 4.1E campaign passed with reported intermittent jump lag. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. Historical results apply only to the named builds.**
 
-## Review RC3
+## Review RC3.1
 
-Start windowed. Press **Alt+Enter** anywhere or **V** from the menu, briefing or pause. The current setting appears on those screens. Borderless fullscreen fills the primary display at its current resolution. A centered 16:9 viewport preserves the HUD and visible world. Re-press movement keys after switching. The setting lasts for this session.
+Start windowed. Click Maximize or double-click the title bar to fill the Windows work area. Restore returns to the previous size. Drag any edge to resize. Press **Alt+Enter** anywhere or **V** from the menu, briefing or pause. The current setting appears on those screens. Borderless fullscreen fills the primary display at its current resolution. A centered 16:9 viewport preserves the HUD and visible world. Re-press movement keys after switching. The setting lasts for this session.
 
 [RC2 reference](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49544207173/artifacts/16881796718)
 
@@ -14,7 +14,7 @@ The default build uses direct SFML drawing. Custom GLSL is opt-in through a sepa
 
 Optional Python exercise from the repository root, using Python 3.11 and a separate virtual environment if desired. Run `python -m pip install pgzero==1.2.1`, then `python scripts/course_gate_demo.py`. Use the arrow keys. Run `python scripts/test_course_gate.py` without Pygame Zero for logic tests.
 
-Download **RoboRescue-v1.0.0-RC3-CourseAligned-Windows-x64** from a successful Windows RC3 run on [draft PR #6](https://github.com/farazrasul0-cmd/roborescue-2d/pull/6). Extract the entire ZIP and run roborescue.exe with assets, OpenAL and VC runtime DLLs beside it. Windows 10/11 x64 supplies system DLLs and Universal CRT. Python, SFML and Visual Studio are unnecessary for the prebuilt package. Check BUILD-COMMIT.txt before reporting results.
+Download **RoboRescue-v1.0.0-RC3.1-CourseAligned-Windows-x64** from a successful Windows RC3.1 run on [draft PR #6](https://github.com/farazrasul0-cmd/roborescue-2d/pull/6). Extract the entire ZIP and run roborescue.exe with assets, OpenAL and VC runtime DLLs beside it. Windows 10/11 x64 supplies system DLLs and Universal CRT. Python, SFML and Visual Studio are unnecessary for the prebuilt package. Check BUILD-COMMIT.txt before reporting results.
 
 [Walkthrough](docs/PHASE5_WINDOWS_LAUNCH.txt) · [Engineering report](docs/PHASE5_TECHNICAL_REPORT.md) · [Lecture examples](docs/COURSE_KNOWLEDGE_MAPPING.md)
 

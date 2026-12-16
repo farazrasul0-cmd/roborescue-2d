@@ -120,3 +120,5 @@ Phase 5.1 adds the course alignment checkpoint. RC1 remains available. RC2 await
 ## Phase 5.2 display review
 
 RC3 continues the RC2 academic build with display switching and automated jump probes. Manual Windows review remains pending.
+
+RC3.1 restores native maximize and resize. The operator confirmed Alt+Enter and V in RC3 and reported a disabled Maximize button. RC3-D tracks the retest.

@@ -1,4 +1,5 @@
-RoboRescue RC3 | Controls
+RoboRescue RC3.1 | Controls
+Title bar   Maximize or restore. Drag a window edge to resize
 Alt+Enter   Toggle borderless fullscreen from any screen
 V           Change display in menu, briefing or pause. Starts windowed
 Enter       Deploy, advance after a sector, replay after Victory
