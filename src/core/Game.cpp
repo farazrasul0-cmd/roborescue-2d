@@ -15,6 +15,12 @@ namespace roborescue {
 namespace {
 constexpr const char* title = "RoboRescue";
 
+sf::VideoMode initialMode() {
+    const auto desktop=sf::VideoMode::getDesktopMode();
+    const auto area=windowArea(desktop.width,desktop.height);
+    return {area.width,area.height,desktop.bitsPerPixel};
+}
+
 bool movementKey(sf::Keyboard::Key key, MoveKey& mapped) {
     switch (key) {
     case sf::Keyboard::A: mapped = MoveKey::A; return true;
@@ -29,6 +35,7 @@ bool movementKey(sf::Keyboard::Key key, MoveKey& mapped) {
 
 Game::Game(std::vector<LevelDefinition> levels, const std::filesystem::path& assets)
     : csv_(assets.parent_path()/"RC3-frames.csv"),
+      window_(initialMode(),title,sf::Style::Titlebar | sf::Style::Close),
       session_(std::move(levels)), visuals_(assets), audio_(assets) {
     openDisplay(false);
     resetView();
@@ -40,11 +47,13 @@ void Game::openDisplay(bool fullscreen) {
                                : windowArea(desktop.width,desktop.height);
     // Borderless fullscreen keeps the monitor's current resolution and refresh rate.
     const sf::Uint32 style=fullscreen ? 0u : (sf::Style::Titlebar | sf::Style::Close);
-    window_.create(sf::VideoMode(area.width,area.height,desktop.bitsPerPixel),title,style);
+    if (fullscreen!=fullscreen_ || !window_.isOpen())
+        window_.create(sf::VideoMode(area.width,area.height,desktop.bitsPerPixel),title,style);
     if (!window_.isOpen()) {
         if (fullscreen) return openDisplay(false);
         throw std::runtime_error("Cannot open display");
     }
+    window_.resetGLStates();
     window_.setPosition({static_cast<int>(area.left),static_cast<int>(area.top)});
     window_.setMouseCursorVisible(!fullscreen);
     window_.setVerticalSyncEnabled(true);
@@ -144,6 +153,7 @@ void Game::handleEvents() {
 // Optional CI exercise. Capture actual rendered frames in the caller's working directory.
 void Game::smokeTest() {
     auto draw=[&](const std::string& path) {
+        std::cout<<"Capture "<<path<<std::endl;
         const auto size=window_.getSize();
         sf::Texture capture;
         if (!window_.setActive() || !capture.create(size.x,size.y))
@@ -164,6 +174,7 @@ void Game::smokeTest() {
         const auto state=session_.state();
         const auto stats=session_.totals();
         const auto player=session_.world().player();
+        std::cout<<"Switching display"<<std::endl;
         if (!displayShortcut(key) || old==fullscreen_ || session_.state()!=state ||
             stats.ticks!=session_.totals().ticks || stats.score()!=session_.totals().score() ||
             player.x()!=session_.world().player().x() || player.y()!=session_.world().player().y() ||

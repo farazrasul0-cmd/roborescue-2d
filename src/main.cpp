@@ -38,6 +38,7 @@ int main(int argc, char** argv) {
             std::cout<<"Map and image check passed"<<std::endl;
             return 0;
         }
+        if (option=="--smoke-test") std::cout<<"Initializing SFML"<<std::endl;
         roborescue::Game game(std::move(levels), executable.parent_path() / "assets");
         if (option=="--smoke-test" || (option=="--practice" && argc==4 && std::string(argv[3])=="--smoke-test")) game.smokeTest();
         else game.run();
