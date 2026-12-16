@@ -1,5 +1,7 @@
 # Requirements and acceptance matrix
 
+For the frozen v1.0.0 baseline, see [current implementation](TECHNICAL_REFERENCE.md), [academic traceability](ACADEMIC_COMPLIANCE_AUDIT.md) and [acceptance history](ACCEPTANCE.md). Earlier milestone entries retain their original scope.
+
 `MUST` is the intended minimum; `SHOULD` adds polish after a full mission works; `COULD` is explicitly optional. IDs stay stable if implementation changes. The table describes final targets; Phase 1 status is recorded separately below.
 
 | ID | Priority | Requirement | Acceptance evidence |

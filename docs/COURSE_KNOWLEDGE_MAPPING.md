@@ -1,5 +1,7 @@
 # Course knowledge demonstrated by RoboRescue
 
+For the frozen v1.0.0 baseline, see [current implementation](TECHNICAL_REFERENCE.md), [academic traceability](ACADEMIC_COMPLIANCE_AUDIT.md) and [acceptance history](ACCEPTANCE.md). Earlier milestone entries retain their original scope.
+
 The teacher asked “Try using what we have learned throughout the semester to create the game.” See the [original slide index and corrective audit](ACADEMIC_COMPLIANCE_AUDIT.md) for exact slide positions, inspected diagrams and limitations. Lecture 1 discusses originality, implementation steps, rules and scene effects. The student should explain and demonstrate the work directly. Codex assisted with code, tests, documentation and audio synthesis. Generated artwork is identified in ASSET_CREDITS.md. No instructor approval of AI assistance is assumed.
 
 Paths below are relative to src/core unless specified. Test references are CTest names. Simulation tests do not verify sound or pixel quality.

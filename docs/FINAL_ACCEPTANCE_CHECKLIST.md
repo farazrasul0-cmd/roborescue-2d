@@ -1,5 +1,7 @@
 # RoboRescue RC3.1 Windows review
 
+This is the original manual test template. See [the acceptance record](ACCEPTANCE.md) for overall approval. NOT RUN below means no itemized outcome was recorded here.
+
 Record BUILD-COMMIT.txt, Windows version and changed settings. Mark each PASS, FAIL or NOT RUN. All entries start unverified. A timing export is useful for lag. No development tools are required.
 
 | ID | Action and expected result | Result |

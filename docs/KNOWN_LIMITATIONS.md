@@ -1,4 +1,4 @@
-# RC3 limits
+# RoboRescue v1.0.0 review limits
 
 - Windowed startup and borderless fullscreen use the primary desktop. The setting lasts until exit. After changing desktop resolution, toggle again. Re-press held controls after switching. Software-driver screenshots and scripted single-tick timing cannot establish real-device smoothness.
 
@@ -7,7 +7,7 @@
 - All modes use direct SFML drawing. LOW skips optional effects. Brightness still works. Test visibility and sound on the target machine.
 - Settings and scores last for the session. No saved game or persistent leaderboard. Missed objectives require backtracking or restarting the current sector. Automated routes cannot exhaust all player inputs.
 - Use Windows 10/11 x64 with working graphics drivers and audio output. Keep the full extracted folder together. If narrow-path asset loading fails, retry in a short ASCII path. CI uses a developer image. Independent clean-machine launch, sound quality and operator performance remain pending.
-- This is a release candidate under review. No final academic submission or publication is implied.
+- The operator approved RC3.1. The packaging revision awaits release authorization. No final academic submission or publication is implied.
 
 ## Limited graphics drivers
 

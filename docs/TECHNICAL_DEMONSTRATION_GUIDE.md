@@ -20,7 +20,7 @@ In Machinery.cpp, Rail::advance and Lift::step clamp to endpoints and reverse. W
 
 Walk past the laboratory equipment and switch F1 between HIGH and LOW. LaboratoryVisuals.cpp loads raster images into reusable textures. anchored selects a sprite rectangle from an atlas, scales it and aligns its bottom center. Ordinary alpha blending approximates output = alpha × sprite + (1 − alpha) × background. VisualDynamics.cpp VisualAnimation::step selects states and frame selects atlas indices. Run poses alternate with elapsed time. Rising, falling and landing use different poses.
 
-LaboratoryVisuals::prepare builds terrain vertices from neighboring tile types. CameraController::step moves a fraction 1 − exp(−8 dt) toward a clamped target. followHeight holds the previous floor through a normal jump. LaboratoryVisuals::render uses a world view, effectively subtracting the camera and multiplying by zoom. The HUD uses the default view. LaboratoryVisuals::background multiplies horizontal camera travel by different fractions so distant artwork moves more slowly.
+LaboratoryVisuals::prepare builds terrain vertices from neighboring tile types. CameraController::step moves a fraction 1 − exp(−8 dt) toward a clamped target. followHeight holds the previous floor through a normal jump. LaboratoryVisuals::render uses a world view, effectively subtracting the camera and multiplying by zoom. The HUD uses a centered 1280 × 720 logical view with the same fitted viewport as the world. LaboratoryVisuals::background multiplies horizontal camera travel by different fractions so distant artwork moves more slowly.
 
 SceneRenderer.cpp begin and finish clear the window and draw an alpha tint plus soft circle layers behind the foreground. F5/F6 vary the background and F7 changes glow. Shader code is excluded by default.
 
@@ -36,6 +36,15 @@ Touch a captive and keep walking. Survivor::step advances the animation while Wo
 
 src/main.cpp loads maps beside the executable. Game owns the session, renderer and audio by value. Textures outlive drawing calls, and buffers are declared before their sound channels so channels are destroyed first. Simulation accepts InputState without SFML. tests/CampaignRoute.hpp drives real actions from spawn, and tests/ReleaseTests.cpp checks timing and repeated delays. scripts/validate_maps.py validate scans rows and clearance. Syntax checks cannot prove reachability.
 
-Open the GitHub PR history and show a focused commit, then the Windows RC2 workflow in .github/workflows/windows.yml. CMake pins SFML. CTest runs Debug and Release. scripts/Package-Windows.ps1 checks DLL imports and hashes files. Show BUILD-COMMIT.txt alongside the PR head. F8 and F12 demonstrate how to investigate a hitch. Compare the exported simulation, audio, submission and presentation intervals. Never equate CPU submission with GPU execution or a simulation tick with a measured frame.
+Open the GitHub PR history and show a focused commit, then the Windows release verification workflow in .github/workflows/windows.yml. CMake pins SFML. CTest runs Debug and Release. scripts/Package-Windows.ps1 checks DLL imports and hashes files. Show BUILD-COMMIT.txt alongside the PR head. F8 and F12 demonstrate how to investigate a hitch. Compare the exported simulation, audio, submission and presentation intervals. Never equate CPU submission with GPU execution or a simulation tick with a measured frame.
 
 Course references are in COURSE_KNOWLEDGE_MAPPING.md. Disclose Codex assistance with implementation, tests, explanations and sound synthesis, and OpenAI image generation for the artwork. See ASSET_CREDITS.md.
+
+## Short viva rehearsal
+
+1. **Why does the game use a fixed tick?** Demonstrate the 3 px movement step. Explain why a slow render frame may trigger several updates and why stalls are capped.
+2. **Why does the robot miss a three-tile rise?** Derive the 74.37 px ascent and compare it with 96 px. Show the camera holding its anchor through a jump.
+3. **How can a random layout be safe?** Open Practice.cmd. Repeat its seed, explain the bounded generator and show the input-driven validation and fallback.
+4. **What survives a restart?** Compare the banked sector score with the current attempt. Cross a motor twice and explain why only one clearance is credited.
+5. **What was learned in class and what was added?** Contrast lecture examples of moving objects and conditional logic with the project's visibility checks and state transitions. Identify AI-assisted assets, programs and limitations using the audit.
+6. **How does resizing affect collisions?** Maximize, restore and toggle Alt+Enter. The display changes the viewport. Player and tile coordinates stay in world pixels.

@@ -1,5 +1,7 @@
 # Game design — working specification
 
+For the frozen v1.0.0 baseline, see [current implementation](TECHNICAL_REFERENCE.md), [academic traceability](ACADEMIC_COMPLIANCE_AUDIT.md) and [acceptance history](ACCEPTANCE.md). Earlier milestone entries retain their original scope.
+
 ## Core loop
 
 From the menu, choose Start or Instructions. In each level, guide the robot over platforms, avoid hazards and enemy contact, collect energy cells when needed, rescue every stranded robot, then touch the exit. An incomplete objective keeps the exit locked and displays remaining rescues. Zero health opens Game Over; Restart resets that level. Completing Level 3 opens Victory.

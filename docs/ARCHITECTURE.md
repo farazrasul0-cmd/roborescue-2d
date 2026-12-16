@@ -1,5 +1,7 @@
 # Architecture — Phase 2 mechanics and future design
 
+For the frozen v1.0.0 baseline, see [current implementation](TECHNICAL_REFERENCE.md), [academic traceability](ACADEMIC_COMPLIANCE_AUDIT.md) and [acceptance history](ACCEPTANCE.md). Earlier milestone entries retain their original scope.
+
 ## Phase 2 implementation
 
 `TileMap` parses and validates rectangular 32 px text maps (`.`, `#`, `P`, `!`, `E`; `X`/`R` reserved). `Player` stores world x/y and vertical velocity, applies gravity and resolves horizontal and vertical AABB overlaps against solid tiles separately. `World` owns the map/player plus health, invulnerability, energy and pickup state. It resets these values together. `Game` handles SFML events, fixed-step updates and geometric rendering. `cameraX` computes a clamped view offset from player center; simulation coordinates never change with the camera. The HUD uses original bitmap lettering and rectangles in the default screen view. The executable resolves `assets/maps/laboratory.txt` relative to its own directory. The build copies that map to Debug and Release output directories; CI includes it in the ZIP.

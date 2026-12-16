@@ -67,3 +67,9 @@ Lecture 1 slide 18 flags plagiarism and excludes Flappy Birds as an example. Lec
 - [ ] Show the background offsets, alpha layers and sprite frames with no shader file.
 - [ ] Explain a scanner transition, audio cue, terminal and guardian condition.
 - [ ] Describe the Python gate and identify which contributions used assistance.
+
+## Phase 6 recheck
+
+The review reopened all ten original decks in the index above and rechecked slide text and relevant classroom exercises against the approved code. Counts in index order are 45, 25, 25, 22, 32, 35, 25, 21, 51 and 18 slides. No separate classroom source archive was identified. Embedded examples informed the review. OLE objects were not executed. No course slides are redistributed.
+
+RC3.1 retains the RC2 direct SFML default, motor height and speed bounds, clean-crossing statistic, input-validated practice and optional Python gate. Display fitting and CI checks are independent extensions. See [technical reference](TECHNICAL_REFERENCE.md) and [operator evidence](ACCEPTANCE.md). The instructor's AI and disclosure policy remains unconfirmed.

@@ -122,3 +122,7 @@ Phase 5.1 adds the course alignment checkpoint. RC1 remains available. RC2 await
 RC3 continues the RC2 academic build with display switching and automated jump probes. Manual Windows review remains pending.
 
 RC3.1 restores native maximize and resize. The operator confirmed Alt+Enter and V in RC3 and reported a disabled Maximize button. RC3-D tracks the retest.
+
+## Phase 6 | v1.0.0 release preparation
+
+Operator decision on c19b675e57a060bdbd59eea7419c7768742c2363 — “RC3.1 approved”. The direct descendant integration branch preserves the six development PRs. See [acceptance history](ACCEPTANCE.md), [technical reference](TECHNICAL_REFERENCE.md) and [draft notes](RELEASE_NOTES.md). Main merge, public release and academic submission remain separate pending decisions.

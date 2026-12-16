@@ -29,8 +29,8 @@ The event loop polls all pending events. It caps each observed frame interval to
 
 | Verification | Environment / command | Observed result |
 | --- | --- | --- |
-| Simulation compilation | Linux, GCC 14.2.0; `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/entities/Player.cpp src/core/InputState.cpp tests/PlayerTests.cpp -o /tmp/roborescue_player_tests` | PASS; exit 0, no compiler warnings observed. Local uncommitted working tree. |
-| Simulation checks | `/tmp/roborescue_player_tests` separately for `left right idle opposing left_boundary right_boundary equivalent_steps focus_loss` | PASS 8/8, FAIL 0. Local uncommitted working tree. |
+| Simulation compilation | Linux, GCC 14.2.0; `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/entities/Player.cpp src/core/InputState.cpp tests/PlayerTests.cpp -o ./roborescue_player_tests` | PASS; exit 0, no compiler warnings observed. Local uncommitted working tree. |
+| Simulation checks | `./roborescue_player_tests` separately for `left right idle opposing left_boundary right_boundary equivalent_steps focus_loss` | PASS 8/8, FAIL 0. Local uncommitted working tree. |
 | Full CMake/SFML compilation | `cmake -S . -B build -D...` | NOT RUN: CMake and SFML unavailable in this Linux environment. |
 | Windows CI | [packaging run 45752375864](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45752375864), `windows-2022`, pinned SFML 2.6.0, source commit `f4c343a1cbf61a1b44869f9aa17bb217e51e91a0` | PASS: configure, Debug game build + 8/8 CTest, Release game build + 8/8 CTest, dependency audit and artifact upload. Graphical executable compiled but not launched. |
 | Graphical launch | Operator's Windows environment; exact OS version not provided | PASS (operator reported); packaged prototype launched. |
@@ -41,7 +41,7 @@ The event loop polls all pending events. It caps each observed frame interval to
 
 The ASCII title closeout commit `b7a31b36821e6d3a15c4373124901da3e0d78675` passed [Windows CI run 45821531267](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45821531267); this is compilation/testing evidence, not a second operator visual test.
 
-**Operator package:** [artifact 15085464520 from run 45752375864](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45752375864/artifacts/15085464520) was uploaded successfully and retrieved through the GitHub artifact download API. The job log lists the Release `roborescue.exe`, ten x64 app-local Visual C++ runtime DLLs, `LAUNCH.txt`, `BUILD-COMMIT.txt`, `DEPENDENCIES.txt` and `SHA256SUMS.txt`. Its import audit succeeded; Windows 10/11 x64 supplies OS DLLs and the Universal CRT. For a newer PR run, download `RoboRescue-Phase1-Windows-x64` under its Artifacts section. Extract the ZIP and follow `LAUNCH.txt`. Launching the prebuilt ZIP is separate from reproducing a clean source build. The P1 results below remain NOT RUN.
+**Operator package:** [artifact 15085464520 from run 45752375864](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/45752375864/artifacts/15085464520) was uploaded successfully and retrieved through the GitHub artifact download API. The job log lists the Release `roborescue.exe`, ten x64 app-local Visual C++ runtime DLLs, `LAUNCH.txt`, `BUILD-COMMIT.txt`, `DEPENDENCIES.txt` and `SHA256SUMS.txt`. Its import audit succeeded; Windows 10/11 x64 supplies OS DLLs and the Universal CRT. For a newer PR run, download `RoboRescue-Phase1-Windows-x64` under its Artifacts section. Extract the ZIP and follow `LAUNCH.txt`. Launching the prebuilt ZIP is separate from reproducing a clean source build. The later operator results are recorded below.
 
 | ID | Status | Expected check / actual observation |
 | --- | --- | --- |

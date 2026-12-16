@@ -44,3 +44,9 @@ The runtime package uses five background PNGs, one metallic tileset, the player,
 ## Limited graphics drivers
 
 The initial Windows runner exposed a 1024 px texture limit. Larger uploads prevented startup even in fallback mode. RC1 now caps each uploaded dimension to the driver limit and remaps atlas coordinates and background scaling. Files, world dimensions and physics are unchanged. Very limited drivers can show reduced detail, direct rendering and no vertical sync. The hosted graphics check uses framebuffer readback and null audio.
+
+## v1.0.0 review
+
+The standard build excludes custom GLSL. The two README images are genuine SFML captures from RC3.1 Windows run 49821954685, artifact 17012711097. The campaign image is window-jump.png and the drill is drill-window.png. These capture the game with AI-assisted assets. No additional illustration was generated for this release.
+
+Retain SFML-LICENSE.md, OpenAL-LGPL-2.1.txt and the font notice with the Windows build. Confirm third-party redistribution terms, including the replaceable OpenAL binary and applicable corresponding-source obligations, before public release.
