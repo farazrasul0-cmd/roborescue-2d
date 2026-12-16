@@ -1,6 +1,6 @@
 param(
-    [string]$PackageName = 'RoboRescue-v1.0.0-RC3.1-CourseAligned-Windows-x64',
-    [string]$LaunchGuide = 'docs/PHASE5_WINDOWS_LAUNCH.txt'
+    [string]$PackageName = 'RoboRescue-v1.0.0-Windows-x64',
+    [string]$LaunchGuide = 'docs/LAUNCH.txt'
 )
 $ErrorActionPreference = 'Stop'
 
@@ -10,21 +10,22 @@ if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
     throw "Release executable missing: $executable"
 }
 
-New-Item -ItemType Directory -Path $package -Force | Out-Null
+if (Test-Path $package) { throw "Use an empty output location for $package" }
+New-Item -ItemType Directory -Path $package | Out-Null
 Copy-Item -LiteralPath $executable -Destination $package
 Copy-Item -LiteralPath $LaunchGuide -Destination (Join-Path $package 'LAUNCH.txt')
 $bin = 'build/bin/Release'
 Copy-Item -LiteralPath "$bin/assets" -Destination $package -Recurse
-# Only production maps and textures used by the active renderer ship in RC3.
+# Only production maps and textures used by the active renderer ship in v1.0.0.
 foreach ($legacy in @('maps/laboratory.txt','maps/mission_lab.txt','sprites/rescue/survivor_v2.png')) {
     $path = Join-Path $package "assets/$legacy"
     if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path }
 }
 Copy-Item -LiteralPath "$bin/openal32.dll","$bin/SFML-LICENSE.md",'docs/OpenAL-LGPL-2.1.txt',
-    'docs/ASSET_CREDITS.md','docs/KNOWN_LIMITATIONS.md','docs/FINAL_ACCEPTANCE_CHECKLIST.md' -Destination $package
+    'docs/ASSET_CREDITS.md','docs/KNOWN_LIMITATIONS.md', 'VERSION.txt' -Destination $package
 if (Test-Path "$package/assets/shaders") { throw "Unexpected custom shader resources" }
-Copy-Item -LiteralPath 'docs/ACADEMIC_COMPLIANCE_AUDIT.md','docs/COURSE_KNOWLEDGE_MAPPING.md','scripts/Practice.cmd' -Destination $package
-Copy-Item -LiteralPath 'docs/RC3_CONTROLS.txt' -Destination (Join-Path $package 'CONTROLS.txt')
+Copy-Item -LiteralPath 'scripts/Practice.cmd' -Destination $package
+Copy-Item -LiteralPath 'docs/CONTROLS.txt' -Destination (Join-Path $package 'CONTROLS.txt')
 foreach ($file in @('maps/level1_laboratory.txt','maps/level2_factory.txt','maps/level3_control.txt',
     'fonts/OFL-Liberation.txt','fonts/LiberationSans-Regular.ttf',
     'sprites/player/FRAMES.txt','sprites/rescue/RESTRAINT_FRAMES.txt','sprites/enemies/SECURITY.txt')) {
@@ -88,13 +89,13 @@ foreach ($dependency in $imports) {
 $audit = @(
     "Source commit: $sha"
     'Target: Windows x64 Release, SFML 2.6.0 statically linked'
-    "VC runtime source: $crt"
+    'VC runtime source: Visual Studio x64 Microsoft.VC143.CRT redistributable directory'
     'Campaign uses the replaceable OpenAL Soft DLL from the pinned SFML x64 distribution.'
 
     'Direct executable imports (dumpbin /dependents):'
     $imports
     'System DLLs and Universal CRT are supplied by a supported Windows installation.'
-    'SFML is statically linked. RC3 uses direct SFML drawing without custom GLSL and includes AI-assisted PNG artwork and an OFL-licensed Liberation Sans font.'
+    'SFML is statically linked. v1.0.0 uses direct SFML drawing without custom GLSL and includes AI-assisted PNG artwork and an OFL-licensed Liberation Sans font.'
 )
 Set-Content -LiteralPath (Join-Path $package 'DEPENDENCIES.txt') -Value $audit -Encoding utf8
 

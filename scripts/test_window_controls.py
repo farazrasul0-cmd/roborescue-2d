@@ -53,6 +53,17 @@ def verify(game):
     command(0xF120)  # SC_RESTORE
     wait_for(lambda: not user.IsZoomed(hwnd) and size() == original, "restore")
     print("Native window check", original, maximized, size(), flush=True)
+    # Change the outer dimensions independently of the title-bar commands.
+    outer = win.RECT()
+    if not user.GetWindowRect(hwnd, ct.byref(outer)):
+        raise ct.WinError(ct.get_last_error())
+    width = outer.right - outer.left
+    height = outer.bottom - outer.top
+    for reduction in (80, 0):
+        if not user.MoveWindow(hwnd, outer.left, outer.top, width-reduction, height, True):
+            raise ct.WinError(ct.get_last_error())
+        wait_for(lambda: size() == (original[0]-reduction, original[1]), "client resize")
+        print("Resize check", size(), flush=True)
     command(0xF060)  # SC_CLOSE
     if game.wait(timeout=15):
         raise RuntimeError("Game did not exit cleanly")

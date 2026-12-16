@@ -1,4 +1,4 @@
-name: Windows RC3
+name: Windows release verification
 on:
   push:
     branches: [main, docs/pre-phase-1-planning, feat/phase-1-playable-foundation, feat/phase-2-platform-physics, feat/phase-3-complete-mission, feat/phase-4-levels-and-visuals, feat/phase-4.1-advanced-gameplay-visual-overhaul]
@@ -24,19 +24,19 @@ jobs:
       - name: Build Debug
         run: cmake --build build --config Debug --parallel
       - name: Test Debug
-        run: ctest --test-dir build -C Debug --output-on-failure
+        run: ctest --test-dir build -C Debug --output-on-failure --no-tests=error --output-junit "$PWD/build/Debug.xml"
       - name: Build Release
         run: cmake --build build --config Release --parallel
       - name: Test Release
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error --output-junit "$PWD/build/Release.xml"
       - name: Package Release and audit dependencies
         shell: pwsh
-        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-v1.0.0-RC3.1-CourseAligned-Windows-x64 -LaunchGuide docs/PHASE5_WINDOWS_LAUNCH.txt
+        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-v1.0.0-Windows-x64 -LaunchGuide docs/LAUNCH.txt
       - name: Check packaged paths and missing map handling
         shell: pwsh
         run: |
-          $dest = Join-Path $env:RUNNER_TEMP 'RoboRescue RC3'
-          Copy-Item -LiteralPath package/RoboRescue-v1.0.0-RC3.1-CourseAligned-Windows-x64 -Destination $dest -Recurse
+          $dest = Join-Path $env:RUNNER_TEMP 'RoboRescue v1.0.0'
+          Copy-Item -LiteralPath package/RoboRescue-v1.0.0-Windows-x64 -Destination $dest -Recurse
           $exe = Join-Path $dest 'roborescue.exe'
           $check = & $exe --check-assets
           Write-Host $check
@@ -51,19 +51,12 @@ jobs:
       - name: Verify native maximize and restore
         shell: pwsh
         run: |
-          $exe = Join-Path $env:RUNNER_TEMP 'RoboRescue RC3/roborescue.exe'
+          $exe = Join-Path $env:RUNNER_TEMP 'RoboRescue v1.0.0/roborescue.exe'
           python scripts/test_window_controls.py "$exe"
-      - name: Upload Windows x64 release candidate
-        uses: actions/upload-artifact@v4
-        with:
-          name: RoboRescue-v1.0.0-RC3.1-CourseAligned-Windows-x64
-          path: package/RoboRescue-v1.0.0-RC3.1-CourseAligned-Windows-x64/**
-          if-no-files-found: error
-          retention-days: 30
       - name: Probe hosted graphics and capture actual frames
         shell: pwsh
         run: |
-          $exe = Join-Path $env:RUNNER_TEMP 'RoboRescue RC3/roborescue.exe'
+          $exe = Join-Path $env:RUNNER_TEMP 'RoboRescue v1.0.0/roborescue.exe'
           $env:ALSOFT_DRIVERS = 'null'
           $process = Start-Process -FilePath $exe -ArgumentList '--smoke-test' -WorkingDirectory $PWD.Path -PassThru -RedirectStandardOutput 'graphics.log' -RedirectStandardError 'graphics.err'
           if (!$process.WaitForExit(120000)) { $process.Kill(); Write-Warning 'Hosted window timed out' }
@@ -71,12 +64,13 @@ jobs:
           Get-Content graphics.log,graphics.err | Select-Object -Last 25
           Write-Host "Hosted graphics exit $($process.ExitCode)"
           if ($process.ExitCode -ne 0 -or @(Select-String -Path graphics.log -Pattern 'png shader=0').Count -ne 9) { throw 'Course rendering failed' }
+          if (Select-String -Path graphics.err -Pattern 'Failed to open the audio|Failed to open the sound|OpenAL error|Failed to load sound') { throw 'Audio initialization failed' }
           & $exe --practice 4102 --smoke-test
           if ($LASTEXITCODE) { throw 'Practice launch failed' }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: RC3-hosted-graphics
+          name: v1.0.0-hosted-graphics
           path: |
             window*.png
             full*.png
@@ -84,3 +78,20 @@ jobs:
             graphics.log
             graphics.err
           if-no-files-found: warn
+      - name: Stage committed source and regression evidence
+        run: python scripts/stage_source.py
+      - name: Upload Windows x64 release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoboRescue-v1.0.0-Windows-x64
+          path: package/RoboRescue-v1.0.0-Windows-x64/**
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload source and test evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoboRescue-v1.0.0-Source
+          path: package/RoboRescue-v1.0.0-Source/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
