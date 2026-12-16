@@ -1,4 +1,4 @@
-name: Windows RC2
+name: Windows RC3
 on:
   push:
     branches: [main, docs/pre-phase-1-planning, feat/phase-1-playable-foundation, feat/phase-2-platform-physics, feat/phase-3-complete-mission, feat/phase-4-levels-and-visuals, feat/phase-4.1-advanced-gameplay-visual-overhaul]
@@ -31,12 +31,12 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure
       - name: Package Release and audit dependencies
         shell: pwsh
-        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-v1.0.0-RC2-CourseAligned-Windows-x64 -LaunchGuide docs/PHASE5_WINDOWS_LAUNCH.txt
+        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-v1.0.0-RC3-CourseAligned-Windows-x64 -LaunchGuide docs/PHASE5_WINDOWS_LAUNCH.txt
       - name: Check packaged paths and missing map handling
         shell: pwsh
         run: |
-          $dest = Join-Path $env:RUNNER_TEMP 'RoboRescue RC2'
-          Copy-Item -LiteralPath package/RoboRescue-v1.0.0-RC2-CourseAligned-Windows-x64 -Destination $dest -Recurse
+          $dest = Join-Path $env:RUNNER_TEMP 'RoboRescue RC3'
+          Copy-Item -LiteralPath package/RoboRescue-v1.0.0-RC3-CourseAligned-Windows-x64 -Destination $dest -Recurse
           $exe = Join-Path $dest 'roborescue.exe'
           $check = & $exe --check-assets
           Write-Host $check
@@ -51,31 +51,30 @@ jobs:
       - name: Upload Windows x64 release candidate
         uses: actions/upload-artifact@v4
         with:
-          name: RoboRescue-v1.0.0-RC2-CourseAligned-Windows-x64
-          path: package/RoboRescue-v1.0.0-RC2-CourseAligned-Windows-x64/**
+          name: RoboRescue-v1.0.0-RC3-CourseAligned-Windows-x64
+          path: package/RoboRescue-v1.0.0-RC3-CourseAligned-Windows-x64/**
           if-no-files-found: error
           retention-days: 30
       - name: Probe hosted graphics and capture actual frames
         shell: pwsh
         run: |
-          $exe = Join-Path $env:RUNNER_TEMP 'RoboRescue RC2/roborescue.exe'
+          $exe = Join-Path $env:RUNNER_TEMP 'RoboRescue RC3/roborescue.exe'
           $env:ALSOFT_DRIVERS = 'null'
           $process = Start-Process -FilePath $exe -ArgumentList '--smoke-test' -WorkingDirectory $PWD.Path -PassThru -RedirectStandardOutput 'graphics.log' -RedirectStandardError 'graphics.err'
-          if (!$process.WaitForExit(45000)) { $process.Kill(); Write-Warning 'Hosted window timed out' }
+          if (!$process.WaitForExit(120000)) { $process.Kill(); Write-Warning 'Hosted window timed out' }
           $process.WaitForExit()
           Get-Content graphics.log,graphics.err | Select-Object -Last 25
           Write-Host "Hosted graphics exit $($process.ExitCode)"
-          if ($process.ExitCode -ne 0 -or @(Select-String -Path graphics.log -Pattern 'png shader=0').Count -ne 3) { throw 'Course rendering failed' }
+          if ($process.ExitCode -ne 0 -or @(Select-String -Path graphics.log -Pattern 'png shader=0').Count -ne 9) { throw 'Course rendering failed' }
           & $exe --practice 4102 --smoke-test
           if ($LASTEXITCODE) { throw 'Practice launch failed' }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: RC2-hosted-graphics
+          name: RC3-hosted-graphics
           path: |
-            menu.png
-            high.png
-            low.png
+            window*.png
+            full*.png
             drill*.png
             graphics.log
             graphics.err

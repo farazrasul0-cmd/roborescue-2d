@@ -116,3 +116,7 @@ Phase 5 was authorized by “done. next?” against aa5e452461de2cd03d911d9ccff2
 ## RC2 course review
 
 Phase 5.1 adds the course alignment checkpoint. RC1 remains available. RC2 awaits operator review and instructor policy clarification.
+
+## Phase 5.2 display review
+
+RC3 continues the RC2 academic build with display switching and automated jump probes. Manual Windows review remains pending.

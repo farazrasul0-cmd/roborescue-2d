@@ -174,3 +174,7 @@ F01–F13 retain campaign behavior under automated regression. F14 covers only t
 ## RC2 course review
 
 RC2 preserves F01–F14 scope. Q04 and Q05 now include the original-slide audit. The practice drill and non-scoring counter have separate manual checks RC2-A through RC2-C.
+
+## Phase 5.2 display review
+
+F01, F02, F09 and Q02 retain their original rules. RC3-A through RC3-C cover Alt+Enter and the V display setting, pause, HUD alignment, progress and audio continuity.

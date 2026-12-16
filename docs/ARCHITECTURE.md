@@ -97,3 +97,7 @@ Game::run processes input before a capped 60 Hz accumulator. Scene changes, paus
 ## RC2 course review
 
 SceneRenderer uses the direct SFML path by default. Practice.cpp builds a separate input-verified session via --practice. The motor counter lives in World and banks through Statistics.
+
+## Phase 5.2 display review
+
+Game::openDisplay recreates only the SFML window. Display.hpp fits a centered logical canvas and DisplayView.hpp applies its viewport to scenery, camera and interface. Reset input edges and time debt on changes. Smoke mode uses SFML captures and one update per displayed jump sample with null audio on CI.

@@ -1,4 +1,6 @@
-# RC2 limits
+# RC3 limits
+
+- Windowed startup and borderless fullscreen use the primary desktop. The setting lasts until exit. After changing desktop resolution, toggle again. Re-press held controls after switching. Software-driver screenshots and scripted single-tick timing cannot establish real-device smoothness.
 
 - Earlier intermittent jump or landing lag remains unresolved pending measurements. The 60 FPS and 16.67 ms targets depend on the PC, refresh rate, scene and drivers. Simulation runs at 60 Hz with no interpolated poses. Higher refresh rates may repeat a pose. Severe stalls discard excess simulation time.
 - F8 reports wall time on the application thread. Submission can include driver stalls. Present can include waiting for vertical sync. No GPU timer, total draw-call counter or physical keyboard latency measurement is available. Diagnostics add some work. CSV export is manual, requires a writable folder and replaces the previous snapshot.

@@ -1,8 +1,12 @@
 # RoboRescue 2D
 
-**Status** — Phase 5 release candidate 2 awaits Windows operator review. The integrated Phase 4.1E campaign passed with reported intermittent jump lag. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. Historical results apply only to the named builds.**
+**Status** — Phase 5.2 release candidate 3 awaits Windows operator review. The integrated Phase 4.1E campaign passed with reported intermittent jump lag. Operator-reported Phase 2.1 P2-05 and all five energy cells PASS on commit `65633598cf0281f0fc87808acac9b5e445549eae`; Phase 3 P3-01–P3-18 all PASS on commit `af1a27a80104e52c42b54f1d3b646301dc7727de`. No failures were reported. Windows version and screenshots were not supplied for those retests. **The operator reported P4-01–P4-21 and P4-23–P4-25 PASS (24 PASS, 0 FAIL); P4-22 NOT RUN on baseline commit `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. Historical results apply only to the named builds.**
 
-## Review RC2
+## Review RC3
+
+Start windowed. Press **Alt+Enter** anywhere or **V** from the menu, briefing or pause. The current setting appears on those screens. Borderless fullscreen fills the primary display at its current resolution. A centered 16:9 viewport preserves the HUD and visible world. Re-press movement keys after switching. The setting lasts for this session.
+
+[RC2 reference](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49544207173/artifacts/16881796718)
 
 [Course evidence and review questions](docs/ACADEMIC_COMPLIANCE_AUDIT.md) · [Preserved RC1](https://github.com/farazrasul0-cmd/roborescue-2d/actions/runs/49521668801/artifacts/16868919716)
 
@@ -10,7 +14,7 @@ The default build uses direct SFML drawing. Custom GLSL is opt-in through a sepa
 
 Optional Python exercise from the repository root, using Python 3.11 and a separate virtual environment if desired. Run `python -m pip install pgzero==1.2.1`, then `python scripts/course_gate_demo.py`. Use the arrow keys. Run `python scripts/test_course_gate.py` without Pygame Zero for logic tests.
 
-Download **RoboRescue-v1.0.0-RC2-CourseAligned-Windows-x64** from a successful Windows RC2 run on [draft PR #6](https://github.com/farazrasul0-cmd/roborescue-2d/pull/6). Extract the entire ZIP and run roborescue.exe with assets, OpenAL and VC runtime DLLs beside it. Windows 10/11 x64 supplies system DLLs and Universal CRT. Python, SFML and Visual Studio are unnecessary for the prebuilt package. Check BUILD-COMMIT.txt before reporting results.
+Download **RoboRescue-v1.0.0-RC3-CourseAligned-Windows-x64** from a successful Windows RC3 run on [draft PR #6](https://github.com/farazrasul0-cmd/roborescue-2d/pull/6). Extract the entire ZIP and run roborescue.exe with assets, OpenAL and VC runtime DLLs beside it. Windows 10/11 x64 supplies system DLLs and Universal CRT. Python, SFML and Visual Studio are unnecessary for the prebuilt package. Check BUILD-COMMIT.txt before reporting results.
 
 [Walkthrough](docs/PHASE5_WINDOWS_LAUNCH.txt) · [Engineering report](docs/PHASE5_TECHNICAL_REPORT.md) · [Lecture examples](docs/COURSE_KNOWLEDGE_MAPPING.md)
 
@@ -20,7 +24,7 @@ The operator reported “all passed” for the D2 gameplay review at 2c0df9d29ea
 
 ## Performance review
 
-Press F8 in play to start sampling. Repeat a jump, then press F12 immediately after a hitch to save the last 240 frames beside the executable as RC2-frames.csv. Export replaces the previous snapshot. Copy it before another run. Toggle F8 off/on to clear. Try HIGH and LOW separately. The target is 60 FPS. GPU time and actual input latency have not been measured.
+Press F8 in play to start sampling. Repeat a jump, then press F12 immediately after a hitch to save the last 240 frames beside the executable as RC3-frames.csv. Export replaces the previous snapshot. Copy it before another run. Toggle F8 off/on to clear. Try HIGH and LOW separately. The target is 60 FPS. GPU time and actual input latency have not been measured.
 
 [Acceptance checklist](docs/FINAL_ACCEPTANCE_CHECKLIST.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Class demonstration](docs/TECHNICAL_DEMONSTRATION_GUIDE.md) · [Week 15](docs/weekly_reports/WEEK_15.md)
 
@@ -87,7 +91,7 @@ Extract to a writable local folder. Keep assets and DLLs together. To diagnose l
 
 ## Acceptance and limits
 
-The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **Phase 4.1C visibility/floor checks were operator-reported PASS on its own commit; D2 approval is recorded above. E passed with the reported lag. See the jump retest in LAUNCH.txt.** No revised-build screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. RC2 is a review build. Final release and submission are pending.
+The reported Phase 2.1 and Phase 3 PASS results apply only to their specified commits. The operator reported 24 applicable Phase 4 checks PASS and P4-22 NOT RUN on `bc1cd5d0e15c2f4960c5feda27526730e57c9fb0`. **Phase 4.1C visibility/floor checks were operator-reported PASS on its own commit; D2 approval is recorded above. E passed with the reported lag. See the jump retest in LAUNCH.txt.** No revised-build screenshot, FPS measurement or independent clean-machine build result has been supplied for this slice. RC3 is a review build. Final release and submission are pending.
 
 [Proposal](docs/PROJECT_PROPOSAL.md) · [Game design](docs/GAME_DESIGN.md) · [Requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Week 14](docs/weekly_reports/WEEK_14.md) · [Contributor guidance](AGENTS.md).
 
