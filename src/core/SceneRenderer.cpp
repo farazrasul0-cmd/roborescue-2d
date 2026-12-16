@@ -1,4 +1,5 @@
 #include "roborescue/SceneRenderer.hpp"
+#include "roborescue/DisplayView.hpp"
 #include "roborescue/Config.hpp"
 #include <algorithm>
 #include <cmath>
@@ -29,8 +30,8 @@ sf::RenderTarget& SceneRenderer::begin(sf::RenderWindow& window) {
         return scene_;
     }
 #endif
-    window.setView(window.getDefaultView());
-    window.clear(sf::Color(10,17,22));
+    window.setView(displayView(window));
+    window.clear(sf::Color::Black);
     return window;
 }
 void SceneRenderer::finish(sf::RenderWindow& window, const std::vector<SceneLight>& lights) {
@@ -56,7 +57,8 @@ void SceneRenderer::finish(sf::RenderWindow& window, const std::vector<SceneLigh
     }
 #ifdef ROBORESCUE_CUSTOM_SHADER
     scene_.display();
-    window.setView(window.getDefaultView());
+    window.clear(sf::Color::Black);
+    window.setView(displayView(window));
     sf::Sprite scene(scene_.getTexture());
     lightMap_.setView(lightMap_.getDefaultView());
     lightMap_.clear(sf::Color::Black);
@@ -101,7 +103,7 @@ void SceneRenderer::applyBrightness(sf::RenderWindow& window) const {
                                 settings_.brightness<1.0f ? 0 : 255,
                                 settings_.brightness<1.0f ? 0 : 255,
                                 static_cast<sf::Uint8>(amount*255.0f)));
-    window.setView(window.getDefaultView());
+    window.setView(displayView(window));
     window.draw(veil,settings_.brightness<1.0f ? sf::BlendAlpha : sf::BlendAdd);
 }
 }

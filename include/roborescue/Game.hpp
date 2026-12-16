@@ -18,6 +18,9 @@ public:
 
 private:
     void handleEvents();
+    void openDisplay(bool fullscreen);
+    bool displayShortcut(const sf::Event::KeyEvent& key);
+    bool fullscreen_=false;
     std::filesystem::path csv_;
     bool resetClock_=false;
 

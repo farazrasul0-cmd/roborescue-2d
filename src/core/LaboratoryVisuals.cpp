@@ -1,4 +1,5 @@
 #include "roborescue/LaboratoryVisuals.hpp"
+#include "roborescue/DisplayView.hpp"
 #include "roborescue/Config.hpp"
 #include "roborescue/TerrainTopology.hpp"
 #include "roborescue/Interaction.hpp"
@@ -218,7 +219,7 @@ void LaboratoryVisuals::step(const World& world,bool moving,bool facingLeft,floa
     particles_.step(dt);
 }
 void LaboratoryVisuals::background(sf::RenderTarget& target,float cameraX,float cameraY) const {
-    target.setView(target.getDefaultView());
+    target.setView(displayView(target));
     if (sector_!=Sector::Laboratory) {
         const bool factory=sector_==Sector::Factory;
         auto backdrop=layer(factory?factory_:control_,1.08f);
@@ -566,7 +567,7 @@ void LaboratoryVisuals::label(sf::RenderTarget& target,const std::string& value,
     target.draw(text);
 }
 void LaboratoryVisuals::hud(sf::RenderWindow& window,const MissionSession& session) const {
-    window.setView(window.getDefaultView());
+    window.setView(displayView(window));
     panel(window,{12,10,404,66},sf::Color(12,20,25,224),sf::Color(80,101,106,175));
     panel(window,{12,10,4,66},sf::Color(169,65,70));
     label(window,"0"+std::to_string(session.levelIndex()+1)+"  /  "+session.levelName(),28,14,21,sf::Color(231,236,231),true);
@@ -680,7 +681,7 @@ void LaboratoryVisuals::briefing(sf::RenderWindow& window,bool instructions,sf::
 }
 
 void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& session) const {
-    window.setView(window.getDefaultView());
+    window.setView(displayView(window));
     const auto state=session.state();
     if (state==MissionState::Playing) return;
     const bool intro=state==MissionState::Menu || state==MissionState::Instructions;
@@ -703,6 +704,11 @@ void LaboratoryVisuals::screen(sf::RenderWindow& window,const MissionSession& se
     anchored(window,player_,{frame.left,frame.top,frame.width,frame.height},282,467,.60f);
     panel(window,{186,472,192,2},accent);
     label(window,"ROBORESCUE",202,135,22,white,true);
+    if (intro || paused) {
+        label(window,fullscreen_ ? "V    /    FULLSCREEN" : "V    /    WINDOWED",
+              190,588,16,accent,true);
+        label(window,"ALT + ENTER    Switch display",468,597,14,muted);
+    }
     if (intro) {
         label(window,"RESCUE UNIT",220,509,17,muted,true);
         label(window,"ONLINE",232,538,25,accent,true);
@@ -789,7 +795,7 @@ void LaboratoryVisuals::render(sf::RenderWindow& window,const MissionSession& se
     }
     scene_.finish(window,lights);
     if (session.state()==MissionState::Playing) {
-        window.setView(sf::View(sf::FloatRect(cameraX,cameraY,viewWidth,viewHeight)));
+        window.setView(displayView(window,{cameraX,cameraY,viewWidth,viewHeight}));
         sf::RenderStates tiles;tiles.texture=&terrain_.texture;
         window.draw(supportVertices_);
         window.draw(terrainVertices_,tiles);

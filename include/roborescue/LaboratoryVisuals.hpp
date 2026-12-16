@@ -21,6 +21,7 @@ public:
     void prepare(const TileMap& map,Sector sector);
     void reset(const World& world);
     void step(const World& world, bool moving, bool facingLeft, float dt);
+    void setFullscreen(bool value) noexcept { fullscreen_=value; }
     void render(sf::RenderWindow& window, const MissionSession& session, bool facingLeft);
     void toggleDebug() noexcept { debug_=!debug_; frames_.clear(); exportStatus_=""; }
     bool compositing() const noexcept { return scene_.compositing(); }
@@ -33,6 +34,7 @@ public:
     void adjustAmbient(int direction) noexcept { scene_.adjustAmbient(direction); }
     void toggleBloom() noexcept { scene_.toggleBloom(); }
 private:
+    bool fullscreen_=false;
     bool debug_=false;
     SceneRenderer scene_;
     Sector sector_=Sector::Laboratory;
