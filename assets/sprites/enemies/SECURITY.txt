@@ -1,0 +1,6 @@
+security.png 1536 x 1024 RGBA. Source rectangles x y width height, bottom center.
+Drone 0 44 498 376. Guard 562 14 448 467. Scanner 1056 54 470 426.
+Guardian 0 512 545 496. Crane 545 512 438 496. Rack 1042 512 462 496.
+LaboratoryVisuals::objects mirrors facing, animates bob, thruster glow and sweep.
+The guardian glows during its defensive cycle and dims on shutdown.
+Runtime discards residual matte alpha below 115. Collision uses World geometry.

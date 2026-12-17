@@ -1,0 +1,74 @@
+RoboRescue Phase 4 - Windows x64 graphical acceptance
+
+Download RoboRescue-Phase4-Windows-x64 from the successful Windows Phase 4
+workflow on the Phase 4 PR. Extract the entire ZIP. Confirm roborescue.exe,
+BUILD-COMMIT.txt, DEPENDENCIES.txt, SHA256SUMS.txt, ASSET_CREDITS.md and all
+three level maps under assets/maps/ are present. Run roborescue.exe from the
+extracted directory on Windows 10/11 x64. No Visual Studio or SFML install is
+needed. Record the BUILD-COMMIT.txt SHA and your Windows version.
+
+Controls: Enter starts and continues to the next level. I opens Instructions
+from menu; Backspace returns to menu. A/Left and D/Right move; Space jumps on
+a fresh press while grounded; P pauses/resumes; R restarts the current level;
+M returns to main menu; Q exits from menu; Escape/close button exits anywhere.
+At Victory, Enter replays from Level 1. HUD shows level, HP, energy, rescues.
+
+Walkthrough: world x is measured from the left; each tile is 32 pixels.
+Keep moving right, tap Space at the approximate player-left x positions below,
+and release Space between jumps. Wait until landing before each subsequent
+jump. These are deterministic simulation triggers and useful human landmarks,
+not strict keyboard timing. Press R to retry the current level.
+
+Level 1 LABORATORY (one rescue): Start near x96. Jump near x120, 200, 355,
+500, 700, 850, 1080 and 1170. Rescue the green robot above the first raised
+platform (tile 10,17); collect yellow cells at (5,19), (11,17), (33,17).
+Pass the patrol on the middle platform, then reach the OPEN exit at (45,19).
+The door stays LOCKED while rescues read 0/1. Press Enter at MISSION COMPLETE.
+
+Level 2 FACTORY (two rescues): Jump near x120, 200, 355, 500, 700, 785,
+940, 1120, 1300 and 1400. The floor gap at columns 26-27 requires a running
+jump from the raised platform. Rescue targets are at (10,17) and (35,17).
+Four energy cells are at (5,19), (21,17), (34,17), (47,17). Two red enemies
+patrol raised platforms. Reach exit (53,19) and press Enter to continue.
+
+Level 3 CONTROL CENTER (three rescues): Jump near x120, 200, 355, 500, 760,
+890, 940, 1120, 1300, 1530, 1660 and 1870. The 96-pixel floor gaps at
+columns 26-28 and 50-52 need late jumps from the preceding platforms.
+Rescue targets are at (10,17), (34,17), (57,17). Four energy cells are at
+(5,19), (22,17), (45,17), (58,17). The final door at (63,19) unlocks at
+3/3; contact it to see the final Victory screen. This route may lose health
+to patrols; avoid unnecessary contact and use R if needed.
+
+P4-01 Main menu appears.
+P4-02 Instructions show the controls and objective.
+P4-03 Level 1 map loads and HUD names LABORATORY.
+P4-04 Original player/rescue/enemy/energy/hazard/door sprites display.
+P4-05 Idle and running frames change while moving and stopping.
+P4-06 Jump and fall frames display while airborne.
+P4-07 All required rescues and energy cells are reachable in every level.
+P4-08 Patrols reverse on their platforms and damage on contact.
+P4-09 Exit says LOCKED until all local rescues are complete.
+P4-10 Level 1 rescue and exit show MISSION COMPLETE.
+P4-11 Enter loads FACTORY with HP 3 and energy 50.
+P4-12 Rescue both targets and finish Level 2.
+P4-13 Enter loads CONTROL CENTER with HP 3 and energy 50.
+P4-14 Rescue all three and finish Level 3.
+P4-15 Final Victory displays, Enter replays Level 1.
+P4-16 Distinct level backgrounds scroll with camera without blank seams.
+P4-17 Distant/middle background layers move at different speeds.
+P4-18 Level/HP/ENERGY/RESCUES HUD stays readable and fixed on screen.
+P4-19 P freezes player and patrols; P resumes.
+P4-20 R restores current level, pickups, rescues, HP/energy and patrols.
+P4-21 Zero health shows MISSION FAILED; R recovers.
+P4-22 Moving platforms: NOT IMPLEMENTED (optional, mark NOT RUN).
+P4-23 M returns to reset menu and Enter starts Level 1 again.
+P4-24 No required resource is missing; all three maps load.
+P4-25 Escape and window-close exit safely.
+
+Record PASS, FAIL or NOT RUN for each check with the actual observed behavior.
+Only real screenshots from the running executable count. The pixel sprites and
+parallax artwork are generated once in C++ and embedded in the EXE; there are
+no separate texture, background or font files to install. ASSET_CREDITS.md
+records their origin. Windows supplies system DLLs and Universal CRT; the
+app-local VC runtime DLLs are bundled. This prebuilt launch is not a clean
+local source build. Report exact error messages and the SHA on failure.

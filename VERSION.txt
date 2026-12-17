@@ -1,0 +1,4 @@
+RoboRescue v1.0.0
+Windows x64 | C++17 | SFML 2.6.0 | Direct SFML rendering
+Approved game baseline c19b675e57a060bdbd59eea7419c7768742c2363
+See BUILD-COMMIT.txt for the packaging revision.

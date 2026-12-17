@@ -1,0 +1,97 @@
+name: Windows release verification
+on:
+  push:
+    branches: [main, docs/pre-phase-1-planning, feat/phase-1-playable-foundation, feat/phase-2-platform-physics, feat/phase-3-complete-mission, feat/phase-4-levels-and-visuals, feat/phase-4.1-advanced-gameplay-visual-overhaul]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: windows-2022
+    steps:
+      # For PRs, build the actual feature head rather than GitHub's temporary merge commit.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Validate production maps
+        run: |
+          python scripts/validate_maps.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python scripts/test_validate_maps.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python scripts/test_course_gate.py
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON -DROBORESCUE_CUSTOM_SHADER=OFF
+      - name: Build Debug
+        run: cmake --build build --config Debug --parallel
+      - name: Test Debug
+        run: ctest --test-dir build -C Debug --output-on-failure --no-tests=error --output-junit "$PWD/build/Debug.xml"
+      - name: Build Release
+        run: cmake --build build --config Release --parallel
+      - name: Test Release
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error --output-junit "$PWD/build/Release.xml"
+      - name: Package Release and audit dependencies
+        shell: pwsh
+        run: ./scripts/Package-Windows.ps1 -PackageName RoboRescue-v1.0.0-Windows-x64 -LaunchGuide docs/LAUNCH.txt
+      - name: Check packaged paths and missing map handling
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'RoboRescue v1.0.0'
+          Copy-Item -LiteralPath package/RoboRescue-v1.0.0-Windows-x64 -Destination $dest -Recurse
+          $exe = Join-Path $dest 'roborescue.exe'
+          $check = & $exe --check-assets
+          Write-Host $check
+          if ("$check" -notmatch 'Course SFML renderer' -or (Test-Path "$dest/assets/shaders")) { throw 'Expected course renderer' }
+          if ($LASTEXITCODE) { throw 'Package resource check failed' }
+          $map = Join-Path $dest 'assets/maps/level2_factory.txt'
+          Rename-Item -LiteralPath $map -NewName 'test.hidden'
+          $result = & $exe --check-assets 2>&1
+          if ($LASTEXITCODE -ne 1 -or "$result" -notmatch 'Cannot open map') { throw 'Expected missing map error' }
+          Rename-Item -LiteralPath (Join-Path $dest 'assets/maps/test.hidden') -NewName 'level2_factory.txt'
+          exit 0
+      - name: Verify native maximize and restore
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'RoboRescue v1.0.0/roborescue.exe'
+          python scripts/test_window_controls.py "$exe"
+      - name: Probe hosted graphics and capture actual frames
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'RoboRescue v1.0.0/roborescue.exe'
+          $env:ALSOFT_DRIVERS = 'null'
+          $process = Start-Process -FilePath $exe -ArgumentList '--smoke-test' -WorkingDirectory $PWD.Path -PassThru -RedirectStandardOutput 'graphics.log' -RedirectStandardError 'graphics.err'
+          if (!$process.WaitForExit(120000)) { $process.Kill(); Write-Warning 'Hosted window timed out' }
+          $process.WaitForExit()
+          Get-Content graphics.log,graphics.err | Select-Object -Last 25
+          Write-Host "Hosted graphics exit $($process.ExitCode)"
+          if ($process.ExitCode -ne 0 -or @(Select-String -Path graphics.log -Pattern 'png shader=0').Count -ne 9) { throw 'Course rendering failed' }
+          if (Select-String -Path graphics.err -Pattern 'Failed to open the audio|Failed to open the sound|OpenAL error|Failed to load sound') { throw 'Audio initialization failed' }
+          & $exe --practice 4102 --smoke-test
+          if ($LASTEXITCODE) { throw 'Practice launch failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v1.0.0-hosted-graphics
+          path: |
+            window*.png
+            full*.png
+            drill*.png
+            graphics.log
+            graphics.err
+          if-no-files-found: warn
+      - name: Stage committed source and regression evidence
+        run: python scripts/stage_source.py
+      - name: Upload Windows x64 release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoboRescue-v1.0.0-Windows-x64
+          path: package/RoboRescue-v1.0.0-Windows-x64/**
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload source and test evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoboRescue-v1.0.0-Source
+          path: package/RoboRescue-v1.0.0-Source/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,6 @@
+# AI-assisted original 1536x1024 RGBA sheet, 3 columns x 2 rows of 512x512.
+# 0 captive slumped; 1 captive straining; 2 tool unlocking chain;
+# 3 chain detached and visor awakening; 4 rising; 5 free standing.
+# Source rect for frame i: (i%3)*512,(i/3)*512,512,512.
+# Draw origin (256,512), world anchor (survivor tile center, tile bottom).
+# Render scale 0.125. No gameplay collision dimensions are derived from art.

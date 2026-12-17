@@ -1,0 +1,21 @@
+RoboRescue Phase 1 — Windows x64 graphical acceptance
+
+1. In GitHub PR #2, open Checks, select the successful Windows Phase 1 run,
+   then download RoboRescue-Phase1-Windows-x64 under Artifacts.
+2. Extract the ZIP to a folder; keep roborescue.exe and the bundled DLLs together.
+   Read BUILD-COMMIT.txt to identify the exact source revision.
+3. On Windows 10 or 11 x64, double-click roborescue.exe. Do not run it inside
+   a ZIP preview. Windows supplies its OS DLLs and Universal C Runtime.
+4. Check P1-01 through P1-10: launch; visible robot; A/Left and D/Right;
+   key release; simultaneous opposing keys; both edges; focus loss (switch
+   windows while holding a direction, return); Escape; close button. Relaunch
+   as necessary for both exit checks.
+5. Record PASS, FAIL or NOT RUN for each in docs/weekly_reports/WEEK_11.md
+   on the repository branch or send the observations and a genuine screenshot
+   to the project maintainer for recording. Include OS version and the commit
+   from BUILD-COMMIT.txt. CI build success is not graphical verification.
+
+If the application does not open, include the exact error message. Verify
+extraction and that DLLs remain next to the EXE. Read DEPENDENCIES.txt for the
+import audit. A local source build is separate from running this CI package;
+its requirements and commands are in the repository README.md.
